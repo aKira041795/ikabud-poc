@@ -18,7 +18,7 @@ function kernelUpdatesEnabled(): bool
 function kernelUpdatesRepo(): string
 {
     $repo = trim((string) (kernelUpdatesConfig()['github_repo'] ?? ''));
-    return preg_match('/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/', $repo) === 1 ? $repo : 'aKira041795/Ikabud-Kernel';
+    return preg_match('/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/', $repo) === 1 ? $repo : 'aKira041795/ikabud-poc';
 }
 
 function kernelUpdatesTimeoutSeconds(): int
@@ -39,8 +39,8 @@ function kernelUpdatesReleaseLimit(): int
 
 function kernelUpdatesBranch(): string
 {
-    $branch = trim((string) (kernelUpdatesConfig()['github_branch'] ?? 'master'));
-    return $branch !== '' ? $branch : 'master';
+    $branch = trim((string) (kernelUpdatesConfig()['github_branch'] ?? 'main'));
+    return $branch !== '' ? $branch : 'main';
 }
 
 function kernelUpdatesAutoCheckIntervalMinutes(): int

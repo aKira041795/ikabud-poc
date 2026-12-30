@@ -124,8 +124,8 @@ return [
 
     'updates' => [
         'enabled' => (bool) ($_ENV['APP_UPDATES_ENABLED'] ?? true),
-        'github_repo' => trim((string) ($_ENV['APP_UPDATES_GITHUB_REPO'] ?? 'aKira041795/Ikabud-Kernel')),
-        'github_branch' => trim((string) ($_ENV['APP_UPDATES_GITHUB_BRANCH'] ?? 'master')),
+        'github_repo' => trim((string) ($_ENV['APP_UPDATES_GITHUB_REPO'] ?? 'aKira041795/ikabud-poc')),
+        'github_branch' => trim((string) ($_ENV['APP_UPDATES_GITHUB_BRANCH'] ?? 'main')),
         'github_api_base' => rtrim((string) ($_ENV['APP_UPDATES_GITHUB_API_BASE'] ?? 'https://api.github.com'), '/'),
         'channel' => trim((string) ($_ENV['APP_UPDATES_CHANNEL'] ?? 'stable')),
         'timeout_seconds' => max(2, (int) ($_ENV['APP_UPDATES_TIMEOUT_SECONDS'] ?? 10)),
