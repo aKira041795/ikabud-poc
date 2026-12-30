@@ -30,23 +30,25 @@ Environment: `WEATHER_SERVICE_HOST` (default `127.0.0.1`), `WEATHER_SERVICE_PORT
 
 Current conditions and forecast come from **wttr.in** (free, no API key). If wttr.in is
 unreachable, times out or returns an unexpected shape, the service logs to stderr and returns
-**mock data** instead. Every result carries a `source` field (`wttr.in` or `mock`), and the demo
-views display it, so you can always see which source answered.
+**mock data** instead. Every current-conditions row carries a `source` field (`wttr.in` or `mock`),
+and every forecast day row carries one too (the forecast response also keeps an envelope-level
+`source`). The demo views display `source`, so you can always see which source answered.
 
 ## Entity views
 
-`module.json` declares `entity_sources.weather` with qualifiers `current` → `weather.current@1`
-and `forecast` → `weather.forecast@1` (`result_path: forecast`), plus view contracts (`card`,
-`detailed`, `table`, `card_grid`, `compact`, `list`) with `field_contracts.label` entries
-(e.g. `Temperature (°C)`, `High (°C)`) and `conditional_classes` rules on `temperature_c` /
-`high_c` emitting `weather-tone--cold|cool|mild|warm|hot` (thresholds 5/18/30/38°C).
+`module.json` is the single source of truth for the weather **view contracts**: it declares
+`entity_sources.weather` with qualifiers `current` → `weather.current@1` and `forecast` →
+`weather.forecast@1` (`result_path: forecast`), plus views (`card`, `detailed`, `table`,
+`card_grid`, `compact`, `list`) with `field_contracts.label` entries (e.g. `Temperature (°C)`,
+`High (°C)`, `Source`), `conditional_classes` rules on `temperature_c` / `high_c` emitting
+`weather-tone--cold|cool|mild|warm|hot` (thresholds 5/18/30/38°C), and a `style_model` brief.
 
-In this POC the CMS bridge `modules/cms/helpers/59-weather-entity.php` registers the
-`weather.current` and `weather` view contracts and provides the `entity.list.weather@1` /
-`entity.get.weather@1` capability handlers (which call `weather.current@1` and
-`weather.forecast@1`). The kernel auto-registration for `entity_sources` still registers the
-manifest's views, but it only generates generic list/get handlers when the entity capability is
-not already registered — so here the CMS bridge handlers are the ones in effect.
+The kernel auto-registers those views on boot. `entity.list.weather@1` / `entity.get.weather@1`
+are provided in this POC by CMS's explicit capability handlers
+(`modules/cms/helpers/59-weather-entity.php`), which map the entity-view payload
+(`filters.city`, `id`, `limit`) onto `city` / `days` and call `weather.current@1` /
+`weather.forecast@1`. Because a provider is already registered, the kernel keeps the manifest
+views but skips generating a second entity handler.
 
 The views also declare an enabled `style_model` brief (field, intent, palette, `sample_values`,
 `coverage`) from which thresholds can be generated; public renders use cached model rules when

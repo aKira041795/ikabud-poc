@@ -14,7 +14,10 @@ Kernel OS governs.
 ```
 
 ARK is licensed **MIT** and is shipped in both POC profiles at `storage/cms-themes/ark/`
-(248 files, ~1.3 MB, no binaries, no secrets).
+(248 files, ~1.3 MB, no binaries, no secrets). The CMS POC also ships the MIT `native-default`
+theme (`storage/cms-themes/native-default/`) as a second, much smaller theme — used by
+[exercise 3](09-exercises.md#exercise-3--present-the-same-entity-in-two-themes) to show that
+presentation changes independently of business data.
 
 A theme may **not**:
 
@@ -150,7 +153,7 @@ php ikabud theme:validate --all
 php ikabud theme:inspect ark             # layouts, slots, components, assets summary
 php ikabud theme:activate ark            # set ARK as the active CMS public theme for this tenant
 php ikabud theme:current                 # show the active theme
-php ikabud theme:deactivate              # back to the default theme
+php ikabud theme:deactivate              # reset to native-default (when installed) or the CMS default layout
 ```
 
 Run these against the installed tenant environment (see

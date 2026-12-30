@@ -268,7 +268,8 @@
             "date",
             "high_c",
             "low_c",
-            "condition"
+            "condition",
+            "source"
           ],
           "limit": 5,
           "empty_state": "No forecast data.",
@@ -277,7 +278,8 @@
             "date": { "label": "Date" },
             "high_c": { "label": "High (°C)" },
             "low_c": { "label": "Low (°C)" },
-            "condition": { "label": "Condition" }
+            "condition": { "label": "Condition" },
+            "source": { "label": "Source" }
           },
           "conditional_classes": [
             { "when": "high_c >= 38", "class": "weather-tone--hot" },
@@ -310,7 +312,8 @@
             "date",
             "high_c",
             "low_c",
-            "condition"
+            "condition",
+            "source"
           ],
           "limit": 3,
           "empty_state": "No forecast.",
@@ -319,7 +322,8 @@
             "date": { "label": "Date" },
             "high_c": { "label": "High (°C)" },
             "low_c": { "label": "Low (°C)" },
-            "condition": { "label": "Condition" }
+            "condition": { "label": "Condition" },
+            "source": { "label": "Source" }
           },
           "conditional_classes": [
             { "when": "high_c >= 38", "class": "weather-tone--hot" },
@@ -352,7 +356,8 @@
             "date",
             "high_c",
             "low_c",
-            "condition"
+            "condition",
+            "source"
           ],
           "limit": 7,
           "empty_state": "No forecast data available.",
@@ -361,7 +366,8 @@
             "date": { "label": "Date" },
             "high_c": { "label": "High (°C)" },
             "low_c": { "label": "Low (°C)" },
-            "condition": { "label": "Condition" }
+            "condition": { "label": "Condition" },
+            "source": { "label": "Source" }
           },
           "conditional_classes": [
             { "when": "high_c >= 38", "class": "weather-tone--hot" },

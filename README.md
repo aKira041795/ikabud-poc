@@ -24,7 +24,7 @@ New to the codebase? Read the developer documentation in this order:
 4. Then the area guides: [kernel](docs/guide/02-kernel.md) ·
    [modules](docs/guide/03-modules.md) · [capabilities](docs/guide/04-capabilities.md) ·
    [DiSyL](docs/guide/05-disyl.md) · [entity views](docs/guide/06-entity-views.md) ·
-   [ARK themes](docs/guide/07-ark-themes.md).
+   [ARK themes](docs/guide/07-ark-themes.md) · [developer exercises](docs/guide/09-exercises.md).
 
 ## Quick start (local, ~5 minutes)
 
@@ -43,8 +43,10 @@ account you created. `public/router.php` is written for the PHP built-in server:
 the request path. For Apache/nginx point the document root at `public/` (see the next section).
 
 Want the weather demo? Start the Python service (`python3 modules/weather-service/service.py`),
-enable **weather-service** in **Modules** (`/admin/modules`), then open
-`/cms/weather?city=Manila` — details in [Weather service](#weather-service-polyglot-poc).
+enable **weather-service** in **Modules** (`/admin/modules`), activate a theme
+(`php ikabud theme:activate ark`; `native-default` also ships), then open
+`/cms/weather?city=Manila` — details in [Weather service](#weather-service-polyglot-poc) and
+`docs/guide/08-weather-tutorial.md`.
 
 ## What is in this repository
 
@@ -59,6 +61,7 @@ enable **weather-service** in **Modules** (`/admin/modules`), then open
 | `modules/users/`, `modules/media/`, `modules/search/`, `modules/tinymce/` | The MIT-licensed modules CMS depends on (users, media library, search index, shared editor service) |
 | `modules/weather-service/` | **Polyglot POC** — a Python service dispatched through the capability bus (`weather.current@1`, `weather.forecast@1`) |
 | `storage/cms-themes/ark/` | **ARK reference theme** — the executable theme specification (manifest, tokens, 16 slots, layouts, entity-view fallbacks, block definitions) plus its 12-chapter handbook in `storage/cms-themes/ark/docs/` |
+| `storage/cms-themes/native-default/` | The MIT **native-default** theme — a second bundled theme for comparing presentation independently of data (see `docs/guide/09-exercises.md`) |
 | `database/`, `migrations/`, `control-migrations/` | Schema and migrations (kernel; module migrations live in `modules/*/database/migrations/`) |
 | `docs/` | Developer documentation — **start at [docs/README.md](docs/README.md)**, then the guided tour in `docs/guide/` |
 | `ikabud` | CLI (`php ikabud help`) |
@@ -157,9 +160,12 @@ no CLI is required.
    check `curl -s http://127.0.0.1:9002/health`).
 2. Enable the module: **Modules** (`/admin/modules`) → enable **weather-service**, or
    `php ikabud module:enable weather-service`. The kernel admin must be on the same install/tenant.
-3. Open `/cms/weather?city=Manila` — the current-conditions detail card and the forecast grid are
-   rendered through the entity-view pipeline and ARK. `city` defaults to `London`.
-4. Optional CLI check: `php ikabud capability:describe weather.current@1 --with-modules` and
+3. Activate a theme so ARK's layout and tokens apply: `php ikabud theme:activate ark`
+   (`php ikabud theme:current` confirms; `native-default` is the second bundled theme). Without an
+   active theme the page renders with the CMS module's own `layouts/public.disyl`.
+4. Open `/cms/weather?city=Manila` — the current-conditions detail card and the forecast grid are
+   rendered through the entity-view pipeline and the active theme. `city` defaults to `London`.
+5. Optional CLI check: `php ikabud capability:describe weather.current@1 --with-modules` and
    `php ikabud capability:call weather.current@1 '{"city":"Manila"}' --with-modules`.
 
 The service calls wttr.in (no API key). If wttr.in is unreachable it returns mock data and the
@@ -179,7 +185,8 @@ contract's error state ("Weather service is temporarily unavailable.") through t
   [kernel](docs/guide/02-kernel.md), [modules](docs/guide/03-modules.md),
   [capabilities](docs/guide/04-capabilities.md), [DiSyL](docs/guide/05-disyl.md),
   [entity views](docs/guide/06-entity-views.md), [ARK themes](docs/guide/07-ark-themes.md),
-  [weather tutorial](docs/guide/08-weather-tutorial.md)
+  [weather tutorial](docs/guide/08-weather-tutorial.md),
+  [three developer exercises](docs/guide/09-exercises.md)
 - `docs/kernel/installation.md` — full installation guide (manual setup, vhost, multi-tenancy)
 - `docs/kernel/ARCHITECTURE.md` — kernel architecture
 - `docs/kernel/module-development-guide.md` · `docs/kernel/module-quickstart.md` — build a module

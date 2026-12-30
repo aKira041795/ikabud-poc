@@ -92,20 +92,25 @@ The convention is two capabilities per entity type:
 
 They are ordinary capabilities on the bus — they can be provided by a module's
 `*_capability_handlers()` map (CMS does this for `cms_post`, `cms_page`, `cms_media`, `cms_user`,
-`cms_product` and the weather bridge) or auto-generated from `entity_sources`. Because they are
-bus capabilities, caller policy, provider priority and the rest of the capability rules apply
-([04-capabilities.md](04-capabilities.md)).
+`cms_product` and the weather entity capabilities) or auto-generated from `entity_sources`. Because
+they are bus capabilities, caller policy, provider priority and the rest of the capability rules
+apply ([04-capabilities.md](04-capabilities.md)).
 
-For weather, the CMS bridge `modules/cms/helpers/59-weather-entity.php`:
+For weather:
 
-- registers the `weather.current` / `weather` view contracts (labels, `conditional_classes`,
-  `style_model`) with provider `'cms'`;
-- provides `entity.list.weather@1`, `entity.get.weather@1` (and
-  `entity.list.weather_current@1`, `entity.list.weather_forecast@1`) in CMS's capability handler
-  map, each calling `app()->cap()->call('weather.current@1'|'weather.forecast@1', …)`.
-
-Because those handlers are registered by CMS before the manifest auto-generation runs, the
-auto-generated generic handler is skipped (`if (!app()->capabilities()->has($listCapId))`).
+- the **view contracts** are declared in `modules/weather-service/module.json`
+  (`entity_sources.weather.views`) — fields, `field_contracts` labels, `conditional_classes`,
+  `style_model`, limits and empty/error states. The manifest is the single source of truth; no PHP
+  declares weather views.
+- **`entity.list.weather@1` / `entity.get.weather@1`** are provided by CMS's capability handler map
+  (`modules/cms/helpers/59-weather-entity.php`), which maps the entity-view payload
+  (`filters.city`, `id`, `limit`) onto the weather capabilities (`city`, `days`). Because a provider
+  is already registered, the kernel's `entity_sources` auto-generation keeps the manifest views but
+  skips generating a second handler (`if (!app()->capabilities()->has($listCapId))`).
+- `parseSource()` splits a source at its **last dot**: both `weather.current` and `weather.forecast`
+  resolve to entity type `weather` with qualifier `current` / `forecast`. The qualifier selects the
+  list route (`weather.forecast` → forecast rows, `weather.current` → current row), and the
+  `weather` entity type carries the `detailed` view used by `{ikb_entity_detail}`.
 
 ### 3. DiSyL view contracts (CMS style)
 

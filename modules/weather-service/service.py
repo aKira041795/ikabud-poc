@@ -79,6 +79,7 @@ def fetch_forecast(city: str, days: int = 3) -> dict:
                 "high_c": float(day["maxtempC"]),
                 "low_c": float(day["mintempC"]),
                 "condition": day["hourly"][4]["weatherDesc"][0]["value"],
+                "source": "wttr.in",
             })
         return {"city": city, "forecast": forecast, "source": "wttr.in"}
     except (KeyError, IndexError, ValueError) as e:
@@ -102,9 +103,9 @@ def _mock_forecast(city: str, days: int = 3) -> dict:
     return {
         "city": city,
         "forecast": [
-            {"date": "2026-06-08", "high_c": 24, "low_c": 16, "condition": "Sunny"},
-            {"date": "2026-06-09", "high_c": 22, "low_c": 15, "condition": "Partly cloudy"},
-            {"date": "2026-06-10", "high_c": 26, "low_c": 18, "condition": "Clear"},
+            {"date": "2026-06-08", "high_c": 24, "low_c": 16, "condition": "Sunny", "source": "mock"},
+            {"date": "2026-06-09", "high_c": 22, "low_c": 15, "condition": "Partly cloudy", "source": "mock"},
+            {"date": "2026-06-10", "high_c": 26, "low_c": 18, "condition": "Clear", "source": "mock"},
         ][:days],
         "source": "mock",
     }

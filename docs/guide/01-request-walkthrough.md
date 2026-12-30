@@ -62,10 +62,12 @@ DefaultEntityRenderer → HTML (detail card + forecast grid)
 
 Two files in the middle of this chain are worth reading next:
 
-- `modules/cms/helpers/59-weather-entity.php` — the CMS bridge that registers the weather entity
-  capabilities (`entity.list.weather@1`, `entity.get.weather@1`) and their view contracts.
+- `modules/cms/helpers/59-weather-entity.php` — the weather entity capability handlers
+  (`entity.list.weather@1`, `entity.get.weather@1`) that map entity-view payloads onto the weather
+  capabilities; the view contracts themselves are declared in the weather manifest.
 - `modules/weather-service/module.json` — `capabilities.exposes` (the two weather contracts) and
-  `entity_sources.weather` (the declarative entity source with `current` and `forecast` qualifiers).
+  `entity_sources.weather` (the declarative entity source with `current` and `forecast` qualifiers
+  and the view contracts).
 
 ## Variants — what a request can skip
 

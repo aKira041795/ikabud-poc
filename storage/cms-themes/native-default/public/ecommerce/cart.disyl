@@ -1,0 +1,185 @@
+{extends "_cms_active_theme/layouts/public.disyl"}
+
+{block head}
+{/block}
+
+{block content}
+<div class="native-storefront native-cart-page" data-native-ecommerce-template="cart">
+    <header class="native-storefront-hero">
+        <div>
+            <p class="native-storefront-kicker">Basket</p>
+            <h1>Your Cart</h1>
+            <p class="native-storefront-subtitle">
+                {if cart.totals.item_count > 0}
+                {cart.totals.item_count} item{if cart.totals.item_count != 1}s{/if} in your basket, currently totaling {cart.totals.total_fmt}.
+                {else}
+                Your basket is empty. Add products from the catalog and they will appear here.
+                {/if}
+            </p>
+        </div>
+        <a href="{base_url}/ecommerce/shop" class="button button-secondary">Continue Shopping</a>
+    </header>
+
+    {if message}
+    <div class="native-storefront-panel" style="margin-bottom:1rem; border-color:{if message.type == 'error'}#fecaca{else}#a7f3d0{/if}; background:{if message.type == 'error'}#fef2f2{else}#ecfdf5{/if}; color:{if message.type == 'error'}#b91c1c{else}#047857{/if};">
+        {message.text}
+    </div>
+    {/if}
+
+    {if cart.items | count == 0}
+    <div class="native-empty-state">
+        <h2>Your cart is empty.</h2>
+        <p class="native-note">Add products from the catalog and they will appear here with the native storefront summary.</p>
+        <div class="native-actions" style="justify-content:center; margin-top:1rem;">
+            <a href="{base_url}/ecommerce/shop" class="button button-primary">Browse products</a>
+        </div>
+    </div>
+    {else}
+    <div class="native-cart-layout">
+        <section class="native-stack">
+            {foreach cart.items as item}
+            <article class="native-storefront-panel">
+                <div class="native-summary-row">
+                    <div>
+                        <h2 class="native-panel-title" style="margin-bottom:0.35rem;">{item.product_title}</h2>
+                        {if item.sku}<p class="native-note">SKU: {item.sku}</p>{/if}
+                        {if item.selected_addons | count > 0}<p class="native-note">Add-ons: {foreach item.selected_addons as addon}{addon.label}{if !loop.last}, {/if}{/foreach}</p>{/if}
+                        {if item.booking.has_booking}<p class="native-note" style="color:#1d4ed8;">Appointment: {item.booking.scheduled_date} at {item.booking.scheduled_time}</p>{/if}
+                        <p class="native-note">{item.unit_price_fmt} each</p>
+                    </div>
+                    <div style="text-align:right;">
+                        <strong>{item.line_total_fmt}</strong>
+                    </div>
+                </div>
+
+                <div class="native-inline-actions" style="margin-top:1rem;">
+                    <input type="number" name="qty" value="{item.qty}" min="0" class="native-input native-qty-input" onchange="updateCartItem({loop.index}, this.value)">
+                    <button type="button" class="button button-secondary" onclick="removeCartItem({loop.index})">Remove</button>
+                </div>
+            </article>
+            {/foreach}
+
+            <section class="native-storefront-panel">
+                <h2 class="native-panel-title">Coupon or Gift Card</h2>
+                <div class="native-inline-actions">
+                    <input type="text" id="coupon-code" value="{cart.coupon_code}" placeholder="Coupon or gift card code" class="native-input">
+                    <button type="button" class="button button-primary" onclick="applyCoupon()">Apply</button>
+                </div>
+                {if cart.totals.coupon}
+                <p class="native-note" style="margin-top:0.75rem; color:#047857;">{if cart.totals.coupon.type == 'gift_card'}Gift card{else}Coupon{/if} "{cart.coupon_code}" applied - saving {cart.totals.discount_fmt}</p>
+                {/if}
+            </section>
+
+            {if cart.loyalty.can_redeem}
+            <section class="native-storefront-panel">
+                <h2 class="native-panel-title">Loyalty Rewards</h2>
+                <p class="native-note">Balance: {cart.loyalty.balance_fmt} points. {cart.loyalty.minimum_points} points = {ec_settings.currency_symbol}1.00</p>
+                <div class="native-inline-actions">
+                    <input type="number" id="loyalty-points" min="0" step="100" value="{cart.loyalty.selected_points | default:'0'}" class="native-input">
+                    <button type="button" class="button button-primary" onclick="applyLoyalty()">Redeem</button>
+                    {if cart.loyalty.applied_points > 0}
+                    <button type="button" class="button button-secondary" onclick="clearLoyalty()">Clear</button>
+                    {/if}
+                </div>
+                {if cart.loyalty.applied_points > 0}
+                <p class="native-note" style="margin-top:0.75rem; color:#047857;">Redeeming {cart.loyalty.applied_points} points for {cart.loyalty.discount_amount_fmt} off this order.</p>
+                {/if}
+            </section>
+            {/if}
+        </section>
+
+        <aside class="native-storefront-panel">
+            <h2 class="native-panel-title">Order Summary</h2>
+            <div class="native-summary-list">
+                <div class="native-summary-row"><span>Subtotal</span><strong>{cart.totals.subtotal_fmt}</strong></div>
+                {if cart.totals.non_loyalty_discount_amount > 0}
+                <div class="native-summary-row" style="color:#047857;"><span>{cart.totals.discount_label | default:'Discount'}</span><strong>-{cart.totals.non_loyalty_discount_amount_fmt}</strong></div>
+                {/if}
+                {if cart.totals.loyalty_points_applied > 0}
+                <div class="native-summary-row" style="color:#ea580c;"><span>Loyalty ({cart.totals.loyalty_points_applied} pts)</span><strong>-{cart.totals.loyalty_discount_amount_fmt}</strong></div>
+                {/if}
+                {if cart.totals.tax > 0}
+                <div class="native-summary-row"><span>{cart.totals.tax_label | default:'Tax'}</span><strong>{cart.totals.tax_fmt}</strong></div>
+                {/if}
+                <div class="native-summary-row native-summary-row--total"><span>Total</span><strong>{cart.totals.total_fmt}</strong></div>
+            </div>
+
+            <div class="native-actions">
+                <a href="{base_url}/ecommerce/checkout" class="button button-primary native-submit">Proceed to Checkout</a>
+                <a href="{base_url}/ecommerce/shop" class="button button-secondary native-submit">Keep Browsing</a>
+            </div>
+        </aside>
+    </div>
+    {/if}
+</div>
+
+<script>
+const __ecCsrf = '{csrf_token}';
+async function updateCartItem(idx, qty) {
+    await fetch('{base_url}/api/v1/ecommerce/cart/update', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': __ecCsrf},
+        body: JSON.stringify({ _token: __ecCsrf, item_index: idx, qty: parseInt(qty, 10) }),
+    });
+    location.reload();
+}
+
+async function removeCartItem(idx) {
+    await fetch('{base_url}/api/v1/ecommerce/cart/remove', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': __ecCsrf},
+        body: JSON.stringify({ _token: __ecCsrf, item_index: idx }),
+    });
+    location.reload();
+}
+
+async function applyCoupon() {
+    const code = document.getElementById('coupon-code').value;
+    const res = await fetch('{base_url}/api/v1/ecommerce/cart/coupon', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': __ecCsrf},
+        body: JSON.stringify({ _token: __ecCsrf, code }),
+    });
+    const data = await res.json();
+    if (data.ok) {
+        location.reload();
+        return;
+    }
+    alert(data.error || 'Invalid coupon or gift card');
+}
+
+async function applyLoyalty() {
+    const points = document.getElementById('loyalty-points').value;
+    const res = await fetch('{base_url}/api/v1/ecommerce/cart/loyalty', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': __ecCsrf},
+        body: JSON.stringify({ _token: __ecCsrf, points: parseInt(points, 10) || 0 }),
+    });
+    const data = await res.json();
+    if (data.ok) {
+        location.reload();
+        return;
+    }
+    alert(data.error || 'Could not apply loyalty points');
+}
+
+async function clearLoyalty() {
+    const res = await fetch('{base_url}/api/v1/ecommerce/cart/loyalty', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': __ecCsrf},
+        body: JSON.stringify({ _token: __ecCsrf, points: 0 }),
+    });
+    const data = await res.json();
+    if (data.ok) {
+        location.reload();
+        return;
+    }
+    alert(data.error || 'Could not clear loyalty points');
+}
+</script>
+{/block}

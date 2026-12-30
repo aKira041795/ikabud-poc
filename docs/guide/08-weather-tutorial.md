@@ -2,7 +2,7 @@
 
 This is the shortest path from "clone" to "I understand every layer". The weather demo touches
 **all six** parts of the kernel: manifest → capability → capability bus → ServiceProxy → Python →
-DiSyL template → entity view → ARK layout.
+DiSyL template → entity view → the active theme's layout (ARK in this tutorial).
 
 ## What you will end up with
 
@@ -45,9 +45,10 @@ It speaks the capability wire protocol: `POST /capability/call` with
 `{"ok": true, "data": {...}}`. See [04-capabilities.md](04-capabilities.md) for the protocol.
 
 Data source is **wttr.in** (free, no API key). If wttr.in is unreachable, timed out or returns an
-unexpected shape, `service.py` logs to stderr and returns **mock data** — every row carries a
-`source` field (`wttr.in` or `mock`), and the page renders that field so you can see which one you
-got.
+unexpected shape, `service.py` logs to stderr and returns **mock data**. Every current-conditions
+row carries a `source` field (`wttr.in` or `mock`), and every forecast day row carries one too
+(the forecast response also keeps an envelope-level `source`). The page renders `source` in both
+the detail card and the forecast cards, so you can always see which source answered.
 
 ## Step 2 — Enable the module
 
@@ -65,10 +66,13 @@ What enabling does:
   `GET /health`, timeout 10 s, 2 retries with backoff, circuit breaker 3 failures / 30 s cooldown)
   is registered as a ServiceProxy provider;
 - `capabilities.exposes` registers `weather.current@1` and `weather.forecast@1` on the bus;
-- `entity_sources.weather` registers the weather view contracts and — only if not already provided —
-  the generic `entity.list.weather@1` / `entity.get.weather@1` handlers. In this POC the CMS bridge
-  `modules/cms/helpers/59-weather-entity.php` already provides those handlers (and richer view
-  contracts), so its versions are the ones in effect.
+- `entity_sources.weather` registers the weather **view contracts** — fields, `field_contracts`
+  labels, `conditional_classes` tone rules, `style_model`, limits, empty and error states. The
+  manifest is the single source of truth for them; no PHP code declares weather views.
+- the kernel auto-generates `entity.list.weather@1` / `entity.get.weather@1` unless a provider is
+  already registered. In this POC `modules/cms/helpers/59-weather-entity.php` registers explicit
+  handlers for those ids, mapping the entity-view payload (`filters.city`, `id`, `limit`) onto the
+  weather capabilities' typed payload (`city`, `days`).
 
 You do **not** need to start the Python process for the PHP side to load — the circuit breaker
 means a dead service degrades to the contract's error state, not a white page.
@@ -95,7 +99,20 @@ If `capability:call` fails:
 | `caller_policy_denied` | caller policy forbids the caller | `capability:describe` output, manifest `allow_callers` |
 | HTTP 200 with `source: "mock"` | wttr.in unavailable, mock fallback | `service.py` stderr |
 
-## Step 4 — Open the page
+## Step 4 — Activate ARK and open the page
+
+First activate the ARK reference theme and confirm it is current:
+
+```bash
+php ikabud theme:validate ark
+php ikabud theme:activate ark
+php ikabud theme:current
+```
+
+The weather template extends `_cms_active_theme/layouts/public.disyl`, which resolves to the active
+theme's `layouts/public.disyl` (ARK here). Without an activated theme that alias falls back to the
+CMS module's own `templates/modules/cms/layouts/public.disyl` — the page still renders, just
+without ARK's layout and tokens. `php ikabud theme:deactivate` resets the active theme.
 
 On a tenant with CMS enabled:
 
@@ -103,7 +120,7 @@ On a tenant with CMS enabled:
 2. If you land on a login page, log in first (the public route is public, but your host may
    redirect to the tenant entry).
 3. You should see the city name, the current-conditions card (temperature, condition, humidity,
-   wind, feels like, source) and the forecast cards below.
+   wind, feels like, source) and the forecast cards (date, high, low, condition, source) below.
 
 The template is only two entity components:
 
@@ -120,16 +137,25 @@ inside `templates/modules/cms/public/weather-public.disyl`, which extends the ac
 
 ## Step 5 — Change something and see it
 
-### A. Add or reorder a field in a view
+### A. Add a forecast field end to end (contract evolution)
 
-The view contract lives in TWO places for weather (intentionally, to demonstrate both):
+This is the smallest exercise that always changes what you see. Add a derived `range_c`
+(high − low) to every forecast day:
 
-- declaratively in `modules/weather-service/module.json` under `entity_sources.weather.views`,
-- and in PHP in `modules/cms/helpers/59-weather-entity.php` (`$views->registerView('weather.current', 'detailed', […])`).
+1. **Provider** — `modules/weather-service/service.py`: in `fetch_forecast()` add
+   `"range_c": float(day["maxtempC"]) - float(day["mintempC"])` to each forecast row, and add a
+   `range_c` value to each row in `_mock_forecast()`.
+2. **Contract** — `modules/weather-service/module.json`, under `entity_sources.weather.views`:
+   - add `"range_c"` to `fields` in `card_grid`, `compact` and `list`;
+   - add `"range_c": { "label": "Range (°C)" }` to each of those views' `field_contracts`.
+3. **Restart** the Python process (it reads the code at start) and reload the page.
 
-Add e.g. `"feels_like_c"` to the current detail fields (already present), or add `"wind_kph"` to
-the forecast view's `fields` list in both places, restart, reload the page. A label comes from
-`field_contracts.<field>.label`; `conditional_classes` on `temperature_c` / `high_c` apply the
+The forecast cards now render a `Range (°C)` field. No PHP changed: the view contract is declared
+once in the manifest and the renderer reads `field_contracts` for labels. If the change does not
+appear, clear the DiSyL cache (see B) — module manifests are otherwise re-read on the next request.
+
+To remove a field, delete it from `fields`; to relabel one, edit `field_contracts.<field>.label`;
+`conditional_classes` on `temperature_c` / `high_c` still drive the
 `weather-tone--cold|cool|mild|warm|hot` classes.
 
 ### B. Change the template
@@ -174,7 +200,8 @@ The response is the exact envelope the ServiceProxy consumes.
    - The entity contract's `error_state` is rendered: *"Weather service is temporarily
      unavailable."* — a page, not a 500.
 2. **Start it again**, wait for the cooldown, reload → live data returns.
-3. **Make `service.py` unreachable to wttr.in** (offline) → rows return with `source: "mock"`.
+3. **Make `service.py` unreachable to wttr.in** (offline) → rows return with `source: "mock"` (the
+detail card and forecast cards both show it).
 4. Read both logs for the call trace:
 
    ```bash
@@ -205,14 +232,17 @@ errors in the logs.
 | Route | `modules/cms/routes.php` (`/cms/weather` → `cms:cmsPublicWeather`) |
 | Handler | `modules/cms/handlers/79-weather-public.php` |
 | Template | `templates/modules/cms/public/weather-public.disyl` |
-| Entity bridge | `modules/cms/helpers/59-weather-entity.php` |
-| Capabilities + entity source | `modules/weather-service/module.json` |
+| Entity capability handlers | `modules/cms/helpers/59-weather-entity.php` (maps entity-view payloads to weather capabilities; views are declared in the manifest) |
+| Theme layout | `storage/cms-themes/ark/layouts/public.disyl` (via `_cms_active_theme`) |
+| Capabilities + entity source + views | `modules/weather-service/module.json` |
 | Python provider | `modules/weather-service/service.py` |
 | Service proxy (kernel) | `kernel/Capabilities/ServiceProxy.php` |
 | Entity resolution (kernel) | `kernel/EntityContext/EntityViewResolver.php`, `DefaultEntityRenderer.php` |
 
 ## Next
 
+- [09-exercises.md](09-exercises.md) — three focused exercises: build your own module, consume
+  another module's capability, present the same entity in two themes.
 - [01-request-walkthrough.md](01-request-walkthrough.md) — the same request traced step by step
   with every file anchor.
 - [02-kernel.md](02-kernel.md) · [03-modules.md](03-modules.md) ·

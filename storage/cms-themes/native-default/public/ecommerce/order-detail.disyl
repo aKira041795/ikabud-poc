@@ -1,0 +1,208 @@
+{extends "_cms_active_theme/layouts/public.disyl"}
+
+{block head}
+{/block}
+
+{block content}
+<div class="native-storefront native-order-detail" data-native-ecommerce-template="order-detail">
+    <header class="native-storefront-hero">
+        <div>
+            <p class="native-storefront-kicker">Order Detail</p>
+            <h1>Order #{order.order_number}</h1>
+            <p class="native-storefront-subtitle">Placed on {order.created_at | date:'M j, Y g:i A'}.</p>
+        </div>
+        <div>
+            {if order.status == 'pending'}
+            <span class="native-pill native-pill--warning">Pending</span>
+            {elseif order.status == 'processing'}
+            <span class="native-pill native-pill--sale">Processing</span>
+            {elseif order.status == 'shipped'}
+            <span class="native-pill native-pill--muted">Shipped</span>
+            {elseif order.status == 'delivered' || order.status == 'completed'}
+            <span class="native-pill native-pill--success">Completed</span>
+            {elseif order.status == 'cancelled'}
+            <span class="native-pill native-pill--danger">Cancelled</span>
+            {else}
+            <span class="native-pill native-pill--muted">{order.status}</span>
+            {/if}
+        </div>
+    </header>
+
+    <div class="native-order-layout">
+        <section class="native-stack">
+            <div class="native-storefront-panel">
+                <h2 class="native-panel-title">Order Progress</h2>
+                <div style="display:grid; gap:0.75rem; grid-template-columns:repeat(2, minmax(0, 1fr));">
+                    {foreach ['pending', 'processing', 'shipped', 'delivered'] as stage}
+                    <div style="border:1px solid #e5e7eb; border-radius:16px; padding:0.85rem 0.9rem; background:
+                        {if order.status == stage || (stage == 'pending' && (order.status == 'processing' || order.status == 'shipped' || order.status == 'delivered' || order.status == 'completed')) || (stage == 'processing' && (order.status == 'shipped' || order.status == 'delivered' || order.status == 'completed')) || (stage == 'shipped' && (order.status == 'delivered' || order.status == 'completed')) || (stage == 'delivered' && order.status == 'completed')}
+                        #ecfdf5
+                        {else}
+                        #f8fafc
+                        {/if}; color:
+                        {if order.status == stage || (stage == 'pending' && (order.status == 'processing' || order.status == 'shipped' || order.status == 'delivered' || order.status == 'completed')) || (stage == 'processing' && (order.status == 'shipped' || order.status == 'delivered' || order.status == 'completed')) || (stage == 'shipped' && (order.status == 'delivered' || order.status == 'completed')) || (stage == 'delivered' && order.status == 'completed')}
+                        #047857
+                        {else}
+                        #64748b
+                        {/if};">
+                        <div style="font-size:0.8rem; font-weight:700; text-transform:capitalize;">{stage}</div>
+                    </div>
+                    {/foreach}
+                </div>
+
+                {if order.status_history | count > 0}
+                <div style="margin-top:1.25rem; display:grid; gap:0.9rem;">
+                    {foreach order.status_history as entry}
+                    <div style="display:flex; gap:0.75rem; align-items:flex-start;">
+                        <div style="width:0.65rem; height:0.65rem; border-radius:999px; background:#ea580c; margin-top:0.35rem; flex-shrink:0;"></div>
+                        <div>
+                            <div style="font-size:0.95rem; font-weight:700; text-transform:capitalize; color:#0f172a;">{entry.status}</div>
+                            <div class="native-note">{entry.created_at | date:'M j, Y g:i A'}{if entry.source} • {entry.source | replace:'_':' '}{/if}</div>
+                            {if entry.note}<div style="margin-top:0.2rem; color:#475569;">{entry.note}</div>{/if}
+                        </div>
+                    </div>
+                    {/foreach}
+                </div>
+                {/if}
+            </div>
+
+            <div class="native-storefront-panel">
+                <h2 class="native-panel-title">Items</h2>
+                <div class="native-table-wrap">
+                    <table class="native-table">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th style="text-align:right;">Unit</th>
+                                <th style="text-align:center;">Qty</th>
+                                <th style="text-align:right;">Line Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {foreach order.items as item}
+                            <tr>
+                                <td>
+                                    <strong>{item.product_title}</strong>
+                                    {if item.variant_label}<div class="native-note">{item.variant_label}</div>{/if}
+                                    {if item.sku}<div class="native-note">SKU: {item.sku}</div>{/if}
+                                    {if item.selected_addons | count > 0}<div class="native-note">Add-ons: {foreach item.selected_addons as addon}{addon.label}{if !loop.last}, {/if}{/foreach}</div>{/if}
+                                    {if item.booking.has_booking}<div class="native-note" style="color:#1d4ed8;">Appointment: {item.booking.scheduled_date} at {item.booking.scheduled_time}</div>{/if}
+                                    {if item.memberships | count > 0}<div class="native-note" style="color:#0369a1;">Membership: {foreach item.memberships as membership}{membership.tier_label}{if !loop.last}, {/if}{/foreach}</div>{/if}
+                                    {if item.license_key}
+                                        <div class="native-note" style="margin-top: 6px; padding: 8px 10px; background: #eff6ff; border-radius: 4px; color: #1d4ed8; display: block; max-width: 100%; white-space: normal; overflow-wrap: anywhere; word-break: break-word;">
+                                            <div style="font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #1e3a8a; margin-bottom: 4px;">Key</div>
+                                            <code style="display: block; font-family: monospace; font-size: 11px; line-height: 1.5; white-space: normal; overflow-wrap: anywhere; word-break: break-all; color: #1e3a8a;">{item.license_key}</code>
+                                        </div>
+                                    {/if}
+                                </td>
+                                <td style="text-align:right;">{order.currency_symbol | default:ec_settings.currency_symbol}{item.unit_price}</td>
+                                <td style="text-align:center;">{item.qty}</td>
+                                <td style="text-align:right;"><strong>{order.currency_symbol | default:ec_settings.currency_symbol}{item.line_total}</strong></td>
+                            </tr>
+                            {/foreach}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            {if order.customer_note}
+            <div class="native-storefront-panel">
+                <h2 class="native-panel-title">Customer Note</h2>
+                <p class="native-panel-copy">{order.customer_note}</p>
+            </div>
+            {/if}
+        </section>
+
+        <aside class="native-stack">
+            <section class="native-storefront-panel">
+                <h2 class="native-panel-title">Summary</h2>
+                <div class="native-summary-list">
+                    <div class="native-summary-row"><span>Subtotal</span><strong>{order.subtotal_amount_fmt}</strong></div>
+                    {if order.non_loyalty_discount_amount > 0}
+                    <div class="native-summary-row"><span>Discount</span><strong>-{order.non_loyalty_discount_amount_fmt}</strong></div>
+                    {/if}
+                    {if order.loyalty_points_redeemed > 0}
+                    <div class="native-summary-row"><span>Loyalty ({order.loyalty_points_redeemed} pts)</span><strong>-{order.loyalty_discount_amount_fmt}</strong></div>
+                    {/if}
+                    {if order.tax_amount > 0}
+                    <div class="native-summary-row"><span>Tax</span><strong>{order.tax_amount_fmt}</strong></div>
+                    {/if}
+                    {if order.shipping_amount > 0}
+                    <div class="native-summary-row"><span>Shipping</span><strong>{order.shipping_amount_fmt}</strong></div>
+                    {/if}
+                    <div class="native-summary-row native-summary-row--total"><span>Total</span><strong>{order.total_amount_fmt}</strong></div>
+                </div>
+            </section>
+
+            {if order.memberships | count > 0}
+            <section class="native-storefront-panel">
+                <h2 class="native-panel-title">Membership Activations</h2>
+                <div class="native-stack">
+                    {foreach order.memberships as membership}
+                    <div>
+                        <strong>{membership.tier_label}</strong>
+                        <div class="native-note">{membership.status}</div>
+                        {if membership.ends_at}<div class="native-note">Ends {membership.ends_at | date:'M j, Y g:i A'}</div>{/if}
+                    </div>
+                    {/foreach}
+                </div>
+            </section>
+            {/if}
+
+            {if order.bookings | count > 0}
+            <section class="native-storefront-panel">
+                <h2 class="native-panel-title">Booked Appointments</h2>
+                <div class="native-stack">
+                    {foreach order.bookings as booking}
+                    <div>
+                        <strong>{booking.product_title}</strong>
+                        <div class="native-note">{booking.scheduled_for | date:'M j, Y g:i A'}</div>
+                        <div class="native-note">Status: {booking.status}</div>
+                        {if booking.notes}<div class="native-note">{booking.notes}</div>{/if}
+                    </div>
+                    {/foreach}
+                </div>
+            </section>
+            {/if}
+
+            <section class="native-storefront-panel">
+                <h2 class="native-panel-title">Payment</h2>
+                <div class="native-summary-list">
+                    <div class="native-summary-row"><span>Payment Status</span><strong style="text-transform:capitalize;">{order.payment_status}</strong></div>
+                    <div class="native-summary-row"><span>Order Status</span><strong style="text-transform:capitalize;">{order.status}</strong></div>
+                    {if order.payment}
+                    <div class="native-summary-row"><span>Payment Method</span><strong>{if order.payment.label}{order.payment.label}{else}{order.payment.gateway}{/if}</strong></div>
+                    {/if}
+                </div>
+            </section>
+
+            <section class="native-storefront-panel">
+                <h2 class="native-panel-title">Shipping Address</h2>
+                <p class="native-panel-copy">{order.shipping.first_name} {order.shipping.last_name}<br>
+                    {order.shipping.address_line1}<br>
+                    {if order.shipping.address_line2}{order.shipping.address_line2}<br>{/if}
+                    {order.shipping.city}{if order.shipping.state}, {order.shipping.state}{/if} {order.shipping.postal_code}<br>
+                    {if order.shipping.country}{order.shipping.country}<br>{/if}
+                    {if order.shipping.phone}{order.shipping.phone}{/if}
+                </p>
+            </section>
+
+            <section class="native-storefront-panel">
+                <h2 class="native-panel-title">Billing Address</h2>
+                <p class="native-panel-copy">{order.billing.first_name} {order.billing.last_name}<br>
+                    {if order.billing.email}{order.billing.email}<br>{/if}
+                    {order.billing.address_line1}<br>
+                    {if order.billing.address_line2}{order.billing.address_line2}<br>{/if}
+                    {order.billing.city}{if order.billing.state}, {order.billing.state}{/if} {order.billing.postal_code}<br>
+                    {if order.billing.country}{order.billing.country}<br>{/if}
+                    {if order.billing.phone}{order.billing.phone}{/if}
+                </p>
+            </section>
+        </aside>
+    </div>
+
+    <div class="native-actions" style="margin-top:2rem;">
+        <a href="{base_url}/ecommerce/my-orders" class="button button-secondary">&larr; Back to My Orders</a>
+    </div>
+</div>
+{/block}

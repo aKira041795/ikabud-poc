@@ -34,6 +34,8 @@ Start with [one request, end to end](guide/01-request-walkthrough.md).
 6. [Entity views](guide/06-entity-views.md) — turning module data into lists, cards and detail views.
 7. [ARK themes](guide/07-ark-themes.md) — the reference theme and how a theme plugs into rendering.
 8. [Tutorial: weather end to end](guide/08-weather-tutorial.md) — run and modify the polyglot example.
+9. [Three developer exercises](guide/09-exercises.md) — build a module, consume another module's
+   capability, present the same entity in two themes.
 
 ## Reference
 
@@ -94,6 +96,7 @@ Start with [one request, end to end](guide/01-request-walkthrough.md).
 | Document | What it covers |
 |---|---|
 | [ARK theme documentation](../storage/cms-themes/ark/docs/README.md) | The reference theme's own handbook (13 chapters: quickstart, manifest, tokens, entity views, blocks, variants, customizer, components, layouts, multi-surface, macros, deployment) |
+| [guide/07-ark-themes.md](guide/07-ark-themes.md) | How a theme plugs into rendering, why a theme must not own data or permissions, and the two themes shipped in this POC (`ark`, `native-default`) |
 
 ### Background
 
