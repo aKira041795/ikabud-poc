@@ -1,0 +1,146 @@
+{# ARK: Entity List Template (Phase 3)
+   Generic entity list with card, table, and compact views.
+   Uses governed {ikb_entity_list} for data resolution.
+   Module-agnostic — renders any entity type through fallback views (Phase 4). #}
+
+{extends "_cms_active_theme/layouts/public.disyl"}
+
+{set is_ecommerce_public = is_ecommerce_public|default:false}
+{set is_ecommerce_entity_route = is_ecommerce_entity_route|default:false}
+{set entity_view_context = entity_view_context|default:[]}
+
+{block head}
+{include "partials/canonical-entity-styles.disyl"}
+{if is_ecommerce_public or is_ecommerce_entity_route}
+{include "partials/storefront-styles.disyl"}
+{/if}
+{if structured_data}{structured_data|raw}{/if}
+{/block}
+
+{block content}
+{ikb_section padding="large"}
+    {ikb_container size="xlarge"}
+
+        {# Page header #}
+        {if page_title}
+        <header class="ark-page-intro">
+            <h1 class="ark-page-title">{page_title}</h1>
+            {if list_description}
+            <p class="ark-page-intro__description">{list_description}</p>
+            {/if}
+        </header>
+        {/if}
+
+        {# CMS blog / archive / tag / search via governed entity list #}
+        {if public_route_kind == 'blog-home' or public_route_kind == 'archive' or public_route_kind == 'tag' or public_route_kind == 'search'}
+
+            {# Active filter chips only. The result count already renders in the
+               page intro above via list_description, so echoing it here printed
+               "63 results" twice on the blog listing. #}
+            {if entity_list_context.category_name or entity_list_context.search}
+            <div class="ark-filter-summary">
+                {if entity_list_context.category_name}
+                <span class="ark-badge ark-badge--primary ark-filter-summary__pill">
+                    {entity_list_context.category_name}
+                    {if entity_list_context.all_items_url}
+                    <a href="{entity_list_context.all_items_url}" class="ark-filter-summary__clear" title="Clear filter">&times;</a>
+                    {/if}
+                </span>
+                {/if}
+                {if entity_list_context.search}
+                <span class="ark-badge ark-badge--warning ark-filter-summary__pill">
+                    &ldquo;{entity_list_context.search}&rdquo;
+                </span>
+                {/if}
+            </div>
+            {/if}
+
+            {# Governed entity list — kernel resolves data, theme presents #}
+            {ikb_entity_list source="cms_post.recent" view="{entity_view|default:'card_grid'}" limit="10" page="{pagination.current|default:1}" /}
+
+            {# Pagination #}
+            {if pagination and pagination.total > 1}
+            <nav class="ark-pagination" aria-label="Pagination">
+                {if pagination.prev_url}
+                <a href="{pagination.prev_url}" class="ark-btn ark-btn--outline ark-btn--sm">&larr; Previous</a>
+                {/if}
+                <span class="ark-pagination__status">Page {pagination.current} of {pagination.total}</span>
+                {if pagination.next_url}
+                <a href="{pagination.next_url}" class="ark-btn ark-btn--outline ark-btn--sm">Next &rarr;</a>
+                {/if}
+            </nav>
+            {/if}
+
+        {# Declared content type (any module, any entity type).
+           The CMS has ALREADY resolved the rows and pagination for this route,
+           so ARK presents them in its own card language instead of re-resolving:
+           a declared type has no entity.list.{type} capability to call. #}
+        {else if entity_type}
+            {if entity_list_context.result_label}
+            <p class="ark-page-intro__result">{entity_list_context.result_label}</p>
+            {/if}
+
+            {if items}
+            <div class="ark-card-grid">
+                {foreach items as item}
+                <article class="ark-card"
+                         data-entity-kind="list-item"
+                         data-entity-type="{item.entity_type|default:entity_type}"
+                         data-entity-id="{item.id|default:''}"
+                         data-entity-slug="{item.slug|default:''}">
+                    {if item.primary_image_url}
+                    <a class="ark-card__image" href="{item.url|default:'#'}">
+                        <img src="{item.primary_image_url}" alt="{item.title|default:''}">
+                    </a>
+                    {/if}
+                    <div class="ark-card__body">
+                        {if entity_list_context.show_item_type_badge}
+                        <span class="ark-card__badge">{item.entity_type_label|default:item.content_type_label|default:entity_type}</span>
+                        {/if}
+                        <h3 class="ark-card__title">
+                            <a href="{item.url|default:'#'}">{item.title|default:''}</a>
+                        </h3>
+                        {if item.list_card_excerpt}
+                        <p class="ark-card__excerpt">{item.list_card_excerpt}</p>
+                        {/if}
+                        {if item.published_at}
+                        <p class="ark-card__meta">{item.published_at_display|default:item.published_at}</p>
+                        {/if}
+                    </div>
+                </article>
+                {/foreach}
+            </div>
+            {else}
+            <div class="ark-empty">
+                <p class="ark-empty__text">Nothing here yet.</p>
+            </div>
+            {/if}
+
+            {if pagination and pagination.total > 1}
+            <nav class="ark-pagination" aria-label="Pagination">
+                {if pagination.prev_url}
+                <a href="{pagination.prev_url}" class="ark-btn ark-btn--outline ark-btn--sm">&larr; Previous</a>
+                {/if}
+                <span class="ark-pagination__status">Page {pagination.current} of {pagination.total}</span>
+                {if pagination.next_url}
+                <a href="{pagination.next_url}" class="ark-btn ark-btn--outline ark-btn--sm">Next &rarr;</a>
+                {/if}
+            </nav>
+            {/if}
+
+        {# Discovery dashboard (no context — show sample sections) #}
+        {else}
+            {ikb_section padding="medium"}
+                <h2 class="ark-page-section-title">Latest Articles</h2>
+                {ikb_entity_list source="cms_post.recent" view="card_grid" limit="6" /}
+            {/ikb_section}
+
+            {ikb_section padding="medium"}
+                <h2 class="ark-page-section-title">Featured Products</h2>
+                {ikb_entity_list source="ecommerce_product.featured" view="card_grid" limit="4" /}
+            {/ikb_section}
+        {/if}
+
+    {/ikb_container}
+{/ikb_section}
+{/block}

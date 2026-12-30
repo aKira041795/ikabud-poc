@@ -1,0 +1,25 @@
+{
+    "type": "nav_menu",
+    "label": "Navigation Menu",
+    "category": "content",
+    "icon": "Navigation",
+    "allowed_parents": [
+        "column",
+        "container",
+        "layout_container",
+        "section"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "title": {
+            "type": "text",
+            "label": "Title",
+            "default": "Browse"
+        },
+        "menuId": {
+            "type": "number",
+            "label": "Menu Id"
+        }
+    },
+    "renders_with": "ark.blocks.nav_menu"
+}

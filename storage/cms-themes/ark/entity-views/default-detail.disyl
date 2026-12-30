@@ -1,0 +1,56 @@
+{# Entity-Native: Generic fallback detail view for unknown entity types
+   Renders when no module-specific entity detail contract is registered.
+   Auto-discovers entity fields and renders them as a structured display. #}
+
+{extends "_cms_active_theme/layouts/public.disyl"}
+
+{block content}
+{ikb_section padding_y="lg"}
+    {ikb_container max_width="800px" padding="md"}
+        {if entity}
+        <article class="ark-detail">
+            {# Title #}
+            {if entity.title or entity.name}
+            <h1 class="ark-detail__title">
+                {entity.title|default:entity.name}
+            </h1>
+            {/if}
+
+            {# Featured image #}
+            {if entity.featured_image_url or entity.image or entity.thumbnail_url}
+            <img src="{entity.featured_image_url|default:entity.image|default:entity.thumbnail_url}" alt="{entity.title|default:entity.name|default:''}" class="ark-detail__image" loading="lazy" />
+            {/if}
+
+            {# Meta line #}
+            {if entity.status or entity.published_at or entity.author_name}
+            <div class="ark-detail__meta">
+                {if entity.status}
+                <span class="ark-badge ark-badge--gray">{entity.status}</span>
+                {/if}
+                {if entity.published_at}{entity.published_at}{/if}
+                {if entity.author_name} by {entity.author_name}{/if}
+            </div>
+            {/if}
+
+            {# Body / description #}
+            {if entity.body or entity.description or entity.content}
+            <div class="ark-detail__body">
+                {entity.body|default:entity.description|default:entity.content|raw}
+            </div>
+            {/if}
+
+            {# Auto-discovered fields intentionally omitted for safe fallback.
+               Unknown entity types are supported; unknown fields are hidden.
+               Only explicitly safe known fields (title, image, meta, body)
+               are rendered in the generic fallback. #}
+
+        </article>
+        {else}
+        <div class="ark-empty">
+            <div class="ark-empty__icon">📄</div>
+            <div class="ark-empty__text">{error_state|default:'Unable to load entity.'}</div>
+        </div>
+        {/if}
+    {/ikb_container}
+{/ikb_section}
+{/block}

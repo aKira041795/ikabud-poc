@@ -1,0 +1,26 @@
+{
+    "type": "social_links",
+    "label": "Site Social Links",
+    "category": "content",
+    "icon": "Share2",
+    "allowed_parents": [
+        "column",
+        "container",
+        "layout_container",
+        "section"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "title": {
+            "type": "text",
+            "label": "Title",
+            "default": "Follow Us"
+        },
+        "displayStyle": {
+            "type": "text",
+            "label": "Display Style",
+            "default": "icons"
+        }
+    },
+    "renders_with": "ark.blocks.social_links"
+}

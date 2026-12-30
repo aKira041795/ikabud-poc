@@ -1,0 +1,36 @@
+{
+    "type": "contact_info",
+    "label": "Contact Info",
+    "category": "content",
+    "icon": "MapPin",
+    "allowed_parents": [
+        "column",
+        "container",
+        "layout_container",
+        "section"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "title": {
+            "type": "text",
+            "label": "Title",
+            "default": "Contact Info"
+        },
+        "address": {
+            "type": "text",
+            "label": "Address",
+            "default": "123 Market Street, Manila"
+        },
+        "phone": {
+            "type": "text",
+            "label": "Phone",
+            "default": "+63 900 000 0000"
+        },
+        "email": {
+            "type": "text",
+            "label": "Email",
+            "default": "hello@example.com"
+        }
+    },
+    "renders_with": "ark.blocks.contact_info"
+}

@@ -1,0 +1,46 @@
+{
+    "type": "audio",
+    "label": "Audio Player",
+    "category": "media",
+    "icon": "Volume2",
+    "allowed_parents": [
+        "column",
+        "container",
+        "layout_container",
+        "section"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "src": {
+            "type": "text",
+            "label": "Src",
+            "default": ""
+        },
+        "title": {
+            "type": "text",
+            "label": "Title",
+            "default": ""
+        },
+        "artist": {
+            "type": "text",
+            "label": "Artist",
+            "default": ""
+        },
+        "autoplay": {
+            "type": "toggle",
+            "label": "Autoplay",
+            "default": false
+        },
+        "loop": {
+            "type": "toggle",
+            "label": "Loop",
+            "default": false
+        },
+        "controls": {
+            "type": "toggle",
+            "label": "Controls",
+            "default": true
+        }
+    },
+    "renders_with": "ark.blocks.audio"
+}

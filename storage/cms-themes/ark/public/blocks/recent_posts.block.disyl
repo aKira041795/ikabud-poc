@@ -1,0 +1,29 @@
+{# ARK: Recent Posts Block
+   Context: entity, capability_data
+   Compact list of recent posts supplied by the recent_posts capability. #}
+
+{set rp_title = capability_data.recent_posts.title|default:'Latest Posts'}
+{set rp_posts = capability_data.recent_posts.posts|default:[]}
+<section class="ark-panel">
+    {if rp_title != ''}
+    <h2 class="ark-page-section-title">{rp_title}</h2>
+    {/if}
+    {for post in rp_posts}
+    <article class="ark-card">
+        {if capability_data.recent_posts.showThumbnail|default:false && post.image|default:post.featured_image|default:''}
+        <img src="{post.image|default:post.featured_image}" alt="{post.title|default:'Post'}" class="ark-card__image" loading="lazy" />
+        {/if}
+        <div class="ark-card__body">
+            <h3 class="ark-card__title"><a href="{post.url|default:'#'}">{post.title|default:'Untitled'}</a></h3>
+            {if capability_data.recent_posts.showDate|default:true && post.published_at|default:post.date|default:''}
+            <div class="ark-card__meta">{post.published_at|default:post.date}</div>
+            {/if}
+            {if capability_data.recent_posts.showExcerpt|default:false && post.excerpt|default:''}
+            <p class="ark-card__excerpt">{post.excerpt}</p>
+            {/if}
+        </div>
+    </article>
+    {forelse}
+    <p class="ark-empty__text">No published posts found.</p>
+    {/for}
+</section>

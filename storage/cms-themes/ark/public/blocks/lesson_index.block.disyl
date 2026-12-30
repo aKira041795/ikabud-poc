@@ -1,0 +1,9 @@
+{# ARK: Lesson Index Block Alias
+   Context: entity, capability_data, entity_presentation
+   Builder-facing lesson index alias for ark.blocks.lesson_index. #}
+
+<ol class="ark-simple-list ark-simple-list--compact">
+    {for lesson in capability_data.lessons.items|default:capability_data.lessons|default:[]}
+    <li class="ark-simple-list__item">{lesson.title|default:'Lesson'}</li>
+    {/for}
+</ol>

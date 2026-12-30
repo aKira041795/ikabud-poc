@@ -1,0 +1,25 @@
+{# ARK: Pricing Table Block
+   Context: entity, capability_data
+   Single pricing plan card with feature list and CTA. #}
+
+{set pt_highlighted = capability_data.pricing_table.highlighted|default:false}
+<article class="ark-card ark-pricing-table{if pt_highlighted} ark-card--featured-pricing{/if}">
+    <div class="ark-card__header">
+        {if capability_data.pricing_table.ribbon|default:''}
+        <span class="ark-badge ark-badge--primary">{capability_data.pricing_table.ribbon}</span>
+        {/if}
+        <h3 class="ark-card__title">{capability_data.pricing_table.planName|default:'Professional'}</h3>
+        <div class="ark-price">
+            <span class="ark-price__amount">{capability_data.pricing_table.currency|default:'$'}{capability_data.pricing_table.price|default:'49'}</span>
+            <span class="ark-price__label">{capability_data.pricing_table.period|default:'/month'}</span>
+        </div>
+    </div>
+    <div class="ark-card__body">
+        <ul class="ark-simple-list ark-simple-list--compact">
+            {for feature in capability_data.pricing_table.features|default:[]}
+            <li class="ark-simple-list__item">{feature.text|default:feature.label|default:feature}</li>
+            {/for}
+        </ul>
+        <a href="{capability_data.pricing_table.buttonUrl|default:'#'}" class="ark-btn ark-btn--primary ark-btn--md">{capability_data.pricing_table.buttonText|default:'Get Started'}</a>
+    </div>
+</article>

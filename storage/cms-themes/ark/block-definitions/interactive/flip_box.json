@@ -1,0 +1,56 @@
+{
+    "type": "flip_box",
+    "label": "Flip Box",
+    "category": "interactive",
+    "icon": "RotateCcw",
+    "allowed_parents": [
+        "column",
+        "container",
+        "layout_container",
+        "section"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "frontIcon": {
+            "type": "text",
+            "label": "Front Icon",
+            "default": "Zap"
+        },
+        "frontTitle": {
+            "type": "text",
+            "label": "Front Title",
+            "default": "Front Title"
+        },
+        "frontDescription": {
+            "type": "text",
+            "label": "Front Description",
+            "default": "Hover to see more"
+        },
+        "backTitle": {
+            "type": "text",
+            "label": "Back Title",
+            "default": "Back Title"
+        },
+        "backDescription": {
+            "type": "text",
+            "label": "Back Description",
+            "default": "This is the back content with more details."
+        },
+        "backButtonText": {
+            "type": "text",
+            "label": "Back Button Text",
+            "default": "Learn More"
+        },
+        "backButtonUrl": {
+            "type": "text",
+            "label": "Back Button Url",
+            "default": "#"
+        },
+        "flipDirection": {
+            "type": "text",
+            "label": "Flip Direction",
+            "default": "horizontal"
+        }
+    },
+    "renders_with": "ark.blocks.flip_box"
+}

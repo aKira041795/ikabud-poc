@@ -1,0 +1,25 @@
+{# ARK: Team Grid Block
+   Context: entity, capability_data
+   Grid of team members supplied by the team_grid capability. #}
+
+{set tg_members = capability_data.team_grid.members|default:[]}
+<div class="ark-grid ark-card-grid" style="--ark-grid-columns:{capability_data.team_grid.gridColumns|default:4};">
+    {for member in tg_members}
+    <article class="ark-card">
+        {if member.image|default:member.photo|default:''}
+        <img src="{member.image|default:member.photo}" alt="{member.name|default:'Team member'}" class="ark-card__image" loading="lazy" />
+        {/if}
+        <div class="ark-card__body">
+            <h3 class="ark-card__title">{member.name|default:'Team member'}</h3>
+            {if capability_data.team_grid.showMeta|default:false && member.role|default:''}
+            <div class="ark-card__meta">{member.role}</div>
+            {/if}
+            {if capability_data.team_grid.showExcerpt|default:true && member.excerpt|default:member.bio|default:''}
+            <p class="ark-card__excerpt">{member.excerpt|default:member.bio}</p>
+            {/if}
+        </div>
+    </article>
+    {forelse}
+    <p class="ark-empty__text">{capability_data.team_grid.emptyMessage|default:'No team members found.'}</p>
+    {/for}
+</div>

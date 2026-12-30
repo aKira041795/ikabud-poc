@@ -1,0 +1,12 @@
+{# ARK: Social Icons Block
+   Context: entity, capability_data
+   Row of social platform links. #}
+
+{set social_style = capability_data.social_icons.style|default:'filled'}
+<div class="ark-action-group ark-action-group--compact ark-social-icons ark-social-icons--{social_style}">
+    {for ico in capability_data.social_icons.icons|default:[]}
+    <a href="{ico.url|default:'#'}" class="ark-btn ark-btn--outline ark-btn--sm" target="_blank" rel="noopener noreferrer">
+        {ico.label|default:ico.platform|default:'Social link'}
+    </a>
+    {/for}
+</div>

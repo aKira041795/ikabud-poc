@@ -1,0 +1,8 @@
+{# ARK: Toggle Block
+   Context: entity, capability_data
+   Native disclosure panel for expandable content. #}
+
+<details class="ark-toggle" data-icon="{capability_data.toggle.icon|default:'ChevronDown'}"{if capability_data.toggle.isOpen|default:false} open{/if}>
+    <summary class="ark-toggle__title">{capability_data.toggle.title|default:'Click to expand'}</summary>
+    <div class="ark-toggle__content">{capability_data.toggle.content|default:'This is the hidden content that appears when you click the toggle.'}</div>
+</details>

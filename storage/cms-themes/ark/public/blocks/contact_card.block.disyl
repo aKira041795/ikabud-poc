@@ -1,0 +1,22 @@
+{# ARK: Contact Card Block
+   Context: entity, capability_data
+   Contact details with a primary call-to-action. #}
+
+<article class="ark-card ark-contact-card">
+    <h2 class="ark-card__title">{capability_data.contact_card.title|default:'Get in Touch'}</h2>
+    <p class="ark-card__excerpt">{capability_data.contact_card.description|default:'Share your project, request a quote, or visit our studio.'}</p>
+    <ul class="ark-simple-list ark-simple-list--compact">
+        {if capability_data.contact_card.phone|default:''}
+        <li class="ark-simple-list__item"><a href="tel:{capability_data.contact_card.phone}">{capability_data.contact_card.phone}</a></li>
+        {/if}
+        {if capability_data.contact_card.email|default:''}
+        <li class="ark-simple-list__item"><a href="mailto:{capability_data.contact_card.email}">{capability_data.contact_card.email}</a></li>
+        {/if}
+        {if capability_data.contact_card.address|default:''}
+        <li class="ark-simple-list__item">{capability_data.contact_card.address}</li>
+        {/if}
+    </ul>
+    {if capability_data.contact_card.buttonText|default:''}
+    <a href="{capability_data.contact_card.buttonUrl|default:'#'}" class="ark-btn ark-btn--primary ark-btn--md">{capability_data.contact_card.buttonText}</a>
+    {/if}
+</article>

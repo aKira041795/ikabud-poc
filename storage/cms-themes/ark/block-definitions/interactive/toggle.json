@@ -1,0 +1,36 @@
+{
+    "type": "toggle",
+    "label": "Toggle",
+    "category": "interactive",
+    "icon": "ToggleLeft",
+    "allowed_parents": [
+        "column",
+        "container",
+        "layout_container",
+        "section"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "title": {
+            "type": "text",
+            "label": "Title",
+            "default": "Click to expand"
+        },
+        "content": {
+            "type": "text",
+            "label": "Content",
+            "default": "This is the hidden content that appears when you click the toggle."
+        },
+        "isOpen": {
+            "type": "toggle",
+            "label": "Is Open",
+            "default": false
+        },
+        "icon": {
+            "type": "text",
+            "label": "Icon",
+            "default": "ChevronDown"
+        }
+    },
+    "renders_with": "ark.blocks.toggle"
+}

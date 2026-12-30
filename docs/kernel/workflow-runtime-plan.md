@@ -4,14 +4,13 @@ Status: **shipped** (kernel 4.0+ → 6.0) + **multi-step engine shipped** (kerne
 Owner: Workflow module + kernel team
 Predecessors: kernel 3.x event bus + capability system
 
-> **Current state:** `WorkflowRuntime` is in production (`kernel/WorkflowRuntime.php`) for single-transition state machines. `WorkflowEngine` (`kernel/WorkflowEngine.php`) delivers the multi-step workflow runner with YAML definitions, ordered step execution, retry, cancellation, replay, and event-triggered auto-start. See [kernel-os-disyl-roadmap-status.md](kernel-os-disyl-roadmap-status.md) for the full platform status.
+> **Current state:** `WorkflowRuntime` is in production (`kernel/WorkflowRuntime.php`) for single-transition state machines. `WorkflowEngine` (`kernel/WorkflowEngine.php`) delivers the multi-step workflow runner with YAML definitions, ordered step execution, retry, cancellation, replay, and event-triggered auto-start. See [ARCHITECTURE.md](ARCHITECTURE.md) for the platform overview.
 
 ## Why this exists
 
-The `modules/workflow/` module currently ships only a manifest + capability
-surface. There is no engine, no persisted state, no scheduler. Phase 5 of the
-[ikabud-roadmap](../kernel/ikabud-roadmap.md) calls for a first-class workflow
-runtime, but the design has not been pinned down.
+The `modules/workflow/` module ships a manifest + capability surface. Phase 5
+of the project roadmap called for a first-class workflow runtime, but the
+design has not been pinned down.
 
 This document is the seed for that work. It does not change any code; it
 defines the **shape, primitives, and milestones** so contributors can land
@@ -77,7 +76,7 @@ All tables are owned by the `workflow` module. No `co_owns_tables` planned.
 
 - `workflow.run.start@1` accepts a payload, persists a run, and walks steps
   inline on the request thread.
-- Each step calls `app()->capabilities()->call($capabilityId, $args)`.
+- Each step calls `app()->cap()->call($capabilityId, $args)`.
 - Failures retry up to N times per definition policy, then mark the step (and
   run) as `failed`.
 
@@ -115,7 +114,6 @@ All tables are owned by the `workflow` module. No `co_owns_tables` planned.
 
 ## References
 
-- [ikabud-roadmap.md](../kernel/ikabud-roadmap.md) — Phase 5 placement.
 - [co-owned-tables.md](./co-owned-tables.md) — table-ownership rules.
 - [release-notes-2026-05-08-kernel-3.2-lattice](../releases/release-notes-2026-05-08-kernel-3.2-lattice.md)
   for the foundational event bus + capability system this runtime depends on.

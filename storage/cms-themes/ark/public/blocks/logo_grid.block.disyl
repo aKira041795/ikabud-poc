@@ -1,0 +1,18 @@
+{# ARK: Logo Grid Block
+   Context: entity, capability_data
+   Grid of partner or client logos. #}
+
+{set lg_columns = capability_data.logo_grid.columns|default:4}
+<div class="ark-grid ark-logo-grid{if capability_data.logo_grid.grayscale|default:true} ark-logo-grid--grayscale{/if}" style="--ark-grid-columns:{lg_columns};">
+    {for logo in capability_data.logo_grid.logos|default:[]}
+    <div class="ark-logo-grid__item">
+        {if logo.url|default:''}
+        <a href="{logo.url}" target="_blank" rel="noopener noreferrer">
+            <img src="{logo.src|default:logo.image|default:logo}" alt="{logo.alt|default:logo.name|default:'Logo'}" loading="lazy" />
+        </a>
+        {else}
+        <img src="{logo.src|default:logo.image|default:logo}" alt="{logo.alt|default:logo.name|default:'Logo'}" loading="lazy" />
+        {/if}
+    </div>
+    {/for}
+</div>

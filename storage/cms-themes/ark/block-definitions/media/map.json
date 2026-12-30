@@ -1,0 +1,45 @@
+{
+    "type": "map",
+    "label": "Map",
+    "category": "media",
+    "icon": "MapPin",
+    "allowed_parents": [
+        "column",
+        "container",
+        "layout_container",
+        "section"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "mapType": {
+            "type": "text",
+            "label": "Map Type",
+            "default": "embed"
+        },
+        "embedUrl": {
+            "type": "text",
+            "label": "Embed Url",
+            "default": ""
+        },
+        "latitude": {
+            "type": "text",
+            "label": "Latitude",
+            "default": "14.5995"
+        },
+        "longitude": {
+            "type": "text",
+            "label": "Longitude",
+            "default": "120.9842"
+        },
+        "zoom": {
+            "type": "number",
+            "label": "Zoom"
+        },
+        "markerTitle": {
+            "type": "text",
+            "label": "Marker Title",
+            "default": "Our Location"
+        }
+    },
+    "renders_with": "ark.blocks.map"
+}

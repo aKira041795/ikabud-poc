@@ -1,0 +1,22 @@
+{# ARK: Testimonial Block
+   Context: entity, capability_data
+   Customer quote with author, role, avatar, and rating. #}
+
+{set testimonial_rating = capability_data.testimonial.rating|default:0}
+<figure class="ark-card ark-testimonial">
+    {if testimonial_rating > 0}
+    <div class="ark-badge ark-badge--warning" aria-label="Rated {testimonial_rating} out of 5">&#9733; {testimonial_rating}/5</div>
+    {/if}
+    <blockquote class="ark-card__body">
+        <p class="ark-card__excerpt">&ldquo;{capability_data.testimonial.quote|default:'This is an amazing product! I highly recommend it to everyone.'}&rdquo;</p>
+    </blockquote>
+    <figcaption class="ark-card__meta">
+        {if capability_data.testimonial.avatar|default:''}
+        <img src="{capability_data.testimonial.avatar}" alt="{capability_data.testimonial.author|default:'Testimonial author'}" width="48" height="48" class="ark-testimonial__avatar" loading="lazy" />
+        {/if}
+        <span class="ark-card__title">{capability_data.testimonial.author|default:'John Doe'}</span>
+        {if capability_data.testimonial.role|default:''}
+        <span class="ark-card__excerpt">{capability_data.testimonial.role}</span>
+        {/if}
+    </figcaption>
+</figure>

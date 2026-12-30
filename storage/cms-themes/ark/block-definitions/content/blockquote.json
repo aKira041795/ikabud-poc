@@ -1,0 +1,36 @@
+{
+    "type": "blockquote",
+    "label": "Blockquote",
+    "category": "content",
+    "icon": "Quote",
+    "allowed_parents": [
+        "column",
+        "container",
+        "layout_container",
+        "section"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "content": {
+            "type": "text",
+            "label": "Content",
+            "default": "The only way to do great work is to love what you do."
+        },
+        "author": {
+            "type": "text",
+            "label": "Author",
+            "default": "Steve Jobs"
+        },
+        "authorTitle": {
+            "type": "text",
+            "label": "Author Title",
+            "default": "Co-founder, Apple Inc."
+        },
+        "style": {
+            "type": "text",
+            "label": "Style",
+            "default": "modern"
+        }
+    },
+    "renders_with": "ark.blocks.blockquote"
+}

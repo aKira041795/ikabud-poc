@@ -1,0 +1,19 @@
+{# ARK: Heading Block
+   Context: entity, capability_data
+   Semantic heading with a configurable level (1-6). #}
+
+{set heading_level = capability_data.heading.level|default:2}
+{set heading_text = capability_data.heading.content|default:'Heading'}
+{if heading_level == 1}
+<h1 class="ark-page-title">{heading_text}</h1>
+{elseif heading_level == 3}
+<h3 class="ark-page-section-title">{heading_text}</h3>
+{elseif heading_level == 4}
+<h4 class="ark-heading">{heading_text}</h4>
+{elseif heading_level == 5}
+<h5 class="ark-heading">{heading_text}</h5>
+{elseif heading_level == 6}
+<h6 class="ark-heading">{heading_text}</h6>
+{else}
+<h2 class="ark-page-section-title">{heading_text}</h2>
+{/if}

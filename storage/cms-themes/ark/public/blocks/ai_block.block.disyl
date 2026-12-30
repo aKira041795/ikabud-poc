@@ -1,0 +1,10 @@
+{# ARK: AI Text Block
+   Context: entity, capability_data
+   Generated copy. Escaped output; hidden when no content has been generated yet. #}
+
+{set ai_content = capability_data.ai_block.content|default:''}
+{if ai_content != ''}
+<div class="ark-content ark-content--ai-block" data-ai-block="1" data-ai-generated-at="{capability_data.ai_block.generated_at|default:''}">
+    <p class="ark-content__paragraph">{ai_content}</p>
+</div>
+{/if}

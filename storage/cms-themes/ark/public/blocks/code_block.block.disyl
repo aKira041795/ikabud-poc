@@ -1,0 +1,14 @@
+{# ARK: Code Block
+   Context: entity, capability_data
+   Escaped code sample with language label and optional copy button. #}
+
+{set cb_theme = capability_data.code_block.theme|default:'dark'}
+<figure class="ark-code-block ark-code-block--{cb_theme}" x-data="{ copied: false }">
+    <figcaption class="ark-code-block__bar">
+        <span class="ark-code-block__language">{capability_data.code_block.language|default:'text'}</span>
+        {if capability_data.code_block.showCopyButton|default:true}
+        <button type="button" class="ark-btn ark-btn--ghost ark-btn--sm" x-on:click="navigator.clipboard.writeText($refs.code.innerText); copied = true" x-text="copied ? 'Copied' : 'Copy'">Copy</button>
+        {/if}
+    </figcaption>
+    <pre class="ark-code-block__pre{if capability_data.code_block.showLineNumbers|default:true} ark-code-block__pre--lines{/if}"><code class="ark-code-block__code" x-ref="code">{capability_data.code_block.code|default:''}</code></pre>
+</figure>

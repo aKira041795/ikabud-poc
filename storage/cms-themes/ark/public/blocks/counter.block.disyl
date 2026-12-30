@@ -1,0 +1,14 @@
+{# ARK: Counter Block
+   Context: entity, capability_data
+   Animated statistic with start, end, duration, prefix, and suffix. #}
+
+{set counter_title = capability_data.counter.title|default:'Counter Title'}
+<div class="ark-counter"
+     data-start="{capability_data.counter.startValue|default:'0'}"
+     data-end="{capability_data.counter.endValue|default:'100'}"
+     data-duration="{capability_data.counter.duration|default:'2000'}">
+    <div class="ark-counter__value">{capability_data.counter.prefix|default:''}{capability_data.counter.startValue|default:'0'}{capability_data.counter.suffix|default:''}</div>
+    {if counter_title != ''}
+    <div class="ark-counter__title">{counter_title}</div>
+    {/if}
+</div>

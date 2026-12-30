@@ -1,0 +1,12 @@
+{
+    "type": "document",
+    "label": "Document",
+    "category": "layout",
+    "icon": "FileText",
+    "allowed_parents": [],
+    "allowed_children": [
+        "section"
+    ],
+    "controls": {},
+    "renders_with": "ark.blocks.document"
+}

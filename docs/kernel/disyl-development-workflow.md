@@ -246,5 +246,4 @@ flowchart TD
 - [DiSyL Language Reference](disyl-language-reference.md)
 - [DiSyL engine-first fix strategy](../disyl/engine-first-fix-strategy.md)
 - `disyl-grammar-gaps` instructions (full distribution)
-- [Kernel OS / DiSyL roadmap status](kernel-os-disyl-roadmap-status.md)
 - [Production Deployment Guide — compiled-cache & APCu section](production-deployment-guide.md)

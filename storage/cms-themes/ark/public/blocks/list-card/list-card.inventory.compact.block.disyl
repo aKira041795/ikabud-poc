@@ -1,0 +1,44 @@
+{# ARK: List Card Block — Inventory Compact (Phase 4)
+    Context: entity, row, capability_data, entity_presentation
+    Card container with minimal stock indicator — inline dot + label only.
+    No quantity, no panel — just the essential stock signal. #}
+
+<article class="ark-card">
+    {if row.image or row.featured_image_url or row.thumbnail_url}
+    <a href="{row.url|default:'#'}" class="ark-card__image-link" aria-hidden="true" tabindex="-1">
+        <img
+            src="{row.image|default:row.featured_image_url|default:row.thumbnail_url}"
+            alt="{row.title|default:row.name|default:''}"
+            class="ark-card__image"
+            loading="lazy"
+        />
+    </a>
+    {/if}
+    <div class="ark-card__body">
+        <div class="ark-stock-card-row">
+            <h3 class="ark-card__title ark-card__title--compact">
+                {if row.url}<a href="{row.url}">{/if}
+                {row.title|default:row.name|default:row.label|default:'Untitled'}
+                {if row.url}</a>{/if}
+            </h3>
+
+            {# Compact stock dot — just the indicator #}
+            {if capability_data and capability_data.inventory}
+                {if capability_data.inventory.in_stock}
+                <span class="ark-stock-inline ark-stock-inline--status" title="In Stock">
+                    <span class="ark-stock-dot ark-stock-dot--success ark-stock-dot--sm"></span>
+                </span>
+                {else}
+                <span class="ark-stock-inline ark-stock-inline--status" title="Out of Stock">
+                    <span class="ark-stock-dot ark-stock-dot--danger ark-stock-dot--sm"></span>
+                </span>
+                {/if}
+            {/if}
+        </div>
+        {if row.excerpt or row.description}
+        <p class="ark-card__excerpt">
+            {row.excerpt|default:row.description}
+        </p>
+        {/if}
+    </div>
+</article>

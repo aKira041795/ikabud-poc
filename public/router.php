@@ -13,6 +13,12 @@
 
 declare(strict_types=1);
 
+// The built-in server serves the app from the document root, but PHP sets SCRIPT_NAME
+// to the request path (e.g. /admin/modules), which the kernel would read as a subfolder
+// base path and emit links like /admin/modules/admin/modules/... Pin the base path so
+// the router serves a root install exactly like Apache does.
+$_SERVER['IKABUD_BASE_PATH'] = '/';
+
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 
 $file = __DIR__ . $path;

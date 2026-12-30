@@ -1,0 +1,58 @@
+{
+    "type": "recent_posts",
+    "label": "Recent Posts",
+    "category": "content",
+    "icon": "FileText",
+    "allowed_parents": [
+        "column",
+        "container",
+        "layout_container",
+        "section"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "title": {
+            "type": "text",
+            "label": "Title",
+            "default": "Latest Posts"
+        },
+        "count": {
+            "type": "number",
+            "label": "Count"
+        },
+        "sourceMode": {
+            "type": "text",
+            "label": "Source Mode",
+            "default": "latest"
+        },
+        "postIds": {
+            "type": "json",
+            "label": "Post Ids"
+        },
+        "categoryIds": {
+            "type": "json",
+            "label": "Category Ids"
+        },
+        "orderBy": {
+            "type": "text",
+            "label": "Order By",
+            "default": "date"
+        },
+        "showDate": {
+            "type": "toggle",
+            "label": "Show Date",
+            "default": true
+        },
+        "showThumbnail": {
+            "type": "toggle",
+            "label": "Show Thumbnail",
+            "default": false
+        },
+        "showExcerpt": {
+            "type": "toggle",
+            "label": "Show Excerpt",
+            "default": false
+        }
+    },
+    "renders_with": "ark.blocks.recent_posts"
+}

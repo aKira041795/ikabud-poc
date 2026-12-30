@@ -1,0 +1,11 @@
+{# ARK: Action Strip — Inline (Phase 4)
+    Context: entity, capability_data, entity_presentation
+    Compact inline action buttons, no panel wrapper. #}
+
+<div class="ark-action-group ark-action-group--compact">
+    {for action in capability_data.actions}
+    <a href="{action.url|default:'#'}" class="ark-btn ark-btn--outline ark-btn--sm">
+        {action.label|default:'Action'}
+    </a>
+    {/for}
+</div>

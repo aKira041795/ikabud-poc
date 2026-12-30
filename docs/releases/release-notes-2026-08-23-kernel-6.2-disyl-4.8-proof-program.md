@@ -2,7 +2,7 @@
 
 > **Released:** 2026-08-23
 > **Theme:** Evidence-backed trust-boundary delivery on `origin/master` (`HEAD f4dadcb8`).
-> **Previous:** [CMS Akira — Product Suite & Extension Architecture](release-notes-2026-08-05-cms-akira-product-suite.md)
+> **Previous:** CMS Akira — Product Suite & Extension Architecture (2026-08-05)
 
 ---
 

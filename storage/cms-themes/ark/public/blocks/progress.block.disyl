@@ -1,0 +1,18 @@
+{# ARK: Progress Block
+   Context: entity, capability_data
+   Labelled progress bar with optional value readout. #}
+
+{set progress_value = capability_data.progress.value|default:'75'}
+{set progress_max = capability_data.progress.max|default:'100'}
+{set progress_label = capability_data.progress.label|default:'Progress'}
+<div class="ark-progress" role="progressbar" aria-valuenow="{progress_value}" aria-valuemin="0" aria-valuemax="{progress_max}" aria-label="{progress_label}">
+    <div class="ark-progress-row">
+        <span class="ark-progress-label">{progress_label}</span>
+        {if capability_data.progress.showValue|default:true}
+        <span class="ark-progress-value">{progress_value}/{progress_max}</span>
+        {/if}
+    </div>
+    <div class="ark-progress-track">
+        <div class="ark-progress-fill" style="width:{progress_value}%;{if capability_data.progress.color|default:''}background-color:{capability_data.progress.color};{/if}"></div>
+    </div>
+</div>

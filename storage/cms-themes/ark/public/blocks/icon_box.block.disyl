@@ -1,0 +1,12 @@
+{# ARK: Icon Box Block
+   Context: entity, capability_data
+   Icon, title, and description card. #}
+
+{set block_icon = capability_data.icon_box.icon|default:'Star'}
+<article class="ark-card ark-icon-box">
+    <span class="ark-icon-box__icon" aria-hidden="true">
+        {include "partials/block-icon.disyl" with {block_icon: block_icon, block_icon_size: '28'}}
+    </span>
+    <h3 class="ark-card__title">{capability_data.icon_box.title|default:'Feature Title'}</h3>
+    <p class="ark-card__excerpt">{capability_data.icon_box.description|default:'Feature description goes here'}</p>
+</article>

@@ -83,7 +83,7 @@ Users + Guidance + an ARK theme.
 | Environment | Supported | Notes |
 |---|---|---|
 | Bluehost shared hosting | ✅ | Compatibility profile (MySQL 5.7, no CTEs/window functions) |
-| Any shared hosting with PHP 8.1+ + MySQL 5.7+ | ✅ | May need PHP extension verification |
+| Any shared hosting with PHP 8.2+ + MySQL 5.7+ | ✅ | May need PHP extension verification |
 | VPS / dedicated server | ✅ | Both Compatibility and Enterprise profiles |
 | Docker | ✅ | See `docker/` directory |
 | Local development | ✅ | See [contributor-workflows.md](contributor-workflows.md) |

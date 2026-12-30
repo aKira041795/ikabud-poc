@@ -1,0 +1,32 @@
+{# ARK: Posts Grid Block
+   Context: entity, capability_data
+   Grid of posts supplied by the posts_grid capability. #}
+
+{set pg_columns = capability_data.posts_grid.gridColumns|default:3}
+{set pg_posts = capability_data.posts_grid.posts|default:[]}
+<div class="ark-grid ark-card-grid" style="--ark-grid-columns:{pg_columns};">
+    {for post in pg_posts}
+    <article class="ark-card">
+        {if capability_data.posts_grid.showFeaturedImage|default:true && post.image|default:post.featured_image|default:''}
+        <img src="{post.image|default:post.featured_image}" alt="{post.title|default:'Post'}" class="ark-card__image" loading="lazy" />
+        {/if}
+        <div class="ark-card__body">
+            <h3 class="ark-card__title"><a href="{post.url|default:'#'}">{post.title|default:'Untitled'}</a></h3>
+            {if capability_data.posts_grid.showDate|default:true && post.published_at|default:post.date|default:''}
+            <div class="ark-card__meta">{post.published_at|default:post.date}</div>
+            {/if}
+            {if capability_data.posts_grid.showAuthor|default:false && post.author_name|default:''}
+            <div class="ark-card__meta">{post.author_name}</div>
+            {/if}
+            {if capability_data.posts_grid.showExcerpt|default:true && post.excerpt|default:''}
+            <p class="ark-card__excerpt">{post.excerpt}</p>
+            {/if}
+            {if capability_data.posts_grid.showReadMore|default:true}
+            <a href="{post.url|default:'#'}" class="ark-btn ark-btn--outline ark-btn--sm">{capability_data.posts_grid.readMoreText|default:'Read More'}</a>
+            {/if}
+        </div>
+    </article>
+    {forelse}
+    <p class="ark-empty__text">No posts found.</p>
+    {/for}
+</div>

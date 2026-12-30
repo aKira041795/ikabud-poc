@@ -1,0 +1,7 @@
+{# ARK: Document Block
+   Context: entity, capability_data
+   Page document root. Sections are composed by the builder. #}
+
+<div class="ark-content-area">
+    {* Builder-composed child sections *}
+</div>

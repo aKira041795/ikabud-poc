@@ -1,0 +1,47 @@
+{
+    "type": "counter",
+    "label": "Counter",
+    "category": "interactive",
+    "icon": "Hash",
+    "allowed_parents": [
+        "column",
+        "container",
+        "layout_container",
+        "section",
+        "stat_row"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "startValue": {
+            "type": "text",
+            "label": "Start Value",
+            "default": "0"
+        },
+        "endValue": {
+            "type": "text",
+            "label": "End Value",
+            "default": "100"
+        },
+        "duration": {
+            "type": "text",
+            "label": "Duration",
+            "default": "2000"
+        },
+        "prefix": {
+            "type": "text",
+            "label": "Prefix",
+            "default": ""
+        },
+        "suffix": {
+            "type": "text",
+            "label": "Suffix",
+            "default": ""
+        },
+        "title": {
+            "type": "text",
+            "label": "Title",
+            "default": "Counter Title"
+        }
+    },
+    "renders_with": "ark.blocks.counter"
+}

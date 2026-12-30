@@ -14,12 +14,12 @@ This guide is the canonical decision flow.
 
 | You want to… | Use |
 |---|---|
-| Call another module's behavior **synchronously** with a typed contract | **Capability** (`CapabilityBus::call()`) |
-| **Notify** the system that something happened, others may react | **Event** (`EventBus::fire()`) |
-| Let modules **modify a value** the kernel computed | **Hook (filter)** (`Hooks::apply()`) |
-| Let modules **react to a kernel lifecycle moment** | **Hook (action)** (`Hooks::do()`) |
+| Call another module's behavior **synchronously** with a typed contract | **Capability** (`app()->cap()->call()`) |
+| **Notify** the system that something happened, others may react | **Event** (`app()->events()->fire()`) |
+| Let modules **modify a value** the kernel computed | **Hook (filter)** (`app()->hooks()->filter()`) |
+| Let modules **react to a kernel lifecycle moment** | **Hook (action)** (`app()->hooks()->action()`) |
 | Run a tenant-configurable **automation rule** when an event happens | **Trigger** (declared in module manifest, executed by `TriggerService`) |
-| **Listen** to an event in code (no automation, no UI) | **Event listener** (`EventBus::listen()`) |
+| **Listen** to an event in code (no automation, no UI) | **Event listener** (`app()->events()->listen()`) |
 
 ---
 
@@ -48,8 +48,11 @@ Is this module-to-module communication?
 **Properties:**
 - Synchronous, typed input/output, version-locked (`name@1`).
 - Caller declares `depends` in `module.json`; provider declares `exposes`.
-- Resolution is deterministic (single provider per ID per version).
-- Failure modes are explicit (capability missing, version mismatch, schema error).
+- Resolution is deterministic: providers for an ID are ordered by **priority DESC**, then
+  **registration order** (first registered wins). Multi-provider calls use the declared mode —
+  `first`, `pipeline`, or `fanout`; options can select `mode` / `provider` / `strict`.
+- Failure modes are explicit (`CapabilityNotFoundException`, `CapabilityCallException`, schema errors,
+  caller-policy refusals).
 
 **Anti-patterns:**
 - Do not use a capability when no return value is needed — prefer an event.
@@ -57,7 +60,7 @@ Is this module-to-module communication?
 
 **Example:**
 ```php
-$result = $ctx->capabilities()->call('email.send@1', [
+$result = app()->cap()->call('email.send@1', [
     'to' => $user['email'],
     'subject' => 'Welcome',
     'body' => $body,
@@ -82,9 +85,8 @@ $result = $ctx->capabilities()->call('email.send@1', [
 
 **Example:**
 ```php
-$ctx->events()->fire('cms.page.published', [
+app()->events()->fire('cms.page.published', [
     'page_id' => $page['id'],
-    'tenant_id' => $ctx->tenantId(),
 ]);
 ```
 
@@ -98,6 +100,8 @@ $ctx->events()->fire('cms.page.published', [
 - Synchronous chain; each listener receives prior listener's output.
 - Returning `null` or the input unchanged is allowed (means "no change").
 - Examples: `kernel.nav_items`, `kernel.gui_context`, `kernel.render_context`.
+- Listeners register with `Hooks::on($hook, $callback, $priority)`; the kernel runs them with
+  `Hooks::filter($hook, $value, ...$args)` — in practice via `app()->hooks()`.
 
 **Anti-patterns:**
 - Do not use a filter for module-to-module communication — use a capability.
@@ -111,7 +115,7 @@ $ctx->events()->fire('cms.page.published', [
 
 **Properties:**
 - Examples: `kernel.boot`, `kernel.shutdown`.
-- Listeners run synchronously in priority order.
+- Listeners run synchronously in priority order via `Hooks::action($hook, ...$args)`.
 
 **Anti-patterns:**
 - Do not perform expensive work in `kernel.boot` listeners.

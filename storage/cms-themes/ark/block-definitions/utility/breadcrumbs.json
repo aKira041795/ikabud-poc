@@ -1,0 +1,35 @@
+{
+    "type": "breadcrumbs",
+    "label": "Breadcrumbs",
+    "category": "utility",
+    "icon": "ChevronRight",
+    "allowed_parents": [
+        "column",
+        "container",
+        "layout_container",
+        "section"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "items": {
+            "type": "json",
+            "label": "Items"
+        },
+        "separator": {
+            "type": "text",
+            "label": "Separator",
+            "default": "/"
+        },
+        "showHome": {
+            "type": "toggle",
+            "label": "Show Home",
+            "default": true
+        },
+        "homeIcon": {
+            "type": "text",
+            "label": "Home Icon",
+            "default": "Home"
+        }
+    },
+    "renders_with": "ark.blocks.breadcrumbs"
+}

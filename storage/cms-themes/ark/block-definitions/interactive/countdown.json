@@ -1,0 +1,49 @@
+{
+    "type": "countdown",
+    "label": "Countdown",
+    "category": "interactive",
+    "icon": "Timer",
+    "allowed_parents": [
+        "column",
+        "container",
+        "layout_container",
+        "section"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "targetDate": {
+            "type": "text",
+            "label": "Target Date"
+        },
+        "showHours": {
+            "type": "toggle",
+            "label": "Show Hours",
+            "default": true
+        },
+        "showMinutes": {
+            "type": "toggle",
+            "label": "Show Minutes",
+            "default": true
+        },
+        "showSeconds": {
+            "type": "toggle",
+            "label": "Show Seconds",
+            "default": true
+        },
+        "labels": {
+            "type": "text",
+            "label": "Labels"
+        },
+        "expiredMessage": {
+            "type": "text",
+            "label": "Expired Message",
+            "default": "Event has ended!"
+        },
+        "style": {
+            "type": "text",
+            "label": "Style",
+            "default": "boxes"
+        }
+    },
+    "renders_with": "ark.blocks.countdown"
+}

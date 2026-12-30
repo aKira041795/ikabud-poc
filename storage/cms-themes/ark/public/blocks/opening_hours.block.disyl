@@ -1,0 +1,19 @@
+{# ARK: Opening Hours Block
+   Context: entity, capability_data
+   Opening hours note with an optional clock icon. #}
+
+{set oh_title = capability_data.opening_hours.title|default:'Opening Hours'}
+{set oh_text = capability_data.opening_hours.text|default:'Mon-Fri, 9:00 AM - 6:00 PM'}
+<section class="ark-panel ark-opening-hours">
+    {if capability_data.opening_hours.showIcon|default:true}
+    <span class="ark-opening-hours__icon" aria-hidden="true">
+        {include "partials/block-icon.disyl" with {block_icon: 'Clock', block_icon_size: '20'}}
+    </span>
+    {/if}
+    <div class="ark-opening-hours__body">
+        {if oh_title != ''}
+        <h2 class="ark-page-section-title">{oh_title}</h2>
+        {/if}
+        <p class="ark-card__excerpt">{oh_text}</p>
+    </div>
+</section>

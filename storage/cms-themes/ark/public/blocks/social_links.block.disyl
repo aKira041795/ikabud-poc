@@ -1,0 +1,16 @@
+{# ARK: Site Social Links Block
+   Context: entity, capability_data
+   Site-wide social links in icons, labels, or inline style. #}
+
+{set sl_title = capability_data.social_links.title|default:'Follow Us'}
+{set sl_style = capability_data.social_links.displayStyle|default:'icons'}
+<nav class="ark-social-links ark-social-links--{sl_style}" aria-label="{sl_title}">
+    {if sl_title != ''}
+    <h2 class="ark-page-section-title">{sl_title}</h2>
+    {/if}
+    <div class="ark-action-group ark-action-group--compact">
+        {for link in capability_data.social_links.links|default:[]}
+        <a href="{link.url|default:'#'}" class="ark-btn ark-btn--outline ark-btn--sm" target="_blank" rel="noopener noreferrer">{link.label|default:link.name|default:'Link'}</a>
+        {/for}
+    </div>
+</nav>

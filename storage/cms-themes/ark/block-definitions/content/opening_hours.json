@@ -1,0 +1,31 @@
+{
+    "type": "opening_hours",
+    "label": "Opening Hours",
+    "category": "content",
+    "icon": "Clock",
+    "allowed_parents": [
+        "column",
+        "container",
+        "layout_container",
+        "section"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "title": {
+            "type": "text",
+            "label": "Title",
+            "default": "Opening Hours"
+        },
+        "text": {
+            "type": "text",
+            "label": "Text",
+            "default": "Mon-Fri, 9:00 AM - 6:00 PM"
+        },
+        "showIcon": {
+            "type": "toggle",
+            "label": "Show Icon",
+            "default": true
+        }
+    },
+    "renders_with": "ark.blocks.opening_hours"
+}

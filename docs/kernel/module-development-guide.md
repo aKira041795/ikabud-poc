@@ -22,7 +22,7 @@ Do not skip or reorder phases. Three rules are non-negotiable:
 
 ```mermaid
 flowchart TD
-    P0["Phase 0 — Research<br/>read 2–3 same-scope modules<br/>consult entity-view-adoption-plan.md"]
+    P0["Phase 0 — Research<br/>read 2–3 same-scope modules<br/>consult the entity views guide"]
     GA{"Gate A — Propose phase spec<br/>files · table names · capability IDs · migration SQL<br/>get sign-off"}
     P1["Phase 1 — Capability design<br/>declare capabilities.exposes / depends in module.json FIRST"]
     P2["Phase 2 — Migration SQL<br/>schema drives everything · idempotent · MySQL 5.7 rules"]
@@ -46,7 +46,7 @@ flowchart TD
 
 ### Phase 0 — Research
 
-Study **2–3 existing modules with similar scope** (`module.json`, `routes.php`, `handlers.php`, helpers pattern). If the module will expose list/detail views, consult the [Entity-View Adoption Plan](entity-view-adoption-plan.md) and [the 3-layer rule in the DiSyL quickstart](../disyl/quickstart.md#the-3-layer-rule) before designing capabilities.
+Study **2–3 existing modules with similar scope** (`module.json`, `routes.php`, `handlers.php`, helpers pattern). If the module will expose list/detail views, consult [entity context and views](entity-context-system.md) and [the 3-layer rule in the DiSyL quickstart](../disyl/quickstart.md#the-3-layer-rule) before designing capabilities.
 
 ### Gate A — Propose phase spec
 
@@ -74,7 +74,7 @@ Add handler functions and wire them in `routes.php` with `module-id:functionName
 
 ### Phase 6 — Template
 
-Render via entity view (`{ikb_entity_list}` / `{ikb_entity_detail}`) for single-source display, or a composite DiSyL template for dashboards / multi-source pages. See [Entity-View Adoption Plan](entity-view-adoption-plan.md) for the decision boundary.
+Render via entity view (`{ikb_entity_list}` / `{ikb_entity_detail}`) for single-source display, or a composite DiSyL template for dashboards / multi-source pages. See [entity context and views](entity-context-system.md) for the decision boundary.
 
 ### Gate B — Validate
 
@@ -377,7 +377,7 @@ function myModuleGlobalHelper(): string
 | `owns_tables` | string[] | Tables fully owned by the module (full CRUD). Used for ModuleDB enforcement. |
 | `reads_tables` | string[] | Tables the module may read (SELECT only). Used for ModuleDB enforcement. |
 | `seeds` | string[] | Paths to SQL seed data files (relative to module dir). Executed after migrations during provisioning. |
-| `entity_views` | object | Entity view declarations mapping entity types to view contracts. See `docs/kernel/entity-view-adoption-plan.md`. |
+| `entity_views` | object | Entity view declarations mapping entity types to view contracts. See `docs/guide/06-entity-views.md`. |
 | `settings` | object | Tenant-scoped settings with default values, e.g., `{"my_setting": "default_value"}`. Used by `getModuleSettings()` / `saveModuleSettings()`. Alternative to `settings_fields` for simpler key→value defaults. |
 | `migrations` | string[] | Paths to SQL migration files (relative to module dir). |
 | `auth_cookie` | string | Additional auth cookie name this module uses for page sessions. When set, the kernel will recognize this cookie for `app()->user()` so kernel layouts can render `user` and `nav_items` consistently. Auth/entry modules that set this should also expose a `<moduleId>LoginPageContext()` helper so tenant `/login` uses the module skin instead of drifting to the kernel default layout. |
@@ -431,7 +431,7 @@ Examples:
 Multiple modules can expose the same capability contract. Providers are selected deterministically using:
 
 1. Highest `priority`
-2. Tie-breaker by `module id` (ascending)
+2. Registration order (first registered wins)
 
 #### Modes
 
@@ -1027,7 +1027,7 @@ Module templates can use the full DiSyL 4.x stack. None of these are mandatory; 
 {/federated_query}
 ```
 
-**What changes in 4.6.1 / 4.5.1 / 4.4.1:** the public template surface is the contract. Performance (true Fibers concurrency for `{parallel}`) and ops surface (DB-backed AI audit, PII redaction, per-tenant cost ceilings) ship in point releases without changing the markup above. See [release-notes-2026-05-08-kernel-4.4.md](../releases/release-notes-2026-05-08-kernel-4.4.md), [-4.5.md](../releases/release-notes-2026-05-08-kernel-4.5.md), [-4.6.md](../releases/release-notes-2026-05-08-kernel-4.6.md) for full per-release scope.
+**What changes in 4.6.1 / 4.5.1 / 4.4.1:** the public template surface is the contract. Performance (true Fibers concurrency for `{parallel}`) and ops surface (DB-backed AI audit, PII redaction, per-tenant cost ceilings) ship in point releases without changing the markup above. See the [Kernel 6.2 / DiSyL 4.8 release notes](../releases/release-notes-2026-08-23-kernel-6.2-disyl-4.8-proof-program.md) for the proof-program scope.
 
 ### HTMX Integration
 

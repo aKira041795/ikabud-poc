@@ -1,0 +1,8 @@
+{# ARK: Inventory Badge Block Alias
+   Context: entity, capability_data, entity_presentation
+   Builder-facing inventory badge alias for ark.blocks.inventory_badge. #}
+
+<span class="ark-badge ark-badge--gray ark-stock-badge">
+    <span class="ark-stock-dot {if capability_data.inventory.in_stock|default:entity.in_stock|default:0}ark-stock-dot--success{else}ark-stock-dot--danger{/if}"></span>
+    {if capability_data.inventory.in_stock|default:entity.in_stock|default:0}In Stock{else}Out of Stock{/if}
+</span>

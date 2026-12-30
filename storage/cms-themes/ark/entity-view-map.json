@@ -1,0 +1,260 @@
+{
+    "version": "3.0.0",
+    "description": "ARK cross-module entity presentation contract map. V3 extends with guidance, attendance-wage, and pal module entity types.",
+    "entity_views": {
+        "cms_post": {
+            "card_grid": {
+                "fields": [
+                    "title",
+                    "excerpt",
+                    "image",
+                    "published_at"
+                ],
+                "actions": [
+                    "view"
+                ]
+            },
+            "detailed": {
+                "fields": [
+                    "title",
+                    "body",
+                    "author_name",
+                    "published_at",
+                    "image"
+                ],
+                "actions": [
+                    "view"
+                ]
+            }
+        },
+        "ecommerce_product": {
+            "compact": {
+                "fields": [
+                    "name",
+                    "price",
+                    "image",
+                    "stock_status"
+                ],
+                "actions": [
+                    "view",
+                    "add_to_cart"
+                ],
+                "block": "product_card"
+            },
+            "detailed": {
+                "fields": [
+                    "title",
+                    "price",
+                    "image",
+                    "body",
+                    "stock_status"
+                ],
+                "actions": [
+                    "view"
+                ]
+            }
+        },
+        "ehr_patient": {
+            "compact": {
+                "fields": [
+                    "first_name",
+                    "last_name",
+                    "patient_uuid",
+                    "status"
+                ],
+                "actions": [
+                    "view"
+                ],
+                "block": "patient_summary"
+            },
+            "detailed": {
+                "fields": [
+                    "patient_uuid",
+                    "first_name",
+                    "last_name",
+                    "birth_date",
+                    "sex",
+                    "status"
+                ],
+                "actions": [
+                    "view"
+                ]
+            }
+        },
+        "ehr_appointment": {
+            "compact": {
+                "fields": [
+                    "patient_name",
+                    "appointment_type",
+                    "status",
+                    "scheduled_at"
+                ],
+                "actions": [
+                    "view"
+                ],
+                "block": "appointment_list"
+            },
+            "detailed": {
+                "fields": [
+                    "appointment_uuid",
+                    "patient_name",
+                    "appointment_type",
+                    "reason_for_visit",
+                    "status"
+                ],
+                "actions": [
+                    "view"
+                ]
+            }
+        },
+        "bakeshop_product": {
+            "compact": {
+                "fields": [
+                    "name",
+                    "price",
+                    "unit"
+                ],
+                "actions": [
+                    "view"
+                ],
+                "block": "ledger_row"
+            }
+        },
+        "guidance_case": {
+            "compact": {
+                "fields": [
+                    "student_name",
+                    "status",
+                    "counselor_name",
+                    "updated_at"
+                ],
+                "actions": [
+                    "view"
+                ],
+                "block": "patient_summary"
+            },
+            "detailed": {
+                "fields": [
+                    "student_name",
+                    "status",
+                    "counselor_name",
+                    "severity",
+                    "student_status",
+                    "presenting_issue",
+                    "created_at",
+                    "updated_at"
+                ],
+                "actions": [
+                    "view",
+                    "edit"
+                ]
+            }
+        },
+        "guidance_appointment": {
+            "compact": {
+                "fields": [
+                    "student_name",
+                    "appointment_type",
+                    "status",
+                    "date"
+                ],
+                "actions": [
+                    "view"
+                ],
+                "block": "appointment_list"
+            },
+            "detailed": {
+                "fields": [
+                    "student_name",
+                    "appointment_type",
+                    "scheduled_date",
+                    "purpose",
+                    "status"
+                ],
+                "actions": [
+                    "view"
+                ]
+            }
+        },
+        "attendance_record": {
+            "compact": {
+                "fields": [
+                    "employee_name",
+                    "clock_in",
+                    "clock_out",
+                    "status"
+                ],
+                "actions": [
+                    "view"
+                ],
+                "block": "ledger_row"
+            },
+            "table": {
+                "fields": [
+                    "employee_name",
+                    "clock_in",
+                    "clock_out",
+                    "hours",
+                    "status"
+                ],
+                "actions": [
+                    "view",
+                    "edit"
+                ]
+            }
+        },
+        "pal_project": {
+            "compact": {
+                "fields": [
+                    "title",
+                    "status",
+                    "contract_amount"
+                ],
+                "actions": [
+                    "view"
+                ],
+                "block": "course_card"
+            },
+            "detailed": {
+                "fields": [
+                    "title",
+                    "status",
+                    "description",
+                    "contract_amount",
+                    "target_completion_date",
+                    "project_manager"
+                ],
+                "actions": [
+                    "view",
+                    "edit"
+                ]
+            }
+        },
+        "pal_expense": {
+            "compact": {
+                "fields": [
+                    "description",
+                    "amount",
+                    "category",
+                    "date"
+                ],
+                "actions": [
+                    "view"
+                ],
+                "block": "ledger_row"
+            },
+            "table": {
+                "fields": [
+                    "description",
+                    "amount",
+                    "category_name",
+                    "expense_date",
+                    "approved_by"
+                ],
+                "actions": [
+                    "view"
+                ]
+            }
+        }
+    }
+}

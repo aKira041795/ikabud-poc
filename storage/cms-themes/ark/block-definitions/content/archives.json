@@ -1,0 +1,35 @@
+{
+    "type": "archives",
+    "label": "Archives",
+    "category": "content",
+    "icon": "Clock",
+    "allowed_parents": [
+        "column",
+        "container",
+        "layout_container",
+        "section"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "title": {
+            "type": "text",
+            "label": "Title",
+            "default": "Archives"
+        },
+        "count": {
+            "type": "number",
+            "label": "Count"
+        },
+        "showCount": {
+            "type": "toggle",
+            "label": "Show Count",
+            "default": true
+        },
+        "orderBy": {
+            "type": "text",
+            "label": "Order By",
+            "default": "date_desc"
+        }
+    },
+    "renders_with": "ark.blocks.archives"
+}

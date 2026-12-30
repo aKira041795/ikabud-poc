@@ -1,0 +1,32 @@
+{# ARK: 404 Not Found #}
+
+{set site_title = site_title|default:'ARK Theme'}
+{set site_tagline = site_tagline|default:'A governed application platform.'}
+{set current_year = current_year|default:'2026'}
+{set footer_columns = footer_columns|default:3}
+{set page_title = page_title|default:'Page Not Found'}
+{set page_description = page_description|default:''}
+{set cms_public_css_url = cms_public_css_url|default:'/assets/cms/cms-public.css'}
+
+{extends "_cms_active_theme/layouts/public.disyl"}
+
+{block content}
+{ikb_section padding="xlarge"}
+    {ikb_container size="small" center=true}
+        {include "partials/kernel-error.disyl" with {
+            error_status: 404,
+            error_label: 'Not Found',
+            error_title: not_found_title|default:'Page not found',
+            error_copy: not_found_body|default:'The page you requested could not be found or may have moved.',
+            error_action_label: not_found_primary_label|default:'Go to Home',
+            error_action_url: not_found_primary_href|default:'/',
+            error_secondary_label: not_found_secondary_label|default:'Browse Posts',
+            error_secondary_url: not_found_secondary_href|default:'/cms/blog',
+            show_search: true,
+            search_action: not_found_search_action|default:'/cms/search',
+            base_url: base_url|default:'',
+            asset_base_url: asset_base_url|default:''
+        }}
+    {/ikb_container}
+{/ikb_section}
+{/block}

@@ -64,7 +64,7 @@ $engine = new TemplateEngine($templateDir, $cacheDir, true, true);
 $engine->enableStrictTypes(true);
 ```
 
-When strict typed assignment is enabled, the interpreted and compiled runtimes validate the assigned PHP value against the declared type and emit a visible marker plus `write_log()` entry on mismatch. Strict typed assignment remains default **OFF** in production; the 2026-12-17 production census, mismatch taxonomy and rollout decision are recorded in [6.4 D3 strict typed-assignment rollout](6.4-d3-strict-typed-assignment-rollout.md).
+When strict typed assignment is enabled, the interpreted and compiled runtimes validate the assigned PHP value against the declared type and emit a visible marker plus `write_log()` entry on mismatch. Strict typed assignment remains default **OFF** in production.
 
 ### Runtime Type Validation Vocabulary
 
@@ -749,7 +749,5 @@ For a module to expose entity views:
 
 ## See Also
 
-- `docs/kernel/entity-view-adoption-plan.md` — adoption status
-- `docs/kernel/kernel-os-disyl-roadmap-status.md` — implementation status
-- `docs/kernel/disyl-grammar-v11-planned-types.md` — v11 roadmap
+- [entity-context-system.md](entity-context-system.md) — entity contexts and the entity-view pipeline
 - `kernel/DiSyL/Grammar/Planned.php` — future keywords

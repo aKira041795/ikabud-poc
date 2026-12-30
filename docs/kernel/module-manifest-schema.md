@@ -201,4 +201,4 @@ Certification adds **C12** (suite contract — strict when declared) and **C13**
 }
 ```
 
-**References:** [Product Suite & Extension ADR](../architecture/product-suite-extension-adr.md), [Product Suite & Extension Architecture Plan](../architecture/product-suite-extension-architecture-plan.md), live example in [`modules/cms-akira/README.md`](../../modules/cms-akira/README.md).
+**References:** [Product Suite & Extension ADR](../architecture/product-suite-extension-adr.md), [Product Suite & Extension Architecture Plan](../architecture/product-suite-extension-architecture-plan.md).

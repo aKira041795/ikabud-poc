@@ -1,0 +1,9 @@
+{# ARK: Icon Block
+   Context: entity, capability_data
+   Decorative inline icon sized by the size control. #}
+
+{set block_icon = capability_data.icon.icon|default:'Star'}
+{set block_icon_size = capability_data.icon.size|default:'24'}
+<span class="ark-icon" style="display:inline-flex;align-items:center;justify-content:center;">
+    {include "partials/block-icon.disyl" with {block_icon: block_icon, block_icon_size: block_icon_size}}
+</span>

@@ -1,0 +1,51 @@
+{
+    "type": "contact_card",
+    "label": "Contact Card",
+    "category": "content",
+    "icon": "MapPin",
+    "allowed_parents": [
+        "column",
+        "container",
+        "layout_container",
+        "section"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "title": {
+            "type": "text",
+            "label": "Title",
+            "default": "'Let\\'s Talk'"
+        },
+        "description": {
+            "type": "text",
+            "label": "Description",
+            "default": "Share your project, request a quote, or visit our studio."
+        },
+        "phone": {
+            "type": "text",
+            "label": "Phone",
+            "default": "+63 900 000 0000"
+        },
+        "email": {
+            "type": "text",
+            "label": "Email",
+            "default": "hello@example.com"
+        },
+        "address": {
+            "type": "text",
+            "label": "Address",
+            "default": "123 Market Street, Manila"
+        },
+        "buttonText": {
+            "type": "text",
+            "label": "Button Text",
+            "default": "Contact Us"
+        },
+        "buttonUrl": {
+            "type": "text",
+            "label": "Button Url",
+            "default": "/cms/contact"
+        }
+    },
+    "renders_with": "ark.blocks.contact_card"
+}

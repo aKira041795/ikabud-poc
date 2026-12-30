@@ -1,0 +1,8 @@
+{# ARK: HTML Embed Block
+   Context: entity, capability_data
+   Admin-authored HTML embed. The content seam must be role-gated by the
+   renderer before it reaches this template (see safety-policy.json). #}
+
+{if capability_data.html_embed.html|default:''}
+<div class="ark-content ark-content--html-embed">{capability_data.html_embed.html|raw}</div>
+{/if}

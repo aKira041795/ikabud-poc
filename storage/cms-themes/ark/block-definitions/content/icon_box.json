@@ -1,0 +1,33 @@
+{
+    "type": "icon_box",
+    "label": "Icon Box",
+    "category": "content",
+    "icon": "SquareAsterisk",
+    "allowed_parents": [
+        "column",
+        "container",
+        "grid",
+        "layout_container",
+        "section",
+        "split"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "icon": {
+            "type": "text",
+            "label": "Icon",
+            "default": "Star"
+        },
+        "title": {
+            "type": "text",
+            "label": "Title",
+            "default": "Feature Title"
+        },
+        "description": {
+            "type": "text",
+            "label": "Description",
+            "default": "Feature description goes here"
+        }
+    },
+    "renders_with": "ark.blocks.icon_box"
+}

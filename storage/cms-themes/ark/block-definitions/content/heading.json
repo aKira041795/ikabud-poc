@@ -1,0 +1,27 @@
+{
+    "type": "heading",
+    "label": "Heading",
+    "category": "content",
+    "icon": "Type",
+    "allowed_parents": [
+        "column",
+        "container",
+        "grid",
+        "layout_container",
+        "section",
+        "split"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "content": {
+            "type": "text",
+            "label": "Content",
+            "default": "Heading"
+        },
+        "level": {
+            "type": "number",
+            "label": "Level"
+        }
+    },
+    "renders_with": "ark.blocks.heading"
+}

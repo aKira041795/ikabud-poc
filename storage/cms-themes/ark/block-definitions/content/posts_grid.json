@@ -1,0 +1,86 @@
+{
+    "type": "posts_grid",
+    "label": "Posts Grid",
+    "category": "content",
+    "icon": "LayoutGrid",
+    "allowed_parents": [
+        "column",
+        "container",
+        "layout_container",
+        "section"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "postCount": {
+            "type": "number",
+            "label": "Post Count"
+        },
+        "sourceMode": {
+            "type": "text",
+            "label": "Source Mode",
+            "default": "latest"
+        },
+        "postIds": {
+            "type": "json",
+            "label": "Post Ids"
+        },
+        "categoryIds": {
+            "type": "json",
+            "label": "Category Ids"
+        },
+        "showDate": {
+            "type": "toggle",
+            "label": "Show Date",
+            "default": true
+        },
+        "showExcerpt": {
+            "type": "toggle",
+            "label": "Show Excerpt",
+            "default": true
+        },
+        "excerptLength": {
+            "type": "number",
+            "label": "Excerpt Length"
+        },
+        "showFeaturedImage": {
+            "type": "toggle",
+            "label": "Show Featured Image",
+            "default": true
+        },
+        "showAuthor": {
+            "type": "toggle",
+            "label": "Show Author",
+            "default": false
+        },
+        "showReadMore": {
+            "type": "toggle",
+            "label": "Show Read More",
+            "default": true
+        },
+        "readMoreText": {
+            "type": "text",
+            "label": "Read More Text",
+            "default": "Read More"
+        },
+        "gridColumns": {
+            "type": "number",
+            "label": "Grid Columns"
+        },
+        "postType": {
+            "type": "text",
+            "label": "Post Type",
+            "default": "post"
+        },
+        "orderBy": {
+            "type": "text",
+            "label": "Order By",
+            "default": "date"
+        },
+        "order": {
+            "type": "text",
+            "label": "Order",
+            "default": "desc"
+        }
+    },
+    "renders_with": "ark.blocks.posts_grid"
+}

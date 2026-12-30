@@ -1,0 +1,29 @@
+{# ARK: List Block
+   Context: entity, capability_data
+   Bulleted, numbered, or icon-check list. #}
+
+{set list_type = capability_data.list.listType|default:'bullet'}
+{set list_items = capability_data.list.items|default:[]}
+{if list_type == 'number'}
+<ol class="ark-simple-list ark-simple-list--spaced">
+    {for item in list_items}
+    <li class="ark-simple-list__item">{item.text|default:item.label|default:item.title|default:item}</li>
+    {/for}
+</ol>
+{elseif list_type == 'check'}
+{set block_icon = capability_data.list.icon|default:'Check'}
+<ul class="ark-simple-list ark-simple-list--spaced">
+    {for item in list_items}
+    <li class="ark-simple-list__item">
+        <span aria-hidden="true">{include "partials/block-icon.disyl" with {block_icon: block_icon, block_icon_size: '16'}}</span>
+        {item.text|default:item.label|default:item.title|default:item}
+    </li>
+    {/for}
+</ul>
+{else}
+<ul class="ark-simple-list ark-simple-list--spaced">
+    {for item in list_items}
+    <li class="ark-simple-list__item">{item.text|default:item.label|default:item.title|default:item}</li>
+    {/for}
+</ul>
+{/if}

@@ -1,0 +1,35 @@
+{
+    "type": "price_display",
+    "label": "Price Display",
+    "category": "ecommerce",
+    "icon": "price-display",
+    "allowed_parents": [
+        "product_card",
+        "section",
+        "container"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "label": {
+            "type": "text",
+            "label": "Label",
+            "default": "From"
+        },
+        "amount": {
+            "type": "text",
+            "label": "Amount",
+            "default": "1,250"
+        },
+        "currency": {
+            "type": "text",
+            "label": "Currency",
+            "default": "PHP"
+        },
+        "note": {
+            "type": "text",
+            "label": "Note",
+            "default": ""
+        }
+    },
+    "renders_with": "ark.blocks.price_display"
+}

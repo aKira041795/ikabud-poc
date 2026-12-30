@@ -1,0 +1,41 @@
+{
+    "type": "testimonial",
+    "label": "Testimonial",
+    "category": "content",
+    "icon": "Quote",
+    "allowed_parents": [
+        "column",
+        "container",
+        "layout_container",
+        "section"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "quote": {
+            "type": "text",
+            "label": "Quote",
+            "default": "This is an amazing product! I highly recommend it to everyone."
+        },
+        "author": {
+            "type": "text",
+            "label": "Author",
+            "default": "John Doe"
+        },
+        "role": {
+            "type": "text",
+            "label": "Role",
+            "default": "CEO, Company Inc."
+        },
+        "avatar": {
+            "type": "text",
+            "label": "Avatar",
+            "default": ""
+        },
+        "rating": {
+            "type": "text",
+            "label": "Rating",
+            "default": "5"
+        }
+    },
+    "renders_with": "ark.blocks.testimonial"
+}

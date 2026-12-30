@@ -1,0 +1,40 @@
+{
+    "type": "progress_bar",
+    "label": "Progress Bar",
+    "category": "lms",
+    "icon": "progress-bar",
+    "allowed_parents": [
+        "course_card",
+        "section",
+        "container"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "value": {
+            "type": "number",
+            "label": "Value",
+            "default": "75"
+        },
+        "max": {
+            "type": "number",
+            "label": "Max",
+            "default": "100"
+        },
+        "label": {
+            "type": "text",
+            "label": "Label",
+            "default": "Progress"
+        },
+        "showValue": {
+            "type": "toggle",
+            "label": "Show Value",
+            "default": true
+        },
+        "color": {
+            "type": "text",
+            "label": "Color",
+            "default": "#3B82F6"
+        }
+    },
+    "renders_with": "ark.blocks.progress_bar"
+}

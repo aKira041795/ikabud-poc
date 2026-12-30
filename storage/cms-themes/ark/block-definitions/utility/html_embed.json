@@ -1,0 +1,21 @@
+{
+    "type": "html_embed",
+    "label": "HTML Embed",
+    "category": "utility",
+    "icon": "Code2",
+    "allowed_parents": [
+        "column",
+        "container",
+        "layout_container",
+        "section"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "html": {
+            "type": "text",
+            "label": "Html",
+            "default": ""
+        }
+    },
+    "renders_with": "ark.blocks.html_embed"
+}

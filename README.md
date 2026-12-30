@@ -11,6 +11,41 @@ This repository is a **proof-of-concept slice** of the Ikabud platform, released
 [Apache License 2.0](LICENSE) so evaluators — enterprise teams, angel investors, partners — can
 run it, read it and adapt it. See [LICENSING.md](LICENSING.md) and [NOTICE](NOTICE).
 
+## Start here — understand the code
+
+New to the codebase? Read the developer documentation in this order:
+
+1. **[docs/README.md](docs/README.md)** — the documentation map: the six core ideas (kernel, DiSyL,
+   ARK, modules, capabilities, entity views) and every reference document.
+2. **[docs/guide/01-request-walkthrough.md](docs/guide/01-request-walkthrough.md)** — one real
+   request (`GET /cms/weather?city=Manila`) traced from the front controller to HTML.
+3. **[docs/guide/08-weather-tutorial.md](docs/guide/08-weather-tutorial.md)** — run and change the
+   polyglot example end to end (the fastest way to see every layer work).
+4. Then the area guides: [kernel](docs/guide/02-kernel.md) ·
+   [modules](docs/guide/03-modules.md) · [capabilities](docs/guide/04-capabilities.md) ·
+   [DiSyL](docs/guide/05-disyl.md) · [entity views](docs/guide/06-entity-views.md) ·
+   [ARK themes](docs/guide/07-ark-themes.md).
+
+## Quick start (local, ~5 minutes)
+
+Requirements: PHP 8.2+ with `pdo_mysql`, `mbstring`, `json`, `openssl`, `session`; MySQL 5.7+ (or
+MariaDB 10.2+); Composer 2.
+
+```bash
+composer install
+php -S 127.0.0.1:8000 -t public public/router.php
+```
+
+Open `http://127.0.0.1:8000/lock.php` and run the installer wizard (Requirements → Database → Site
+& Admin → Install). On success, delete `public/lock.php`, then sign in at `/login` with the admin
+account you created. `public/router.php` is written for the PHP built-in server: it sets
+`IKABUD_BASE_PATH=/` so links and assets resolve at the server root instead of being prefixed with
+the request path. For Apache/nginx point the document root at `public/` (see the next section).
+
+Want the weather demo? Start the Python service (`python3 modules/weather-service/service.py`),
+enable **weather-service** in **Modules** (`/admin/modules`), then open
+`/cms/weather?city=Manila` — details in [Weather service](#weather-service-polyglot-poc).
+
 ## What is in this repository
 
 | Path | What it is |
@@ -23,8 +58,9 @@ run it, read it and adapt it. See [LICENSING.md](LICENSING.md) and [NOTICE](NOTI
 | `modules/cms/` | **CMS** — handlers, helpers, entity views, database migrations and seeds, `builder-ui/` (React/Vite source) |
 | `modules/users/`, `modules/media/`, `modules/search/`, `modules/tinymce/` | The MIT-licensed modules CMS depends on (users, media library, search index, shared editor service) |
 | `modules/weather-service/` | **Polyglot POC** — a Python service dispatched through the capability bus (`weather.current@1`, `weather.forecast@1`) |
+| `storage/cms-themes/ark/` | **ARK reference theme** — the executable theme specification (manifest, tokens, 16 slots, layouts, entity-view fallbacks, block definitions) plus its 12-chapter handbook in `storage/cms-themes/ark/docs/` |
 | `database/`, `migrations/`, `control-migrations/` | Schema and migrations (kernel; module migrations live in `modules/*/database/migrations/`) |
-| `docs/` | Kernel + CMS documentation (start with `docs/kernel/installation.md` and `docs/kernel/ARCHITECTURE.md`) |
+| `docs/` | Developer documentation — **start at [docs/README.md](docs/README.md)**, then the guided tour in `docs/guide/` |
 | `ikabud` | CLI (`php ikabud help`) |
 | `LICENSE`, `NOTICE`, `LICENSING.md` | Licence, attributions/trademarks, plain-language summary |
 
@@ -43,6 +79,11 @@ this POC snapshot.
   works locally)
 - Composer 2 (for the vendor libraries in `composer.json`)
 - Optional: Node 18+ if you want to rebuild the page-builder UI (`modules/cms/builder-ui`, `npm install && npm run build`)
+
+## Install (local)
+
+See [Quick start](#quick-start-local-5-minutes) above. For manual setups (Apache vhost, nginx,
+multi-tenant mode), see `docs/kernel/installation.md`.
 
 ## Install (shared hosting — Bluehost / cPanel)
 
@@ -64,15 +105,6 @@ this POC snapshot.
 The installer works over `http://` too (local or before SSL): it writes `APP_FORCE_HTTPS=0` when the
 site address is `http://`, so `/login` is reachable without manual `.env` edits. An `https://` site
 address keeps the HTTPS redirect.
-
-### Install (local)
-
-1. `composer install`
-2. Point a web server's document root at `public/` (Apache, nginx, or
-   `php -S 127.0.0.1:8000 -t public public/router.php`).
-3. Open `http://<your-host>/lock.php` and run the same wizard (tick **Advanced options → Multi-Tenant
-   Mode** if you will add tenant domains locally).
-4. Delete `public/lock.php` after installation.
 
 ## Modules — install, enable, uninstall
 
@@ -119,9 +151,21 @@ no CLI is required.
 ## Weather service (polyglot POC)
 
 `modules/weather-service/` is a standalone Python process exposing `weather.current@1` and
-`weather.forecast@1` over the kernel's capability wire protocol. Start it with
-`python3 modules/weather-service/service.py` (default `127.0.0.1:9002`) and enable the
-`weather-service` module; see `modules/weather-service/README.md`.
+`weather.forecast@1` over the kernel's capability wire protocol.
+
+1. Start the service: `python3 modules/weather-service/service.py` (listens on `127.0.0.1:9002`;
+   check `curl -s http://127.0.0.1:9002/health`).
+2. Enable the module: **Modules** (`/admin/modules`) → enable **weather-service**, or
+   `php ikabud module:enable weather-service`. The kernel admin must be on the same install/tenant.
+3. Open `/cms/weather?city=Manila` — the current-conditions detail card and the forecast grid are
+   rendered through the entity-view pipeline and ARK. `city` defaults to `London`.
+4. Optional CLI check: `php ikabud capability:describe weather.current@1 --with-modules` and
+   `php ikabud capability:call weather.current@1 '{"city":"Manila"}' --with-modules`.
+
+The service calls wttr.in (no API key). If wttr.in is unreachable it returns mock data and the
+`source` field shows `mock` instead of `wttr.in`. Stopping the service makes the page show the
+contract's error state ("Weather service is temporarily unavailable.") through the circuit breaker
+— see `modules/weather-service/README.md` and [docs/guide/08-weather-tutorial.md](docs/guide/08-weather-tutorial.md).
 
 ## Sign in (single-tenant install)
 
@@ -130,11 +174,18 @@ no CLI is required.
 
 ## Documentation
 
+- **[docs/README.md](docs/README.md)** — documentation map (start here)
+- **Guided tour** — `docs/guide/`: [one request end to end](docs/guide/01-request-walkthrough.md),
+  [kernel](docs/guide/02-kernel.md), [modules](docs/guide/03-modules.md),
+  [capabilities](docs/guide/04-capabilities.md), [DiSyL](docs/guide/05-disyl.md),
+  [entity views](docs/guide/06-entity-views.md), [ARK themes](docs/guide/07-ark-themes.md),
+  [weather tutorial](docs/guide/08-weather-tutorial.md)
 - `docs/kernel/installation.md` — full installation guide (manual setup, vhost, multi-tenancy)
 - `docs/kernel/ARCHITECTURE.md` — kernel architecture
-- `docs/kernel/module-quickstart.md` · `docs/kernel/module-development-guide.md` — build a module
+- `docs/kernel/module-development-guide.md` · `docs/kernel/module-quickstart.md` — build a module
 - `docs/kernel/disyl-overview.md` · `docs/kernel/disyl-language-reference.md` — DiSyL
-- `docs/cms/cms-module.md` — CMS current-state guide
+- `docs/cms/cms-module.md` · `docs/cms/cms-capability-map.md` — CMS guide and capability inventory
+- `storage/cms-themes/ark/docs/` — the ARK theme handbook (manifest, tokens, slots, blocks, layouts)
 - `docs/kernel/kernel-stable-contracts.md` — what counts as stable API
 
 ## Licence

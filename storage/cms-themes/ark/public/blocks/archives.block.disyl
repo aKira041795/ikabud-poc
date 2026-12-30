@@ -1,0 +1,19 @@
+{# ARK: Archives Block
+   Context: entity, capability_data
+   Monthly archive links with optional post counts. #}
+
+{set ar_title = capability_data.archives.title|default:'Archives'}
+{set ar_show_count = capability_data.archives.showCount|default:true}
+<section class="ark-panel ark-archives">
+    <h2 class="ark-page-section-title">{ar_title}</h2>
+    <div class="ark-simple-list ark-simple-list--compact">
+        {for archive in capability_data.archives.archives|default:[]}
+        <a href="{archive.url|default:'#'}" class="ark-simple-list__item">
+            <span>{archive.label|default:archive.month|default:'Archive'}</span>
+            {if ar_show_count}<span class="ark-card__meta">{archive.post_count|default:archive.count|default:0}</span>{/if}
+        </a>
+        {forelse}
+        <p class="ark-empty__text">No archive months found.</p>
+        {/for}
+    </div>
+</section>

@@ -1,0 +1,27 @@
+{# ARK: Countdown Block
+   Context: entity, capability_data
+   Countdown timer structure with configurable units and labels. #}
+
+{set cd_style = capability_data.countdown.style|default:'boxes'}
+{set cd_target = capability_data.countdown.targetDate|default:''}
+<div class="ark-countdown ark-countdown--{cd_style}" data-target-date="{cd_target}">
+    {if capability_data.countdown.showHours|default:true}
+    <div class="ark-countdown__unit">
+        <span class="ark-countdown__value">00</span>
+        <span class="ark-countdown__label">Hours</span>
+    </div>
+    {/if}
+    {if capability_data.countdown.showMinutes|default:true}
+    <div class="ark-countdown__unit">
+        <span class="ark-countdown__value">00</span>
+        <span class="ark-countdown__label">Minutes</span>
+    </div>
+    {/if}
+    {if capability_data.countdown.showSeconds|default:true}
+    <div class="ark-countdown__unit">
+        <span class="ark-countdown__value">00</span>
+        <span class="ark-countdown__label">Seconds</span>
+    </div>
+    {/if}
+    <p class="ark-countdown__expired">{capability_data.countdown.expiredMessage|default:'Event has ended!'}</p>
+</div>

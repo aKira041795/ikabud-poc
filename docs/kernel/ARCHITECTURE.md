@@ -12,8 +12,8 @@ Contributor workflow and refactor guardrails are documented in:
 
 - `docs/kernel/contributor-workflows.md`
 - `docs/kernel/kernel-stable-contracts.md`
-- `docs/kernel/kernel-os-disyl-roadmap-status.md`
-- `docs/evaluations/ikabud-kernel-refactor-baseline-2026-04-10.md`
+- `docs/kernel/choosing-the-right-primitive.md`
+- [docs/README.md](../README.md) — the documentation map (start here)
 
 ---
 
@@ -61,30 +61,17 @@ ikabud/
 │   ├── Http/                  # TenantEntryRouter, SecurityHeaders
 │   └── Services/              # KernelExport, ReportManager, DatabaseManager, TenantProvisioner, OpenApiGenerator, LocaleResolver, ApiKeyAuth, SlotRegistry, ThemeCustomizerOrchestrator
 ├── modules/                   # Feature modules (manifest-driven)
-│   ├── ai/                    # AI model integrations
-│   ├── ai-orchestrator/       # Polyglot AI orchestration (service-module)
-│   ├── anti-spam/             # Spam detection
-│   ├── bakeshop/              # Bakery operations workspace
-│   ├── cms/                   # CMS + visual page builder
-│   ├── cms-akira/             # CMS Akira suite — 14 submodules (core + providers + profiles); see modules/cms-akira/README.md
-│   ├── contact-form/          # Form submissions
-│   ├── content-ingestion/     # Content import pipeline
-│   ├── daily-ledger/          # Inventory/financial tracking
-│   ├── ecommerce/             # Multi-store commerce platform
-│   ├── gui-settings/          # Theme/UI customization
-│   ├── guidance/              # Counseling & case management
-│   ├── healthcare/            # EHR suite (clinical-notes, documents, encounters, orders, patient-registry, prescriptions, privacy-consent, results, scheduling)
-│   ├── media/                 # Asset management
-│   ├── moodle-integration/    # Moodle LMS bridge
-│   ├── search/                # Full-text search
-│   ├── security/              # Security hardening
-│   ├── sms/                   # SMS integration
-│   ├── ticketing/             # Support ticket system
-│   ├── tinymce/               # Rich text editor service
-│   ├── users/                 # User management
+│   # ── Shipped in this public POC ──
+│   ├── cms/                   # CMS + visual page builder + weather public page
+│   ├── media/                 # Asset management (CMS dependency)
+│   ├── search/                # Full-text search (small reference module)
+│   ├── tinymce/               # Rich text editor service (CMS dependency)
+│   ├── users/                 # User management (CMS dependency)
 │   ├── weather-service/       # Polyglot weather service (Python, service-module)
-│   ├── wms/                   # Warehouse management system
-│   └── workflow/              # Workflow automation
+│   # ── Full Ikabud distribution (not in this POC) ──
+│   # ai, ai-orchestrator, anti-spam, bakeshop, cms-akira (suite), contact-form,
+│   # content-ingestion, daily-ledger, ecommerce, gui-settings, guidance, healthcare (EHR suite),
+│   # moodle-integration, security, sms, ticketing, wms, workflow
 ├── public/
 │   ├── index.php              # Front controller — routing, security headers, dispatch
 │   ├── lock.php               # One-time web installer
@@ -274,11 +261,11 @@ app()->events()->defer('content.published', ['id' => $contentId]);
 Contract-based service invocation — modules publish typed capabilities that other modules consume via the capability bus.
 
 ```php
-// Provider registers
-app()->capabilities()->register('cms.content.get@1', function ($params) { ... });
+// Provider registers — (capabilityId, providerId, callable, priority, modes)
+app()->capabilities()->register('cms.content.get@1', 'cms', function ($params) { ... });
 
-// Consumer invokes
-$content = app()->cap('cms.content.get@1', ['slug' => 'about']);
+// Consumer invokes through the bus (app()->capabilities() is the registry)
+$content = app()->cap()->call('cms.content.get@1', ['slug' => 'about']);
 ```
 
 **Bus features:** timeout, retries, circuit breaker threshold, schema validation mode — all configured in `config/app.php`.
@@ -451,10 +438,10 @@ Relevant helpers in `src/helpers/module-manager.php`:
 ### Key Features
 
 - **Layouts & blocks** — `{extends "layouts/admin.disyl"}`, `{block content}...{/block}`
-- **Variables** — `{$page.title}`, `{$user.name}` (dot notation)
-- **Filters** — `{$title|upper}`, `{$content|raw}`, `{$date|date:"M d, Y"}` (40+ built-in filters)
-- **Control flow** — `{if $user.role == "admin"}...{/if}`, `{foreach $items as $item}...{/foreach}`
-- **Components & slots** — `{include "partials/card" title=card.title}` with contract-checked props, `{slot name="header"}` injection points, and governed `ikb_*` components
+- **Variables** — `{page.title}`, `{user.name}` (dot notation; variables are bare, no `$` prefix)
+- **Filters** — `{title|upper}`, `{content|raw}`, `{date|date:"M d, Y"}` (40+ built-in filters)
+- **Control flow** — `{if user.role == "admin"}...{/if}`, `{foreach items as item}...{/foreach}`
+- **Components & slots** — `{include "partials/card.disyl" title=card.title}` with contract-checked props, `{slot name="header"}` injection points, and governed `ikb_*` components (`{ikb_entity_list}`, `{ikb_slot}`, …)
 - **Pluggable framework bridges** — `{ikb_component}` and `{state}` support Alpine.js (`x-data`), HTMX (`hx-vals`), or custom JS via the `bridge` attribute. See [disyl-component-system.md](disyl-component-system.md#bridge-system--framework-agnostic-component-output).
 - **Auto-escaping** — HTML output escaped by default; use `|raw` for trusted content
 - **Reactive client blocks** — Secure progressive enhancement hooks and request-aware interactivity
@@ -543,5 +530,4 @@ Cache tags used:
 | [page-builder-technical-spec.md](../page-builder/page-builder-technical-spec.md) | Page builder specification |
 | [disyl-implementation-spec.md](../cms/disyl-implementation-spec.md) | DiSyL rendering/runtime implementation spec (4.7 baseline — historical) |
 | [tenancy-roadmap.md](tenancy-roadmap.md) | Multi-tenancy design and roadmap |
-| [ikabud-roadmap.md](ikabud-roadmap.md) | Overall project roadmap |
 | [kernel-auto-wiring.md](kernel-auto-wiring.md) | Auto-wiring flow and patterns |

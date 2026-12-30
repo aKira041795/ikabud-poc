@@ -1,0 +1,26 @@
+{
+    "type": "icon",
+    "label": "Icon",
+    "category": "content",
+    "icon": "Star",
+    "allowed_parents": [
+        "column",
+        "container",
+        "layout_container",
+        "section"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "icon": {
+            "type": "text",
+            "label": "Icon",
+            "default": "Star"
+        },
+        "size": {
+            "type": "text",
+            "label": "Size",
+            "default": "24"
+        }
+    },
+    "renders_with": "ark.blocks.icon"
+}

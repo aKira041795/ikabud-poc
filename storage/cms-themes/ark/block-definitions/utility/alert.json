@@ -1,0 +1,31 @@
+{
+    "type": "alert",
+    "label": "Alert",
+    "category": "utility",
+    "icon": "AlertCircle",
+    "allowed_parents": [
+        "column",
+        "container",
+        "layout_container",
+        "section"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "content": {
+            "type": "text",
+            "label": "Content",
+            "default": "This is an important message for your visitors."
+        },
+        "alertType": {
+            "type": "text",
+            "label": "Alert Type",
+            "default": "info"
+        },
+        "dismissible": {
+            "type": "toggle",
+            "label": "Dismissible",
+            "default": true
+        }
+    },
+    "renders_with": "ark.blocks.alert"
+}

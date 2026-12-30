@@ -1,0 +1,15 @@
+{# ARK: Tag Cloud Block
+   Context: entity, capability_data
+   Weighted tag links supplied by the tag_cloud capability. #}
+
+{set tc_title = capability_data.tag_cloud.title|default:'Popular Tags'}
+<section class="ark-panel ark-tag-cloud">
+    <h2 class="ark-page-section-title">{tc_title}</h2>
+    <div class="ark-action-group ark-action-group--compact">
+        {for tag in capability_data.tag_cloud.tags|default:[]}
+        <a href="{tag.url|default:'#'}" class="ark-badge ark-badge--gray">{tag.name|default:tag.label|default:'Tag'}</a>
+        {forelse}
+        <p class="ark-empty__text">No tags found.</p>
+        {/for}
+    </div>
+</section>

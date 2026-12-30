@@ -1,0 +1,5 @@
+{# ARK: Anchor Block
+   Context: entity, capability_data
+   Invisible scroll target for in-page navigation. #}
+
+<span id="{capability_data.anchor.anchorId|default:'section-1'}" class="ark-anchor" aria-hidden="true"></span>

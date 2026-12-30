@@ -1,0 +1,51 @@
+{
+    "type": "call_to_action",
+    "label": "Call to Action",
+    "category": "content",
+    "icon": "Megaphone",
+    "allowed_parents": [
+        "column",
+        "container",
+        "layout_container",
+        "section"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "title": {
+            "type": "text",
+            "label": "Title",
+            "default": "Ready to Get Started?"
+        },
+        "description": {
+            "type": "text",
+            "label": "Description",
+            "default": "Join thousands of satisfied customers and transform your business today."
+        },
+        "buttonText": {
+            "type": "text",
+            "label": "Button Text",
+            "default": "Start Free Trial"
+        },
+        "buttonUrl": {
+            "type": "text",
+            "label": "Button Url",
+            "default": "#"
+        },
+        "secondaryButtonText": {
+            "type": "text",
+            "label": "Secondary Button Text",
+            "default": ""
+        },
+        "secondaryButtonUrl": {
+            "type": "text",
+            "label": "Secondary Button Url",
+            "default": ""
+        },
+        "layout": {
+            "type": "text",
+            "label": "Layout",
+            "default": "horizontal"
+        }
+    },
+    "renders_with": "ark.blocks.call_to_action"
+}

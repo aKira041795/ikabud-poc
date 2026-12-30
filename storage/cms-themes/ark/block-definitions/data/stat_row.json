@@ -1,0 +1,18 @@
+{
+    "type": "stat_row",
+    "label": "Stat Row",
+    "category": "data",
+    "icon": "stat-row",
+    "allowed_parents": [
+        "section",
+        "container"
+    ],
+    "allowed_children": [
+        "counter",
+        "progress",
+        "stat_card"
+    ],
+    "max_children": 6,
+    "controls": {},
+    "renders_with": "ark.blocks.stat_row"
+}

@@ -1,0 +1,24 @@
+{# ARK: Flip Box Block
+   Context: entity, capability_data
+   Two-face card with front icon/title/description and back content/CTA. #}
+
+{set fb_icon = capability_data.flip_box.frontIcon|default:'Zap'}
+{set fb_direction = capability_data.flip_box.flipDirection|default:'horizontal'}
+<div class="ark-flip-box ark-flip-box--{fb_direction}">
+    <div class="ark-flip-box__inner">
+        <div class="ark-flip-box__face ark-flip-box__front">
+            <span class="ark-flip-box__icon" aria-hidden="true">
+                {include "partials/block-icon.disyl" with {block_icon: fb_icon, block_icon_size: '28'}}
+            </span>
+            <h3 class="ark-card__title">{capability_data.flip_box.frontTitle|default:'Front Title'}</h3>
+            <p class="ark-card__excerpt">{capability_data.flip_box.frontDescription|default:'Hover to see more'}</p>
+        </div>
+        <div class="ark-flip-box__face ark-flip-box__back">
+            <h3 class="ark-card__title">{capability_data.flip_box.backTitle|default:'Back Title'}</h3>
+            <p class="ark-card__excerpt">{capability_data.flip_box.backDescription|default:'This is the back content with more details.'}</p>
+            {if capability_data.flip_box.backButtonText|default:''}
+            <a href="{capability_data.flip_box.backButtonUrl|default:'#'}" class="ark-btn ark-btn--primary ark-btn--sm">{capability_data.flip_box.backButtonText}</a>
+            {/if}
+        </div>
+    </div>
+</div>

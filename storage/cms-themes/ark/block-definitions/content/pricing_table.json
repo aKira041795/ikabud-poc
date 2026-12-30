@@ -1,0 +1,60 @@
+{
+    "type": "pricing_table",
+    "label": "Pricing Table",
+    "category": "content",
+    "icon": "CreditCard",
+    "allowed_parents": [
+        "column",
+        "container",
+        "layout_container",
+        "section"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "planName": {
+            "type": "text",
+            "label": "Plan Name",
+            "default": "Professional"
+        },
+        "price": {
+            "type": "text",
+            "label": "Price",
+            "default": "49"
+        },
+        "currency": {
+            "type": "text",
+            "label": "Currency",
+            "default": "$"
+        },
+        "period": {
+            "type": "text",
+            "label": "Period",
+            "default": "/month"
+        },
+        "features": {
+            "type": "json",
+            "label": "Features"
+        },
+        "buttonText": {
+            "type": "text",
+            "label": "Button Text",
+            "default": "Get Started"
+        },
+        "buttonUrl": {
+            "type": "text",
+            "label": "Button Url",
+            "default": "#"
+        },
+        "highlighted": {
+            "type": "toggle",
+            "label": "Highlighted",
+            "default": false
+        },
+        "ribbon": {
+            "type": "text",
+            "label": "Ribbon",
+            "default": ""
+        }
+    },
+    "renders_with": "ark.blocks.pricing_table"
+}

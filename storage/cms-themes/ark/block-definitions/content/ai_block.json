@@ -1,0 +1,51 @@
+{
+    "type": "ai_block",
+    "label": "AI Text Block",
+    "category": "content",
+    "icon": "Sparkles",
+    "allowed_parents": [
+        "column",
+        "container",
+        "layout_container",
+        "section"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "prompt": {
+            "type": "text",
+            "label": "Prompt",
+            "default": "Write a short marketing intro paragraph for our homepage hero. Keep it under 60 words."
+        },
+        "preferred_tier": {
+            "type": "text",
+            "label": "Preferred Tier",
+            "default": "free"
+        },
+        "max_tokens": {
+            "type": "number",
+            "label": "Max Tokens",
+            "default": "320"
+        },
+        "temperature": {
+            "type": "number",
+            "label": "Temperature",
+            "default": "0.5"
+        },
+        "content": {
+            "type": "text",
+            "label": "Content",
+            "default": ""
+        },
+        "generated_prompt_hash": {
+            "type": "text",
+            "label": "Generated Prompt Hash",
+            "default": ""
+        },
+        "generated_at": {
+            "type": "text",
+            "label": "Generated At",
+            "default": ""
+        }
+    },
+    "renders_with": "ark.blocks.ai_block"
+}

@@ -165,7 +165,7 @@ If you are new to this codebase, read these files **in order**:
 ### Key Concepts
 
 - **Kernel boots per request** — No persistent process. Everything in `bootstrap.php` runs on every uncached request. State persists only in files, APCu, and OPcache.
-- **Capability bus is the integration surface** — Modules call `app()->capabilities()->call('contract@1', $args)` or `app()->cap()->call(...)`, not each other's classes. Direct class imports across modules are forbidden.
+- **Capability bus is the integration surface** — Modules call `app()->cap()->call('contract@1', $args)` (the bus; `app()->capabilities()` is the registry), not each other's classes. Direct class imports across modules are forbidden.
 - **DiSyL is the rendering contract** — Not just a template engine. Components, hydration, entity views, async blocks, filters, and macros. See `docs/kernel/disyl-overview.md`.
 - **Entities are typed content** — Defined by presets (`config/entity-presets/`), rendered by views (`entity.list`/`entity.get` capabilities). The entity view system is the primary rendering engine (see `docs/kernel/entity-context-system.md`).
 - **Module table ownership** — Every SQL query is validated against `owns_tables`/`reads_tables` from `module.json`. Undeclared table access throws a `RuntimeException`. See `kernel/Contracts/ModuleDB.php`.
@@ -175,7 +175,6 @@ If you are new to this codebase, read these files **in order**:
 
 - `docs/kernel/ARCHITECTURE.md`
 - `docs/kernel/kernel-stable-contracts.md`
-- `docs/kernel/kernel-os-disyl-roadmap-status.md`
+- `docs/kernel/choosing-the-right-primitive.md`
 - `docs/kernel/polyglot-service-guide.md`
-- `docs/evaluations/ikabud-kernel-refactor-baseline-2026-04-10.md`
-- `docs/evaluations/ikabud-kernel-action-plan-2026-04-10.md`
+- `docs/README.md` — documentation map

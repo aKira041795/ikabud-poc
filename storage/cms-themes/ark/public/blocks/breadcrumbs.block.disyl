@@ -1,0 +1,24 @@
+{# ARK: Breadcrumbs Block
+   Context: entity, capability_data
+   Breadcrumb trail with optional home entry. #}
+
+{set bc_items = capability_data.breadcrumbs.items|default:breadcrumbs|default:[]}
+{set bc_sep = capability_data.breadcrumbs.separator|default:'/'}
+<nav class="ark-breadcrumbs" aria-label="Breadcrumb" data-separator="{bc_sep}">
+    <ol class="ark-breadcrumbs__list">
+        {if capability_data.breadcrumbs.showHome|default:true}
+        <li class="ark-breadcrumbs__item">
+            <a href="/" class="ark-breadcrumbs__link">{capability_data.breadcrumbs.homeIcon|default:'Home'}</a>
+        </li>
+        {/if}
+        {for crumb in bc_items}
+        <li class="ark-breadcrumbs__item">
+            {if crumb.url|default:'' and not loop.last}
+            <a href="{crumb.url}" class="ark-breadcrumbs__link">{crumb.label|default:crumb}</a>
+            {else}
+            <span class="ark-breadcrumbs__current" aria-current="page">{crumb.label|default:crumb}</span>
+            {/if}
+        </li>
+        {/for}
+    </ol>
+</nav>

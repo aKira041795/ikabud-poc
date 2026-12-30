@@ -48,7 +48,7 @@ Read-only C1 diagnostics for manifest declarations, stored values, and verified 
 php tools/settings-characterization-inventory.php [--json] [--update]
 ```
 
-The default output is a count summary, `--json` emits deterministic JSON, and `--update` refreshes `tests/fixtures/settings_characterization_inventory.json`. The tool performs no settings or database writes. See [Kernel OS 6.4 C1 settings characterization](6.4-c1-settings-characterization.md).
+The default output is a count summary, `--json` emits deterministic JSON, and `--update` refreshes `tests/fixtures/settings_characterization_inventory.json`. The tool performs no settings or database writes.
 
 ## Settings writer inventory
 
@@ -58,13 +58,13 @@ Read-only deterministic inventory of tenant-settings persistence calls and direc
 php tools/settings-writer-inventory.php [--json] [--update]
 ```
 
-The scan classifies the two audited HTTP handlers separately from persistence helpers, provisioning/lifecycle code, integration paths, and unaudited module writers. `--update` refreshes `tests/fixtures/settings_writer_inventory.json`; it does not write settings or application storage. See [Gate 2 enforcement stage 2](6.4-c1-gate2-enforcement.md).
+The scan classifies the two audited HTTP handlers separately from persistence helpers, provisioning/lifecycle code, integration paths, and unaudited module writers. `--update` refreshes `tests/fixtures/settings_writer_inventory.json`; it does not write settings or application storage.
 
 ---
 
 ## Release log certification
 
-`php tools/release-log-check.php --profile=ci` runs the committed deterministic refusal smoke profile and compares only its marker-bracketed log window with an exact classified allowlist. See [6.4 C4 certification and regression alignment](6.4-c4-certification-regression.md) for profile schema, extraction rules, and update policy.
+`php tools/release-log-check.php --profile=ci` runs the committed deterministic refusal smoke profile and compares only its marker-bracketed log window with an exact classified allowlist. The profile schema, extraction rules and update policy live with the tool (`tools/release-log-check.php`).
 
 ---
 

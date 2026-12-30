@@ -1,0 +1,44 @@
+{
+    "type": "star_rating",
+    "label": "Star Rating",
+    "category": "content",
+    "icon": "Star",
+    "allowed_parents": [
+        "column",
+        "container",
+        "layout_container",
+        "section"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "rating": {
+            "type": "number",
+            "label": "Rating"
+        },
+        "maxRating": {
+            "type": "number",
+            "label": "Max Rating"
+        },
+        "showNumber": {
+            "type": "toggle",
+            "label": "Show Number",
+            "default": true
+        },
+        "size": {
+            "type": "text",
+            "label": "Size",
+            "default": "medium"
+        },
+        "color": {
+            "type": "text",
+            "label": "Color",
+            "default": "#fbbf24"
+        },
+        "emptyColor": {
+            "type": "text",
+            "label": "Empty Color",
+            "default": "#e5e7eb"
+        }
+    },
+    "renders_with": "ark.blocks.star_rating"
+}

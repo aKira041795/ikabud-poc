@@ -1,0 +1,14 @@
+{# ARK: Search Box Block
+   Context: entity, capability_data
+   Site search form posting to the configured search URL. #}
+
+{set sb_style = capability_data.search_box.style|default:'rounded'}
+<form action="{capability_data.search_box.searchUrl|default:'/cms/search'}" method="GET" class="ark-search-form ark-search-form--{sb_style}" role="search" aria-label="Search">
+    <div class="ark-search-form__inner">
+        <label for="ark-search-box-input" class="ark-sr-only">Search</label>
+        <input id="ark-search-box-input" type="search" name="s" placeholder="{capability_data.search_box.placeholder|default:'Search...'}" class="ark-search-form__input" autocomplete="off" />
+        {if capability_data.search_box.showButton|default:true}
+        <button type="submit" class="ark-search-form__submit">{capability_data.search_box.buttonText|default:'Search'}</button>
+        {/if}
+    </div>
+</form>

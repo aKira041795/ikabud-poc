@@ -1,0 +1,59 @@
+{
+    "type": "grid",
+    "label": "Grid",
+    "category": "layout",
+    "icon": "layout-grid",
+    "allowed_parents": [
+        "container",
+        "section"
+    ],
+    "allowed_children": [
+        "button",
+        "container",
+        "course_card",
+        "divider",
+        "gallery",
+        "heading",
+        "icon_box",
+        "image",
+        "inventory_badge",
+        "list",
+        "patient_summary",
+        "price_display",
+        "product_card",
+        "stat_card",
+        "stat_row",
+        "text",
+        "badge",
+        "batch_card",
+        "certificate_badge",
+        "chart",
+        "ledger_row",
+        "prescription_card",
+        "spacer",
+        "stock_level",
+        "vital_chart"
+    ],
+    "controls": {
+        "columns": {
+            "type": "select",
+            "options": [
+                "1",
+                "2",
+                "3",
+                "4"
+            ],
+            "default": "3"
+        },
+        "gap": {
+            "type": "select",
+            "options": [
+                "sm",
+                "md",
+                "lg"
+            ],
+            "default": "md"
+        }
+    },
+    "renders_with": "ikb_grid"
+}

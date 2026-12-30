@@ -1,0 +1,34 @@
+{
+    "type": "logo_grid",
+    "label": "Logo Grid",
+    "category": "content",
+    "icon": "Grid3X3",
+    "allowed_parents": [
+        "column",
+        "container",
+        "layout_container",
+        "section"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "logos": {
+            "type": "json",
+            "label": "Logos"
+        },
+        "columns": {
+            "type": "number",
+            "label": "Columns"
+        },
+        "grayscale": {
+            "type": "toggle",
+            "label": "Grayscale",
+            "default": true
+        },
+        "hoverEffect": {
+            "type": "text",
+            "label": "Hover Effect",
+            "default": "color"
+        }
+    },
+    "renders_with": "ark.blocks.logo_grid"
+}

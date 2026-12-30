@@ -31,14 +31,14 @@ This release is a documentation-and-hygiene cycle following the Phase 1–4B har
 - DiSyL schema/compiler versions unchanged: `SCHEMA_VERSION = 4.0.0`, `COMPILER_VERSION = 7`.
 
 ### Roadmap
-- Marked Phases 1–4B as **COMPLETED** in [docs/kernel/ikabud-roadmap.md](../kernel/ikabud-roadmap.md), with citations to the 2026-04-01 hardening notes and 2026-04-16 DiSyL performance notes.
+- Marked Phases 1–4B as **COMPLETED**, with citations to the 2026-04-01 hardening notes and 2026-04-16 DiSyL performance notes.
 
 ### Module graduations
 - `bakeshop` graduated from `0.1.0` to `1.0.0` (production-ready: 12 migrations, full auth, complex operations).
 
 ### Phase 6 — Developer Platform Experience (partial)
-- New module scaffolder: [scripts/scaffold-module.php](../../scripts/scaffold-module.php) generates a valid module skeleton (`module.json`, `routes.php`, `handlers.php`, smoke test) in one command.
-- Expanded manifest guard ([scripts/guard-module-manifests.php](../../scripts/guard-module-manifests.php)):
+- New module scaffolder: `scripts/scaffold-module.php` generates a valid module skeleton (`module.json`, `routes.php`, `handlers.php`, smoke test) in one command.
+- Expanded manifest guard (`scripts/guard-module-manifests.php`):
   - validates that the manifest's declared routes file exists,
   - warns on `owns_tables` collisions across modules (error in `--strict`),
   - warns on non-semver `version` strings.

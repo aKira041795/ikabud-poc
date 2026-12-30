@@ -1,0 +1,25 @@
+{# ARK: Navigation Menu Block
+   Context: entity, capability_data
+   Menu tree for a configured CMS navigation menu. #}
+
+{set nav_title = capability_data.nav_menu.title|default:'Browse'}
+{set nav_items = capability_data.nav_menu.items|default:[]}
+<nav class="ark-nav-menu" aria-label="{nav_title}">
+    {if nav_title != ''}
+    <h2 class="ark-page-section-title">{nav_title}</h2>
+    {/if}
+    <ul class="ark-simple-list ark-simple-list--compact">
+        {for item in nav_items}
+        <li class="ark-simple-list__item">
+            <a href="{item.url|default:'#'}">{item.label|default:item.title|default:'Menu item'}</a>
+            {if item.children}
+            <ul class="ark-simple-list ark-simple-list--compact">
+                {for child in item.children}
+                <li class="ark-simple-list__item"><a href="{child.url|default:'#'}">{child.label|default:child.title|default:'Menu item'}</a></li>
+                {/for}
+            </ul>
+            {/if}
+        </li>
+        {/for}
+    </ul>
+</nav>

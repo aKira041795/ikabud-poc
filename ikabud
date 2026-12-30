@@ -4598,6 +4598,7 @@ switch ($command) {
         $providers = [];
         $providerSchemas = [];
         $moduleDepends = [];
+        $moduleRequirements = [];
         $invalid = [];
 
         // Kernel providers
@@ -4625,15 +4626,24 @@ switch ($command) {
             }
 
             $moduleDepends[$moduleId] = array_values($check['depends'] ?? []);
+            $moduleRequirements[$moduleId] = function_exists('moduleCapabilityRequirements')
+                ? moduleCapabilityRequirements($manifest)
+                : [];
         }
 
         $errors = [];
         $warnings = [];
+        $notes = [];
 
         foreach ($moduleDepends as $moduleId => $deps) {
+            $requiredById = [];
+            foreach (($moduleRequirements[$moduleId] ?? []) as $req) {
+                $requiredById[(string)($req['id'] ?? '')] = !empty($req['required']);
+            }
             foreach ($deps as $depId) {
                 $depId = (string)$depId;
                 if ($depId === '') continue;
+                $isRequired = $requiredById[$depId] ?? true;
 
                 if (!isset($providers[$depId])) {
                     $base = preg_replace('/@\d+$/', '', $depId);
@@ -4643,7 +4653,11 @@ switch ($command) {
                             $alt[] = $cap;
                         }
                     }
-                    if (!empty($alt)) {
+                    if (!$isRequired) {
+                        $notes[] = $alt !== []
+                            ? "{$moduleId} optionally depends on {$depId} (available versions: " . implode(', ', $alt) . ") — module runs degraded without it"
+                            : "{$moduleId} optionally depends on {$depId} — no provider available; module runs degraded";
+                    } elseif (!empty($alt)) {
                         sort($alt);
                         $warnings[] = "{$moduleId} depends on {$depId} but available versions are: " . implode(', ', $alt);
                     } else {
@@ -4685,6 +4699,14 @@ switch ($command) {
             out(yellow('  ! warnings'));
             foreach ($warnings as $warn) {
                 out('    - ' . $warn);
+            }
+            out('');
+        }
+
+        if (!empty($notes)) {
+            out(cyan('  i notes'));
+            foreach ($notes as $note) {
+                out('    - ' . $note);
             }
             out('');
         }
@@ -6251,6 +6273,10 @@ if (!empty(\$errors)) {
 echo "\n";
 exit(\$fail > 0 ? 1 : 0);
 PHP;
+        $testDir = dirname($testPath);
+        if (!is_dir($testDir)) {
+            @mkdir($testDir, 0775, true);
+        }
         file_put_contents($testPath, $testContent . "\n");
         out('  ' . green('✓') . ' create ' . dim('tests/' . $testIdUnder . '_module_test.php'));
 

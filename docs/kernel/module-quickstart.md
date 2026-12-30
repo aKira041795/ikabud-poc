@@ -383,6 +383,22 @@ function createNote() {
 
 Then update `pageNotesHome` in handlers.php to pass `notes` to the template:
 
+```php
+function pageNotesHome(array $params = []): void
+{
+    nCtx()->requireAnyRole('admin', 'supervisor');
+
+    $stmt = nDb()->prepare('SELECT * FROM n_notes WHERE status = :s ORDER BY created_at DESC');
+    $stmt->execute([':s' => 'active']);
+    $notes = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+
+    echo nRender('pages/home.disyl', [
+        'page_title' => 'Notes',
+        'notes' => $notes,
+    ]);
+}
+```
+
 ---
 
 ## Auth-Owned Modules: Standard Password Reset Directive
@@ -404,22 +420,6 @@ Implementation rules:
 - Keep kernel admin password-push as the trusted admin recovery flow for tenant admins.
 
 The full contract lives in [module-development-guide.md](module-development-guide.md#module-owned-authentication-auth_owned).
-
-```php
-function pageNotesHome(array $params = []): void
-{
-    nCtx()->requireAnyRole('admin', 'supervisor');
-
-    $stmt = nDb()->prepare('SELECT * FROM n_notes WHERE status = :s ORDER BY created_at DESC');
-    $stmt->execute([':s' => 'active']);
-    $notes = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
-
-    echo nRender('pages/home.disyl', [
-        'page_title' => 'Notes',
-        'notes' => $notes,
-    ]);
-}
-```
 
 ---
 

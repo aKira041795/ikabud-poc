@@ -1,0 +1,21 @@
+{
+    "type": "anchor",
+    "label": "Anchor",
+    "category": "utility",
+    "icon": "Link2",
+    "allowed_parents": [
+        "column",
+        "container",
+        "layout_container",
+        "section"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "anchorId": {
+            "type": "text",
+            "label": "Anchor Id",
+            "default": "section-1"
+        }
+    },
+    "renders_with": "ark.blocks.anchor"
+}

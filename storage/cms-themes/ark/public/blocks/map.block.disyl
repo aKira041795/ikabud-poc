@@ -1,0 +1,18 @@
+{# ARK: Map Block
+   Context: entity, capability_data
+   Embedded map with an accessible fallback when no embed URL is set. #}
+
+{set mp_title = capability_data.map.markerTitle|default:'Our Location'}
+<figure class="ark-map"
+        data-map-type="{capability_data.map.mapType|default:'embed'}"
+        data-latitude="{capability_data.map.latitude|default:'14.5995'}"
+        data-longitude="{capability_data.map.longitude|default:'120.9842'}"
+        data-zoom="{capability_data.map.zoom|default:14}">
+    {if capability_data.map.embedUrl|default:''}
+    <iframe src="{capability_data.map.embedUrl}" class="ark-map__frame" title="{mp_title}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    {else}
+    <div class="ark-map__fallback" role="img" aria-label="{mp_title}">
+        <span class="ark-map__marker">{mp_title}</span>
+    </div>
+    {/if}
+</figure>

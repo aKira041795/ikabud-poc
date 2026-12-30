@@ -1,0 +1,46 @@
+{# ARK: Slideshow Block
+   Context: entity, capability_data
+   Slide gallery with captions and optional navigation chrome. #}
+
+{set ss_slides = capability_data.slideshow.slides|default:[]}
+{set ss_animation = capability_data.slideshow.animationStyle|default:'slide'}
+<section class="ark-slideshow ark-slideshow--{ss_animation}"
+         data-autoplay="{capability_data.slideshow.autoplay|default:true}"
+         data-interval="{capability_data.slideshow.interval|default:5000}"
+         style="min-height:{capability_data.slideshow.height|default:'500px'};">
+    <div class="ark-slideshow__track">
+        {for slide in ss_slides}
+        <figure class="ark-slideshow__slide">
+            {if slide.image|default:slide.src|default:''}
+            <img src="{slide.image|default:slide.src}" alt="{slide.title|default:slide.caption|default:'Slide'}" class="ark-slideshow__image" loading="lazy" />
+            {/if}
+            {if slide.title|default:slide.caption|default:''}
+            <figcaption class="ark-slideshow__caption">
+                <h2 class="ark-hero-block__title">{slide.title|default:slide.caption}</h2>
+                {if slide.description|default:''}
+                <p class="ark-hero-block__subtitle">{slide.description}</p>
+                {/if}
+                {if slide.ctaText|default:'' and slide.link|default:''}
+                <a href="{slide.link}" class="ark-btn ark-btn--primary ark-btn--md">{slide.ctaText}</a>
+                {/if}
+            </figcaption>
+            {/if}
+        </figure>
+        {forelse}
+        <p class="ark-empty__text">No slides configured.</p>
+        {/for}
+    </div>
+    {if capability_data.slideshow.showArrows|default:true and ss_slides|length > 1}
+    <div class="ark-slideshow__arrows">
+        <button type="button" class="ark-slideshow__arrow ark-slideshow__arrow--prev" aria-label="Previous slide">&lsaquo;</button>
+        <button type="button" class="ark-slideshow__arrow ark-slideshow__arrow--next" aria-label="Next slide">&rsaquo;</button>
+    </div>
+    {/if}
+    {if capability_data.slideshow.showDots|default:true and ss_slides|length > 1}
+    <div class="ark-slideshow__dots" aria-hidden="true">
+        {for slide in ss_slides}
+        <span class="ark-slideshow__dot"></span>
+        {/for}
+    </div>
+    {/if}
+</section>

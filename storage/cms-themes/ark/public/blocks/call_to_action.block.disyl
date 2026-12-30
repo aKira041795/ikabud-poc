@@ -1,0 +1,17 @@
+{# ARK: Call to Action Block
+   Context: entity, capability_data
+   Headline, supporting copy, and primary/secondary actions. #}
+
+{set cta_layout = capability_data.call_to_action.layout|default:'horizontal'}
+<section class="ark-panel ark-panel--primary ark-call-to-action ark-call-to-action--{cta_layout}">
+    <h2 class="ark-hero-block__title">{capability_data.call_to_action.title|default:'Ready to Get Started?'}</h2>
+    {if capability_data.call_to_action.description|default:''}
+    <p class="ark-hero-block__subtitle">{capability_data.call_to_action.description|default:'Join thousands of satisfied customers and transform your business today.'}</p>
+    {/if}
+    <div class="ark-action-group">
+        <a href="{capability_data.call_to_action.buttonUrl|default:'#'}" class="ark-btn ark-btn--primary ark-btn--md">{capability_data.call_to_action.buttonText|default:'Start Free Trial'}</a>
+        {if capability_data.call_to_action.secondaryButtonText|default:''}
+        <a href="{capability_data.call_to_action.secondaryButtonUrl|default:'#'}" class="ark-btn ark-btn--outline ark-btn--md">{capability_data.call_to_action.secondaryButtonText}</a>
+        {/if}
+    </div>
+</section>

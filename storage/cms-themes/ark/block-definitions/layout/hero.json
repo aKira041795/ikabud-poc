@@ -1,0 +1,40 @@
+{
+    "type": "hero",
+    "label": "Hero Section",
+    "category": "layout",
+    "icon": "layout-banner",
+    "allowed_parents": [
+        "section",
+        "page"
+    ],
+    "allowed_children": [
+        "button",
+        "image",
+        "text",
+        "badge",
+        "video"
+    ],
+    "controls": {
+        "title": {
+            "type": "text",
+            "label": "Title",
+            "default": "A headline that earns the scroll"
+        },
+        "subtitle": {
+            "type": "text",
+            "label": "Subtitle",
+            "default": "One sentence about what you do and who it is for."
+        },
+        "align": {
+            "type": "text",
+            "label": "Align",
+            "default": "center"
+        },
+        "backgroundImage": {
+            "type": "text",
+            "label": "Background Image",
+            "default": ""
+        }
+    },
+    "renders_with": "ark.blocks.hero"
+}

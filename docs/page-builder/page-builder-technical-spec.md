@@ -8,7 +8,7 @@ This document defines the target technical architecture for a dedicated **visual
 
 ## Current Implementation Status
 
-> **Phase 7 (Visual Builder Contract Composer) is shipped.** The builder has been rebuilt as a governed contract composer. See [kernel-os-disyl-roadmap-status.md](../kernel/kernel-os-disyl-roadmap-status.md#phase-7--visual-builder-contract-composer-) for the full shipped feature list.
+> **Phase 7 (Visual Builder Contract Composer) is shipped.** The builder has been rebuilt as a governed contract composer. The current shipped feature list follows below.
 
 The CMS page builder has evolved from a transitional implementation into a **governed visual builder**. The current implementation includes:
 
@@ -43,8 +43,6 @@ What changed:
 Result:
 
 - entrance and hover effects now coexist in both builder preview and frontend runtime for the same node
-
-See [Animation interoperability fix in roadmap](page-builder-roadmap.md#animation-interoperability-fix-mar-2026) for acceptance status.
 
 ## Target Architecture Status
 

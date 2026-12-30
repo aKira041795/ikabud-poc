@@ -1,0 +1,120 @@
+{
+    "version": "3.0.0",
+    "description": "ARK builder-compatible block registry. Future page builders must read/write ARK-compatible definitions. V3 extends with multi-source entity views, advanced layout blocks.",
+    "categories": {
+        "layout": [
+            "page",
+            "section",
+            "container",
+            "layout_container",
+            "row",
+            "column",
+            "grid",
+            "hero",
+            "split",
+            "tabs",
+            "accordion",
+            "document"
+        ],
+        "content": [
+            "text",
+            "image",
+            "button",
+            "badge",
+            "gallery",
+            "video",
+            "divider",
+            "spacer",
+            "heading",
+            "icon",
+            "icon_box",
+            "social_icons",
+            "list",
+            "testimonial",
+            "posts_grid",
+            "products_grid",
+            "team_grid",
+            "pricing_table",
+            "star_rating",
+            "call_to_action",
+            "image_box",
+            "logo_grid",
+            "blockquote",
+            "search_box",
+            "nav_menu",
+            "recent_posts",
+            "social_links",
+            "contact_info",
+            "categories",
+            "tag_cloud",
+            "archives",
+            "opening_hours",
+            "contact_card",
+            "code_block",
+            "ai_block"
+        ],
+        "data": [
+            "entity_view",
+            "entity_list",
+            "entity_detail",
+            "stat_card",
+            "stat_row",
+            "table",
+            "chart"
+        ],
+        "ecommerce": [
+            "product_card",
+            "product_grid",
+            "price_display",
+            "inventory_badge",
+            "cart_summary",
+            "checkout_cta"
+        ],
+        "healthcare": [
+            "patient_summary",
+            "appointment_list",
+            "vital_chart",
+            "prescription_card"
+        ],
+        "bakeshop": [
+            "ledger_row",
+            "production_summary",
+            "batch_card"
+        ],
+        "lms": [
+            "course_card",
+            "lesson_index",
+            "progress_bar",
+            "certificate_badge"
+        ],
+        "wms": [
+            "stock_level",
+            "warehouse_grid"
+        ],
+        "forms": [
+            "form",
+            "input",
+            "select",
+            "checkbox",
+            "submit"
+        ],
+        "interactive": [
+            "counter",
+            "progress",
+            "countdown",
+            "flip_box",
+            "toggle"
+        ],
+        "media": [
+            "slideshow",
+            "map",
+            "audio"
+        ],
+        "utility": [
+            "alert",
+            "anchor",
+            "breadcrumbs",
+            "html_embed"
+        ]
+    }
+}

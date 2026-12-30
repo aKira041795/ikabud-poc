@@ -1,0 +1,54 @@
+{
+    "type": "products_grid",
+    "label": "Products Grid",
+    "category": "content",
+    "icon": "ShoppingBag",
+    "allowed_parents": [
+        "container",
+        "section"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "itemCount": {
+            "type": "number",
+            "label": "Item Count",
+            "default": "6"
+        },
+        "showExcerpt": {
+            "type": "toggle",
+            "label": "Show Excerpt",
+            "default": true
+        },
+        "excerptLength": {
+            "type": "number",
+            "label": "Excerpt Length",
+            "default": "120"
+        },
+        "showMeta": {
+            "type": "toggle",
+            "label": "Show Meta",
+            "default": true
+        },
+        "gridColumns": {
+            "type": "number",
+            "label": "Grid Columns",
+            "default": "3"
+        },
+        "orderBy": {
+            "type": "text",
+            "label": "Order By",
+            "default": "date"
+        },
+        "order": {
+            "type": "text",
+            "label": "Order",
+            "default": "desc"
+        },
+        "emptyMessage": {
+            "type": "text",
+            "label": "Empty Message",
+            "default": "No products found."
+        }
+    },
+    "renders_with": "ark.blocks.products_grid"
+}

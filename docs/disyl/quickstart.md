@@ -174,13 +174,16 @@ The column map is a **whitelist** — only declared columns can be queried. The 
 
 ## Editor Support
 
-Install the **DiSyL LSP** VS Code extension from `extensions/disyl-lsp/`:
-- Syntax highlighting
-- Autocomplete (filters, components, block keywords)
-- Diagnostics via `php ikabud disyl:lint` on save
-- Go-to-definition for `{extends}` and `{include}`
-- Contract-aware prop/attribute completion from `disyl:describe`
-- Bracket matching for `{if}`/`{/if}`, `{block}`/`{/block}`, etc.
+The DiSyL VS Code extension (syntax highlighting, completion, diagnostics) ships with the full
+Ikabud distribution (`extensions/disyl-lsp/`); it is not included in this public POC. The
+kernel's own validator is always available:
+
+```bash
+php ikabud disyl:lint <template>
+```
+
+Other DiSyL CLI tools in this repo: `disyl:parse`, `disyl:describe`, `disyl:describe-template`,
+`disyl:inspect`, `disyl:list-sources`, `disyl:cache:clear --disyl-only`.
 
 Run the linter manually:
 ```bash

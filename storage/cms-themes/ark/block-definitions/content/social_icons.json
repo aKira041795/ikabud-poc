@@ -1,0 +1,30 @@
+{
+    "type": "social_icons",
+    "label": "Social Icons",
+    "category": "content",
+    "icon": "Share2",
+    "allowed_parents": [
+        "column",
+        "container",
+        "layout_container",
+        "section"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "icons": {
+            "type": "json",
+            "label": "Icons"
+        },
+        "size": {
+            "type": "text",
+            "label": "Size",
+            "default": "24"
+        },
+        "style": {
+            "type": "text",
+            "label": "Style",
+            "default": "filled"
+        }
+    },
+    "renders_with": "ark.blocks.social_icons"
+}

@@ -1,0 +1,23 @@
+{# ARK: Categories Block
+   Context: entity, capability_data
+   List of content categories with optional post counts. #}
+
+{set cat_title = capability_data.categories.title|default:'Categories'}
+{set cat_items = capability_data.categories.categories|default:[]}
+{set cat_show_count = capability_data.categories.showCount|default:true}
+{set cat_show_empty = capability_data.categories.showEmpty|default:false}
+{if cat_items or cat_show_empty}
+<section class="ark-panel ark-categories">
+    <h2 class="ark-page-section-title">{cat_title}</h2>
+    <div class="ark-simple-list ark-simple-list--compact">
+        {for cat in cat_items}
+        <a href="{cat.url|default:'#'}" class="ark-simple-list__item">
+            <span>{cat.name|default:cat.label|default:'Category'}</span>
+            {if cat_show_count}<span class="ark-card__meta">{cat.post_count|default:cat.count|default:0}</span>{/if}
+        </a>
+        {forelse}
+        <p class="ark-empty__text">No categories found.</p>
+        {/for}
+    </div>
+</section>
+{/if}

@@ -1,0 +1,22 @@
+{# ARK: Image Box Block
+   Context: entity, capability_data
+   Image with title and description positioned above, below, or overlaid. #}
+
+{set image_box_pos = capability_data.image_box.titlePosition|default:'below'}
+<figure class="ark-card ark-image-box ark-image-box--{image_box_pos}">
+    {if image_box_pos == 'above'}
+    <figcaption class="ark-card__body">
+        <h3 class="ark-card__title">{capability_data.image_box.title|default:'Image Title'}</h3>
+        <p class="ark-card__excerpt">{capability_data.image_box.description|default:'A brief description of the image.'}</p>
+    </figcaption>
+    {/if}
+    {if capability_data.image_box.src|default:''}
+    <img src="{capability_data.image_box.src}" alt="{capability_data.image_box.alt|default:'Image'}" class="ark-image-box__image" loading="lazy" />
+    {/if}
+    {if image_box_pos != 'above'}
+    <figcaption class="ark-card__body">
+        <h3 class="ark-card__title">{capability_data.image_box.title|default:'Image Title'}</h3>
+        <p class="ark-card__excerpt">{capability_data.image_box.description|default:'A brief description of the image.'}</p>
+    </figcaption>
+    {/if}
+</figure>

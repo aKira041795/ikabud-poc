@@ -1,0 +1,41 @@
+{
+    "type": "search_box",
+    "label": "Search Box",
+    "category": "content",
+    "icon": "Search",
+    "allowed_parents": [
+        "column",
+        "container",
+        "layout_container",
+        "section"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "placeholder": {
+            "type": "text",
+            "label": "Placeholder",
+            "default": "Search..."
+        },
+        "buttonText": {
+            "type": "text",
+            "label": "Button Text",
+            "default": "Search"
+        },
+        "showButton": {
+            "type": "toggle",
+            "label": "Show Button",
+            "default": true
+        },
+        "searchUrl": {
+            "type": "text",
+            "label": "Search Url",
+            "default": "/cms/search"
+        },
+        "style": {
+            "type": "text",
+            "label": "Style",
+            "default": "rounded"
+        }
+    },
+    "renders_with": "ark.blocks.search_box"
+}

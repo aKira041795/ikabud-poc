@@ -1,0 +1,30 @@
+{
+    "type": "tag_cloud",
+    "label": "Tag Cloud",
+    "category": "content",
+    "icon": "Hash",
+    "allowed_parents": [
+        "column",
+        "container",
+        "layout_container",
+        "section"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "title": {
+            "type": "text",
+            "label": "Title",
+            "default": "Popular Tags"
+        },
+        "count": {
+            "type": "number",
+            "label": "Count"
+        },
+        "orderBy": {
+            "type": "text",
+            "label": "Order By",
+            "default": "count"
+        }
+    },
+    "renders_with": "ark.blocks.tag_cloud"
+}

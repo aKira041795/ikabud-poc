@@ -1,0 +1,45 @@
+{
+    "type": "categories",
+    "label": "Categories",
+    "category": "content",
+    "icon": "List",
+    "allowed_parents": [
+        "column",
+        "container",
+        "layout_container",
+        "section"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "title": {
+            "type": "text",
+            "label": "Title",
+            "default": "Categories"
+        },
+        "module": {
+            "type": "text",
+            "label": "Module",
+            "default": "post"
+        },
+        "count": {
+            "type": "number",
+            "label": "Count"
+        },
+        "showCount": {
+            "type": "toggle",
+            "label": "Show Count",
+            "default": true
+        },
+        "orderBy": {
+            "type": "text",
+            "label": "Order By",
+            "default": "name"
+        },
+        "showEmpty": {
+            "type": "toggle",
+            "label": "Show Empty",
+            "default": false
+        }
+    },
+    "renders_with": "ark.blocks.categories"
+}

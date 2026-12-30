@@ -1,0 +1,54 @@
+{
+    "type": "slideshow",
+    "label": "Slideshow",
+    "category": "media",
+    "icon": "LayoutList",
+    "allowed_parents": [
+        "column",
+        "container",
+        "layout_container",
+        "section"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "slides": {
+            "type": "json",
+            "label": "Slides"
+        },
+        "autoplay": {
+            "type": "toggle",
+            "label": "Autoplay",
+            "default": true
+        },
+        "interval": {
+            "type": "number",
+            "label": "Interval"
+        },
+        "showArrows": {
+            "type": "toggle",
+            "label": "Show Arrows",
+            "default": true
+        },
+        "showDots": {
+            "type": "toggle",
+            "label": "Show Dots",
+            "default": true
+        },
+        "animationStyle": {
+            "type": "text",
+            "label": "Animation Style",
+            "default": "slide"
+        },
+        "fullWidth": {
+            "type": "toggle",
+            "label": "Full Width",
+            "default": false
+        },
+        "height": {
+            "type": "text",
+            "label": "Height",
+            "default": "500px"
+        }
+    },
+    "renders_with": "ark.blocks.slideshow"
+}

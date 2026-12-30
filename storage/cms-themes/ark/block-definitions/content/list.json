@@ -1,0 +1,32 @@
+{
+    "type": "list",
+    "label": "List",
+    "category": "content",
+    "icon": "List",
+    "allowed_parents": [
+        "column",
+        "container",
+        "grid",
+        "layout_container",
+        "section",
+        "split"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "items": {
+            "type": "json",
+            "label": "Items"
+        },
+        "listType": {
+            "type": "text",
+            "label": "List Type",
+            "default": "bullet"
+        },
+        "icon": {
+            "type": "text",
+            "label": "Icon",
+            "default": "Check"
+        }
+    },
+    "renders_with": "ark.blocks.list"
+}

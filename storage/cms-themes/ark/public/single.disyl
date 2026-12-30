@@ -1,0 +1,70 @@
+{# ARK: Blog Single Post Template (Phase 3)
+   Extends entity view patterns for individual blog posts.
+   Includes meta, featured image, body content, and navigation. #}
+
+{extends "_cms_active_theme/layouts/public.disyl"}
+
+{block head}
+{include "partials/canonical-entity-styles.disyl"}
+{if structured_data}{structured_data|raw}{/if}
+{/block}
+
+{block content}
+<article class="ark-entity-view ark-single" data-ark-template="single">
+    {# Title #}
+    <h1 class="ark-detail__title">{entity.title|default:post_title|default:page_title}</h1>
+
+    {# Meta block #}
+    <div class="ark-detail__meta">
+        {if entity.author_name}
+        <span>By {entity.author_name}</span>
+        {/if}
+        {if entity.published_at}
+        <span>&middot; {entity.published_at}</span>
+        {/if}
+        {if entity.category_name}
+        <a href="{entity.category_url|default:'#'}" class="ark-card__badge ark-card__badge--link">{entity.category_name}</a>
+        {/if}
+        {if entity.reading_time}
+        <span>&middot; {entity.reading_time} min read</span>
+        {/if}
+    </div>
+
+    {# Featured image #}
+    {if entity.featured_image_url or entity.image}
+    <img
+        src="{entity.featured_image_url|default:entity.image}"
+        srcset="{entity.featured_image_srcset|default:''}"
+        sizes="(max-width: 768px) 100vw, 768px"
+        alt="{entity.title|default:''}"
+        class="ark-detail__image ark-detail__image--featured"
+        loading="eager"
+    />
+    {/if}
+
+    {# Body content #}
+    <div class="ark-detail__body ark-content">
+        {if post_html}{post_html|raw}
+        {else if entity.body}{entity.body|raw}
+        {else if body}{body|raw}
+        {/if}
+    </div>
+
+    {# Post navigation #}
+    <nav class="ark-post-nav" aria-label="Post navigation">
+        {if prev_post}
+        <a href="{prev_post.url}" class="ark-post-nav__link">&larr; {prev_post.title}</a>
+        {else}
+        <span></span>
+        {/if}
+        {if next_post}
+        <a href="{next_post.url}" class="ark-post-nav__link ark-post-nav__link--next">{next_post.title} &rarr;</a>
+        {else}
+        <span></span>
+        {/if}
+    </nav>
+
+    {# Related posts via slot #}
+    {ikb_slot name="content.after" /}
+</article>
+{/block}

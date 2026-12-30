@@ -1,0 +1,46 @@
+{
+    "type": "team_grid",
+    "label": "Team Grid",
+    "category": "content",
+    "icon": "Users",
+    "allowed_parents": [
+        "column",
+        "container",
+        "layout_container",
+        "section"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "itemCount": {
+            "type": "number",
+            "label": "Item Count",
+            "default": "4"
+        },
+        "showExcerpt": {
+            "type": "toggle",
+            "label": "Show Excerpt",
+            "default": true
+        },
+        "showMeta": {
+            "type": "toggle",
+            "label": "Show Meta",
+            "default": false
+        },
+        "orderBy": {
+            "type": "text",
+            "label": "Order By",
+            "default": "name"
+        },
+        "order": {
+            "type": "text",
+            "label": "Order",
+            "default": "asc"
+        },
+        "emptyMessage": {
+            "type": "text",
+            "label": "Empty Message",
+            "default": "No team members found."
+        }
+    },
+    "renders_with": "ark.blocks.team_grid"
+}

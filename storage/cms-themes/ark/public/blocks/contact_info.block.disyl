@@ -1,0 +1,19 @@
+{# ARK: Contact Info Block
+   Context: entity, capability_data
+   Address, phone, and email contact details. #}
+
+{set ci_title = capability_data.contact_info.title|default:'Contact Info'}
+<address class="ark-card ark-contact-info">
+    {if ci_title != ''}
+    <h2 class="ark-card__title">{ci_title}</h2>
+    {/if}
+    {if capability_data.contact_info.address|default:''}
+    <p class="ark-card__excerpt">{capability_data.contact_info.address}</p>
+    {/if}
+    {if capability_data.contact_info.phone|default:''}
+    <p class="ark-card__excerpt"><a href="tel:{capability_data.contact_info.phone}">{capability_data.contact_info.phone}</a></p>
+    {/if}
+    {if capability_data.contact_info.email|default:''}
+    <p class="ark-card__excerpt"><a href="mailto:{capability_data.contact_info.email}">{capability_data.contact_info.email}</a></p>
+    {/if}
+</address>

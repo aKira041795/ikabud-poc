@@ -1,0 +1,11 @@
+{# ARK: Progress Block — Inline (Phase 4)
+    Context: entity, capability_data, entity_presentation
+    Compact progress indicator — dot + percentage text. #}
+
+<div class="ark-progress-inline">
+    <span class="ark-progress-dot"></span>
+    <span>{capability_data.progress_tracking.percentage|default:0}%</span>
+    {if capability_data.progress_tracking.label}
+    <span class="ark-progress-inline__label">{capability_data.progress_tracking.label}</span>
+    {/if}
+</div>

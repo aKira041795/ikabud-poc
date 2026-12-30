@@ -1,0 +1,22 @@
+{# ARK: Audio Player Block
+   Context: entity, capability_data
+   Native audio player with title and artist metadata. #}
+
+{set audio_src = capability_data.audio.src|default:''}
+<figure class="ark-audio">
+    {if capability_data.audio.title|default:'' or capability_data.audio.artist|default:''}
+    <figcaption class="ark-audio__meta">
+        {if capability_data.audio.title|default:''}
+        <span class="ark-card__title">{capability_data.audio.title}</span>
+        {/if}
+        {if capability_data.audio.artist|default:''}
+        <span class="ark-card__excerpt">{capability_data.audio.artist}</span>
+        {/if}
+    </figcaption>
+    {/if}
+    {if audio_src != ''}
+    <audio class="ark-audio__player" src="{audio_src}" preload="metadata"{if capability_data.audio.controls|default:true} controls{/if}{if capability_data.audio.autoplay|default:false} autoplay{/if}{if capability_data.audio.loop|default:false} loop{/if}></audio>
+    {else}
+    <p class="ark-empty__text">No audio source set.</p>
+    {/if}
+</figure>

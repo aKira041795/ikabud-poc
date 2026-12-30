@@ -1,0 +1,14 @@
+{# ARK: Blockquote Block
+   Context: entity, capability_data
+   Pull quote with attribution. #}
+
+{set quote_style = capability_data.blockquote.style|default:'modern'}
+<figure class="ark-content ark-blockquote ark-blockquote--{quote_style}">
+    <blockquote class="ark-blockquote__body">&ldquo;{capability_data.blockquote.content|default:'The only way to do great work is to love what you do.'}&rdquo;</blockquote>
+    <figcaption class="ark-blockquote__meta">
+        <span class="ark-card__title">{capability_data.blockquote.author|default:'Steve Jobs'}</span>
+        {if capability_data.blockquote.authorTitle|default:''}
+        <span class="ark-card__excerpt">{capability_data.blockquote.authorTitle}</span>
+        {/if}
+    </figcaption>
+</figure>

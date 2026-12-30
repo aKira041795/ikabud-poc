@@ -1,0 +1,41 @@
+{
+    "type": "code_block",
+    "label": "Code Block",
+    "category": "content",
+    "icon": "Code",
+    "allowed_parents": [
+        "column",
+        "container",
+        "layout_container",
+        "section"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "code": {
+            "type": "text",
+            "label": "Code",
+            "default": "const greeting = \"Hello, World!\";\\nconsole.log(greeting);"
+        },
+        "language": {
+            "type": "text",
+            "label": "Language",
+            "default": "javascript"
+        },
+        "showLineNumbers": {
+            "type": "toggle",
+            "label": "Show Line Numbers",
+            "default": true
+        },
+        "showCopyButton": {
+            "type": "toggle",
+            "label": "Show Copy Button",
+            "default": true
+        },
+        "theme": {
+            "type": "text",
+            "label": "Theme",
+            "default": "dark"
+        }
+    },
+    "renders_with": "ark.blocks.code_block"
+}

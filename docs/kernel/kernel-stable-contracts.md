@@ -111,42 +111,22 @@ The 31 governed components registered via `ComponentRegistry::registerCoreCompon
 - Supported formats: `csv`, `docx`, `pdf`
 - `ReportManager` template, archive, and scheduled report contracts
 
-### 11. DiSyL line of record (2026-09-27)
+### 11. DiSyL line of record
 
-**This repository is the DiSyL line of record.** Its version is declared once, in
-`kernel/DiSyL/Version.php` (`DISYL_VERSION`), and that declaration is authoritative.
+**`DISYL_VERSION` in `kernel/DiSyL/Version.php` is the single authoritative version declaration.**
+The runtime reference is [disyl-language-reference.md](disyl-language-reference.md) (4.8); the
+[4.7 grammar baseline](../disyl/disyl-grammar-v4.7.md) is the grammar foundation it builds on.
 
-A second, independently-developed DiSyL line exists in the sibling repository
-`aKira041795/Ikabud-Kernel-OS` (working copy `/var/www/html/ikabudsix`). It is **not a fork**:
+Rules:
 
-| | this repository | sibling line (Ikabud-Kernel-OS) |
-|---|---|---|
-| history | 2,075 commits since 2026-03-21, root `4db435a1` | 664 commits since 2026-08-20, root `f2b8e2a8` |
-| shared commits | **0** — no merge base | **0** |
-| tests | 485 PHP + 11 Playwright browser specs | 144 PHP + 0 browser specs |
-| version declaration | `DISYL_VERSION = '4.8.0'`, one source | **none** |
-
-**Decision.** The line that can state its own version, carries 3.4x the test coverage
-including browser verification, and hosts the deployed product is the line of record. The
-sibling line's DiSyL is larger (+1,355 lines) but is unreleased work of undeclared version.
-
-**Rules that follow from this decision.**
-
-1. **Never `git merge`, `git rebase`, or `git cherry-pick` between the two lineages.** They
-   share no ancestry; a merge would fabricate history and could silently revert either side.
-2. **Port sibling-line work as reviewed deltas**, one change at a time, each with its own
-   test, provenance docblock naming the source repo, and a note that the lineages are
-   unmergeable. Copy file contents; do not move commits.
-3. **A change is not ported until it is proven on this line.** Arriving from the sibling
-   line confers no review status.
-4. **If the two engines disagree on behaviour**, this line's behaviour wins unless a
-   deliberate decision recorded here says otherwise.
-5. **Guards ported from the sibling line must be wired to enforce, not merely to report.**
-   A census that computes and logs without refusing is not a boundary. See the
-   authority/governance port contract for the must-refuse / must-allow requirement.
-
-**Reconciliation of the two engines is a separate, deliberate task** and must not be folded
-into feature work.
+1. **A DiSyL behaviour change lands on this line with its own test and a conformance-inventory
+   entry** (`config/disyl-feature-inventory.json`), and the conformance gate
+   (`php tools/disyl-conformance-check.php`) must stay green.
+2. **If two engine implementations disagree on behaviour**, this line's declared behaviour wins
+   unless a deliberate decision recorded here says otherwise.
+3. **Guards must enforce, not merely report.** A census that computes and logs without refusing
+   is not a boundary — see the must-refuse / must-allow requirement form used by the conformance
+   and architecture gates.
 
 ### 12. Rendering precedence: page-builder output outranks the theme (2026-09-27)
 
@@ -166,7 +146,8 @@ placed a slideshow and set full-bleed. The theme is a presentation default. When
 wins a dispute over builder output, an author's explicit instruction is silently overridden —
 and the author cannot see why, because the losing declaration is not in their document.
 
-**Violations found in the current tree (measured 2026-09-27):**
+**Findings from the 2026-09-27 audit** (historical snapshot — line numbers refer to the tree at
+that time; recorded as a case study of the defect class):
 
 1. `storage/cms-themes/ark/style.css:231` — `.ark-main { overflow-x: clip; }`
    The builder's full-bleed escape (`cmsBuilderApplyFullWidth()`, "expand to 100vw and bleed

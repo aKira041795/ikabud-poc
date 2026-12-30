@@ -1,0 +1,21 @@
+{# ARK: Star Rating Block
+   Context: entity, capability_data
+   Star rating with configurable maximum, size, and colours. #}
+
+{set sr_rating = capability_data.star_rating.rating|default:5}
+{set sr_max = capability_data.star_rating.maxRating|default:5}
+{set sr_size = capability_data.star_rating.size|default:'medium'}
+{set sr_color = capability_data.star_rating.color|default:'#fbbf24'}
+{set sr_empty_color = capability_data.star_rating.emptyColor|default:'#e5e7eb'}
+<div class="ark-star-rating ark-star-rating--{sr_size}" role="img" aria-label="Rated {sr_rating} out of {sr_max}">
+    {for star in range(1, sr_max)}
+    {if star <= sr_rating}
+    <span class="ark-star-rating__star" style="color:{sr_color};">&#9733;</span>
+    {else}
+    <span class="ark-star-rating__star" style="color:{sr_empty_color};">&#9734;</span>
+    {/if}
+    {/for}
+    {if capability_data.star_rating.showNumber|default:true}
+    <span class="ark-star-rating__value">{sr_rating}/{sr_max}</span>
+    {/if}
+</div>

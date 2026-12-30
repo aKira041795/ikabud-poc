@@ -1,0 +1,41 @@
+{
+    "type": "image_box",
+    "label": "Image Box",
+    "category": "content",
+    "icon": "ImagePlus",
+    "allowed_parents": [
+        "column",
+        "container",
+        "layout_container",
+        "section"
+    ],
+    "allowed_children": [],
+    "controls": {
+        "src": {
+            "type": "text",
+            "label": "Src",
+            "default": ""
+        },
+        "alt": {
+            "type": "text",
+            "label": "Alt",
+            "default": "Image"
+        },
+        "title": {
+            "type": "text",
+            "label": "Title",
+            "default": "Image Title"
+        },
+        "description": {
+            "type": "text",
+            "label": "Description",
+            "default": "A brief description of the image."
+        },
+        "titlePosition": {
+            "type": "text",
+            "label": "Title Position",
+            "default": "below"
+        }
+    },
+    "renders_with": "ark.blocks.image_box"
+}

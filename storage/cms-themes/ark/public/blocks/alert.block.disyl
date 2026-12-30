@@ -1,0 +1,11 @@
+{# ARK: Alert Block
+   Context: entity, capability_data
+   Status message with configurable type and optional dismiss control. #}
+
+{set alert_type = capability_data.alert.alertType|default:'info'}
+<div class="ark-alert ark-alert--{alert_type}" role="alert" x-data="{ dismissed: false }" x-show="!dismissed">
+    <span class="ark-alert__content">{capability_data.alert.content|default:'This is an important message for your visitors.'}</span>
+    {if capability_data.alert.dismissible|default:true}
+    <button type="button" class="ark-alert__dismiss" x-on:click="dismissed = true" aria-label="Dismiss alert">&times;</button>
+    {/if}
+</div>

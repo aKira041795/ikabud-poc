@@ -1,0 +1,65 @@
+{
+    "version": "3.0.0",
+    "policy": {
+        "raw_output": {
+            "allowed_keys": [
+                "post_html",
+                "content_html",
+                "builder_content",
+                "structured_data",
+                "body",
+                "entity.body",
+                "entity.description",
+                "entity.content",
+                "capability_data.html_embed.html",
+                "colors_style",
+                "theme_layout_style",
+                "storefront_theme_css",
+                "custom_css",
+                "head_code",
+                "body_end_code",
+                "header_region.html",
+                "footer_region.html",
+                "sidebar_region.html",
+                "widgets_html",
+                "widgets_topbar_html",
+                "customized_header",
+                "customized_sidebar",
+                "customized_footer",
+                "primary_menu",
+                "footer_menu",
+                "footer_legal_menu",
+                "preview_colors_style",
+                "preview_layout_style",
+                "icon",
+                "link.icon",
+                "navigation.primary",
+                "navigation.footer"
+            ],
+            "requires_capability": [
+                "cms.content.render_raw@1"
+            ],
+            "note": "All raw output must be sourced from kernel-approved render context only. Canonical theme shell regions are header_region.html, footer_region.html, and sidebar_region.html; customized_* keys remain transitional compatibility shims only."
+        },
+        "allowed_context_sources": [
+            "kernel",
+            "cms",
+            "entity_view",
+            "customizer",
+            "theme"
+        ],
+        "blocked_patterns": [
+            "direct database queries",
+            "php function invocation from templates",
+            "session access",
+            "cookie writes",
+            "filesystem access"
+        ],
+        "allowed_js_bridges": [
+            "alpine",
+            "htmx",
+            "custom"
+        ],
+        "csp_note": "Themes must not rely on inline onclick handlers; use Alpine or approved script blocks."
+    }
+}
