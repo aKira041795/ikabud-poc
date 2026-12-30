@@ -1,0 +1,199 @@
+(*
+  DiSyL Grammar v4.7 — Formal EBNF Specification
+  ===============================================
+  
+  This is the canonical formal grammar for the DiSyL template language.
+  It is extracted from the parser implementation in:
+    kernel/DiSyL/TemplateEngine.php (v4.7.0)
+    kernel/DiSyL/v4/Parser.php
+
+  Note: this file retains its v4.7 identity as the canonical baseline grammar.
+  Clearly marked v4.8 additions shipped in the verified 2026-08-23 engine state
+  are documented inline below and cross-referenced in:
+    docs/kernel/disyl-language-reference.md
+  
+  Notation: ISO/IEC 14977 Extended BNF
+    =     definition
+    ;     terminator
+    |     alternation
+    ,     concatenation
+    -     exception
+    [ ]   optional (0 or 1)
+    { }   repetition (0 or more)
+    ( )   grouping
+    ' '   terminal string
+    ? ?   special sequence (regex-like)
+  
+  Terminals not defined here: IDENT, NUMBER, STRING — standard lexical tokens.
+*)
+
+(* ── Top-level ─────────────────────────────────────────────────────────── *)
+
+template       = { fragment } ;
+fragment       = text | expression | control | component_tag | math_tag | comment ;
+text           = ? [^{]+ | '{{' | '{!' ? ;          (* any text except opening braces, verbatim is pre-extracted *)
+
+(* ── Expressions ──────────────────────────────────────────────────────── *)
+
+expression     = '{' , [ whitespace ] , expr_body , [ whitespace ] , '}' ;
+expr_body      = ternary | set_stmt | postfix_stmt | coalesce ;
+variable       = postfix , { filter } ;
+
+(* Explicit precedence, low to high:
+   or < and < not < comparison < concat/additive < multiplicative
+   < unary < power (right associative) < postfix. *)
+coalesce       = logical_or , { '??' , logical_or } ;
+logical_or     = logical_and , { ( 'or' | '||' ) , logical_and } ;
+logical_and    = logical_not , { ( 'and' | '&&' ) , logical_not } ;
+logical_not    = { 'not' | '!' } , comparison ;
+comparison     = additive , [ comp_op , additive ] ;
+arithmetic     = additive ;
+additive       = multiplicative , { ( '+' | '-' | '~' ) , multiplicative } ;
+multiplicative = unary , { ( '*' | '/' | '%' ) , unary } ;
+unary          = [ '-' ] , power ;
+power          = postfix , [ '**' , unary ] ;             (* right associative *)
+postfix        = primary , { property_access | nullsafe_access | bracket_access | filter } ;
+primary        = NUMBER | STRING | IDENT | keyof_expr | function_call
+               | array_literal | map_literal | inline_ternary
+               | '(' , [ whitespace ] , expr_body , [ whitespace ] , ')' ;
+array_literal  = '[' , [ expr_body , { ',' , expr_body } ] , ']' ;
+map_literal    = '[' , [ map_entry , { ',' , map_entry } ] , ']' ;
+map_entry      = ( STRING | IDENT ) , '=>' , expr_body ;
+inline_ternary = expr_body , '?' , expr_body , ':' , expr_body ;
+keyof_expr     = 'keyof' , whitespace , path ;
+property_access = '.' , IDENT ;
+nullsafe_access = '?->' , IDENT ;
+bracket_access = '[' , ( NUMBER | STRING | expr_body ) , ']' ;
+function_call  = IDENT , '(' , [ arg_list ] , ')' ;
+path           = IDENT , { property_access | nullsafe_access | bracket_access } ;
+filter         = '|' , IDENT , [ ':' , filter_arg ] ;
+filter_arg     = STRING | NUMBER | IDENT | path ;
+add_op         = '+' | '-' | '~' ;
+mul_op         = '*' | '/' | '%' ;
+
+(* ── Ternary ──────────────────────────────────────────────────────────── *)
+
+ternary        = condition , [ whitespace ] , '?' , [ whitespace ] , expr_body , [ whitespace ] , ':' , [ whitespace ] , expr_body ;
+condition      = expr_body , comp_op , expr_body ;
+comp_op        = '==' | '!=' | '>=' | '<=' | '>' | '<' | '&&' | '||' | 'and' | 'or' ;
+
+(* ── Set ──────────────────────────────────────────────────────────────── *)
+(* v4.8 additions: typed {set}, compound assignment, and postfix increment/decrement *)
+
+set_stmt       = 'set' , whitespace , IDENT , [ [ whitespace ] , ':' , [ whitespace ] , type_ref ] , [ whitespace ] , ( compound_assign , [ whitespace ] , expr_body | '=' , [ whitespace ] , expr_body | postfix_incr ) ;
+postfix_stmt   = IDENT , postfix_incr ;
+var_declaration = '@var' , whitespace , type_ref , whitespace , [ '$' ] , IDENT ;
+type_ref       = 'string' | 'number' | 'bool' | 'boolean' | 'int' | 'float' | IDENT ;
+compound_assign = '+=' | '-=' | '*=' | '/=' ;
+postfix_incr   = '++' | '--' ;
+
+(* ── Control Structures ───────────────────────────────────────────────────── *)
+
+control        = if_block | foreach_block | each_block | for_block | while_block | match_block
+               | verbatim_block | literal_block | macro_def | block_def | slot_block
+               | extends_stmt | include_stmt | trans_block | cache_block | sandbox_block
+               | await_block | parallel_block | suspense_block | federated_query_stmt
+               | ai_generate_block | debug_stmt ;
+
+match_block    = '{match' , whitespace , expr_body , '}' , { when_arm } , [ else_branch ] , '{/match}' ;
+when_arm       = '{when' , whitespace , when_pattern , { ',' , when_pattern } , [ whitespace , 'guard' , whitespace , condition ] , '}' , template , [ '{/when}' ] ;
+when_pattern   = expr_body | '_' ;
+each_block     = '{each' , whitespace , IDENT , whitespace , 'in' , whitespace , expr_body , '}' , template , '{/each}' ;
+trans_block    = '{trans}' , template , '{/trans}' ;
+cache_block    = '{cache' , whitespace , expr_body , '}' , template , '{/cache}' ;
+sandbox_block  = '{sandbox}' , template , '{/sandbox}' ;
+await_block    = '{await' , whitespace , expr_body , '}' , template , '{/await}' ;
+parallel_block = '{parallel}' , template , '{/parallel}' ;
+suspense_block = '{suspense}' , template , '{/suspense}' ;
+federated_query_stmt = '{federated_query' , whitespace , ? governed attributes ? , '}' ;
+ai_generate_block = '{ai_generate' , whitespace , ? governed attributes ? , '}' , template , '{/ai_generate}' ;
+slot_block     = '{slot' , whitespace , slot_name , '}' , [ template , '{/slot}' ] ;
+slot_name      = 'name' , '=' , ( STRING | IDENT ) | IDENT ;
+               (* bare {slot} is an ordinary variable expression, never a slot directive *)
+debug_stmt     = '{debug' , [ whitespace , expr_body ] , '}' ;
+
+(* ── If / Elseif / Else ───────────────────────────────────────────────────── *)
+
+if_block       = if_open , template , { elseif_branch } , [ else_branch ] , if_close ;
+if_open        = '{if' , whitespace , condition , [ whitespace ] , '}' ;
+elseif_branch  = '{elseif' , whitespace , condition , [ whitespace ] , '}' , template ;
+else_branch    = '{else}' , template ;
+if_close       = '{/if}' ;
+
+(* ── Foreach ──────────────────────────────────────────────────────────── *)
+
+foreach_block  = foreach_open , template , [ foreachelse_branch ] , foreach_close ;
+foreach_open   = '{foreach' , whitespace , IDENT , whitespace , 'as' , whitespace , IDENT , [ '=>' , IDENT ] , [ whitespace ] , '}' ;
+foreachelse_branch = '{foreachelse}' , template ;
+foreach_close  = '{/foreach}' ;
+
+(* ── For ──────────────────────────────────────────────────────────────── *)
+
+for_block      = for_open , template , for_close ;
+for_open       = '{for' , whitespace , IDENT , whitespace , '=' , whitespace , expr_body , ';' , whitespace , condition , ';' , whitespace , IDENT , ( '++' | '--' ) , [ whitespace ] , '}' ;
+for_close      = '{/for}' ;
+
+(* ── While ────────────────────────────────────────────────────────────── *)
+
+while_block    = while_open , template , while_close ;
+while_open     = '{while' , whitespace , condition , [ whitespace ] , '}' ;
+while_close    = '{/while}' ;
+
+(* ── Verbatim / Literal ───────────────────────────────────────────────────── *)
+
+verbatim_block = '{verbatim}' , ? any characters ? , '{/verbatim}' ;
+literal_block  = '{literal}' , ? any characters ? , '{/literal}' ;
+
+(* ── Block / Extends / Include ────────────────────────────────────────── *)
+
+block_def      = block_open , template , block_close ;
+block_open     = '{block' , whitespace , IDENT , [ whitespace ] , '}' ;
+block_close    = '{/block}' ;
+extends_stmt   = '{extends' , whitespace , STRING , [ whitespace ] , '}' ;
+include_stmt   = '{include' , whitespace , STRING , [ include_params ] , [ whitespace ] , '}' ;
+include_params = include_param , { include_param } ;
+include_param  = whitespace , IDENT , '=' , expr_body
+               | whitespace , 'with' , [ ':' ] , whitespace , '{' , inline_object , '}' ;
+inline_object  = map_pair , { ',' , map_pair } ;
+map_pair       = IDENT , ':' , expr_body ;
+
+(* ── Math Tag (v4.8 addition) ─────────────────────────────────────────── *)
+
+math_tag       = '{math' , whitespace , 'equation' , '=' , STRING , [ whitespace , 'format' , '=' , STRING ] , [ whitespace , 'assign' , '=' , IDENT ] , [ whitespace ] , '}' ;
+
+(* ── Macro ────────────────────────────────────────────────────────────── *)
+
+macro_def      = macro_open , template , macro_close ;
+macro_open     = '{macro' , whitespace , IDENT , '(' , [ param_list ] , ')' , [ whitespace ] , '}' ;
+macro_close    = '{/macro}' ;
+param_list     = macro_param , { ',' , [ whitespace ] , macro_param } ;
+macro_param    = IDENT , [ whitespace , ':' , whitespace , type_ref ] , [ whitespace , '=' , whitespace , expr_body ] ;
+macro_call     = '{call' , whitespace , IDENT , [ '(' , [ arg_list ] , ')' ] , [ whitespace ] , '}' ;
+arg_list       = expr_body , { ',' , [ whitespace ] , expr_body } ;
+
+(* ── Component Tags ───────────────────────────────────────────────────── *)
+
+component_tag  = void_component | container_component ;
+void_component = '<' , component_name , { attribute } , [ whitespace ] , '/>' ;
+container_component = '<' , component_name , { attribute } , [ whitespace ] , '>'
+                    , template
+                    , '</' , component_name , [ whitespace ] , '>' ;
+component_name = ? lowercase letter, then letters/digits/underscores ? ;
+               (* e.g. ikb_entity_list, ikb_section, ikb_card *)
+attribute      = IDENT , [ whitespace ] , '=' , [ whitespace ] , attr_value ;
+attr_value     = STRING | braced_expr ;
+braced_expr    = '{' , expr_body , '}' ;
+
+(* ── Comments ──────────────────────────────────────────────────────────── *)
+
+comment        = '{!' , ? any characters except '!}' ? , '!}' ;
+
+(* ── Whitespace ───────────────────────────────────────────────────────── *)
+
+whitespace     = ? one or more space, tab, or newline characters ? ;
+
+(* ── Lexical Tokens ───────────────────────────────────────────────────── *)
+
+(* IDENT:  [a-zA-Z_][a-zA-Z0-9_]*  *)
+(* NUMBER: \d+(\.\d+)?             *)
+(* STRING: "..." or '...'           *)

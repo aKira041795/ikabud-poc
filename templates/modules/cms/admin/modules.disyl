@@ -1,0 +1,850 @@
+{extends "modules/cms/layouts/admin.disyl"}
+
+{block content}
+<div class="space-y-6" x-data="cmsModuleManager()">
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-xl font-bold text-slate-900">CMS Modules</h1>
+            <p class="mt-0.5 text-sm text-slate-500">Manage CMS-installed extension modules. Kernel/application modules are managed at the system level.</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <span class="text-xs text-slate-400" x-text="modules.length ? modules.length + ' CMS module(s) installed' : 'No CMS modules installed'"></span>
+            <button @click="checkForUpdates()" :disabled="checkingUpdates" class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-slate-700 bg-white border border-slate-200 rounded-2xl hover:bg-slate-50 disabled:opacity-50 transition-colors">
+                <template x-if="checkingUpdates">
+                    <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                </template>
+                <span x-text="checkingUpdates ? 'Checking…' : 'Check for Updates'"></span>
+            </button>
+            <button @click="showUpload = !showUpload" class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-sky-600 rounded-2xl hover:bg-sky-700 transition-colors shadow-sm shadow-sky-600/20">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                Upload ZIP
+            </button>
+        </div>
+    </div>
+
+    <div x-show="updateMsg" x-cloak class="text-sm rounded-lg px-4 py-2" :class="updateOk ? 'bg-green-50 text-green-700' : 'bg-amber-50 text-amber-700'" x-text="updateMsg"></div>
+
+    <!-- Available Host Modules -->
+    <div class="rounded-[28px] border border-slate-200 bg-white/92 shadow-[0_18px_40px_rgba(15,23,42,0.05)] p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+                <h3 class="text-sm font-semibold text-slate-700">Available Modules</h3>
+                <p class="mt-1 text-xs text-slate-500">Install bundled CMS addons that already exist on this host, plus approved catalog modules. Free and freemium catalog modules can be installed directly; paid modules still need superadmin access first.</p>
+            </div>
+            <span class="text-xs text-slate-400" x-text="catalogModules.length ? catalogModules.length + ' module(s) available' : 'No host modules available'"></span>
+        </div>
+        <div x-show="catalogMsg" x-cloak class="mb-4 text-sm rounded-lg px-4 py-2" :class="catalogOk ? 'bg-green-50 text-green-700' : 'bg-amber-50 text-amber-700'" x-text="catalogMsg"></div>
+        <div x-show="catalogModules.length > 0" x-cloak class="space-y-3">
+            <template x-for="mod in catalogModules" :key="mod.id">
+                <div class="flex flex-col gap-4 rounded-2xl border border-slate-200 p-4 lg:flex-row lg:items-center lg:justify-between">
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <p class="font-semibold text-sm text-slate-900" x-text="mod.name"></p>
+                            <span x-show="mod.availability_source === 'bundled'" class="inline-flex items-center px-2 py-0.5 text-[10px] font-medium rounded-full bg-sky-100 text-sky-700">Bundled</span>
+                            <span x-show="mod.availability_source !== 'bundled'" class="inline-flex items-center px-2 py-0.5 text-[10px] font-medium rounded-full bg-slate-100 text-slate-700" x-text="(mod.commercial_mode || 'free').toUpperCase()"></span>
+                            <span x-show="mod.entitlement_allowed" class="inline-flex items-center px-2 py-0.5 text-[10px] font-medium rounded-full bg-green-100 text-green-700">Access ready</span>
+                            <span x-show="!mod.entitlement_allowed && !mod.can_install" class="inline-flex items-center px-2 py-0.5 text-[10px] font-medium rounded-full bg-amber-100 text-amber-700">Needs superadmin access</span>
+                            <span x-show="mod.request_status === 'pending'" class="inline-flex items-center px-2 py-0.5 text-[10px] font-medium rounded-full bg-blue-100 text-blue-700">Request pending</span>
+                            <span x-show="mod.request_status === 'rejected'" class="inline-flex items-center px-2 py-0.5 text-[10px] font-medium rounded-full bg-rose-100 text-rose-700">Request needs update</span>
+                        </div>
+                        <p class="mt-1 text-xs text-slate-500 max-w-2xl" x-text="mod.description || 'No description available.'"></p>
+                        <div class="mt-2 flex flex-wrap gap-2 text-[11px] text-slate-400">
+                            <span x-text="'Version ' + mod.version"></span>
+                            <span x-show="mod.author" x-text="'By ' + mod.author"></span>
+                            <span x-show="mod.request_license_ref" x-text="'License: ' + mod.request_license_ref"></span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 lg:justify-end">
+                        <template x-if="mod.can_install">
+                            <button @click="installCatalogModule(mod)" :disabled="installingCatalog === mod.id" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-emerald-600 rounded-2xl hover:bg-emerald-700 disabled:opacity-50 transition-colors">
+                                <template x-if="installingCatalog === mod.id">
+                                    <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                                </template>
+                                <span x-text="installingCatalog === mod.id ? 'Installing…' : (mod.availability_source === 'bundled' ? 'Install' : 'Install from Catalog')"></span>
+                            </button>
+                        </template>
+                        <template x-if="!mod.can_install">
+                            <button @click="openRequestAccess(mod)" :disabled="requestingAccess === mod.id" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-amber-700 bg-amber-50 rounded-2xl hover:bg-amber-100 disabled:opacity-50 transition-colors">
+                                <template x-if="requestingAccess === mod.id">
+                                    <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                                </template>
+                                <span x-text="mod.request_status === 'pending' ? 'Update Request' : 'Request Access'"></span>
+                            </button>
+                        </template>
+                    </div>
+                </div>
+            </template>
+        </div>
+        <div x-show="catalogModules.length === 0" x-cloak class="text-sm text-slate-500 rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center">
+            No bundled or approved host modules are currently available for this tenant.
+        </div>
+    </div>
+
+    <div x-show="requestAccessOpen" x-cloak class="fixed inset-0 z-[70] flex items-center justify-center p-4" @keydown.escape.window="closeRequestAccess()">
+        <div class="fixed inset-0 bg-black/35 backdrop-blur-sm" @click="closeRequestAccess()" x-transition.opacity></div>
+        <div class="relative w-full max-w-xl rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20" x-show="requestAccessOpen" x-transition>
+            <div class="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-5">
+                <div>
+                    <h3 class="text-base font-semibold text-slate-900">Request Catalog Access</h3>
+                    <p class="mt-1 text-sm text-slate-500" x-text="requestAccessForm.moduleName ? 'Submit or update the access request for ' + requestAccessForm.moduleName + '.' : 'Submit an access request for this catalog module.'"></p>
+                </div>
+                <button type="button" class="rounded-2xl border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-500 hover:bg-slate-50 transition-colors" @click="closeRequestAccess()">Close</button>
+            </div>
+            <form @submit.prevent="submitRequestAccess" class="space-y-4 px-6 py-5">
+                <div class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
+                    <div class="flex flex-wrap gap-2 text-xs text-slate-500">
+                        <span class="inline-flex items-center rounded-full bg-white px-2.5 py-1 font-medium text-slate-600" x-text="'Mode: ' + (requestAccessForm.commercialMode || 'paid')"></span>
+                        <span x-show="requestAccessForm.requestStatus && requestAccessForm.requestStatus !== 'none'" class="inline-flex items-center rounded-full bg-white px-2.5 py-1 font-medium text-slate-600" x-text="'Current request: ' + requestAccessForm.requestStatus"></span>
+                        <span x-show="requestAccessForm.licenseRef" class="inline-flex items-center rounded-full bg-white px-2.5 py-1 font-medium text-slate-600" x-text="'Saved ref: ' + requestAccessForm.licenseRef"></span>
+                        <span x-show="requestAccessForm.hasLicenseKey" class="inline-flex items-center rounded-full bg-white px-2.5 py-1 font-medium text-slate-600">License key on file</span>
+                    </div>
+                    <p x-show="requestAccessForm.reviewNotes" class="mt-3 text-xs text-rose-700" x-text="'Latest review note: ' + requestAccessForm.reviewNotes"></p>
+                </div>
+
+                <div>
+                    <label class="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-500">License Key</label>
+                    <input type="text" x-model="requestAccessForm.licenseKey" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-700 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20" placeholder="Optional. Leave blank to request review without a key.">
+                    <p class="mt-1 text-[11px] text-slate-400">A new key is stored securely. Existing keys stay masked and are not shown again.</p>
+                </div>
+
+                <div>
+                    <label class="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-500">Request Note</label>
+                    <textarea x-model="requestAccessForm.requestNotes" rows="4" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-700 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20" placeholder="Tell the superadmin what this tenant needs."></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
+                    <button type="button" class="rounded-2xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors" @click="closeRequestAccess()">Cancel</button>
+                    <button type="submit" :disabled="requestingAccess === requestAccessForm.moduleId" class="inline-flex items-center gap-2 rounded-2xl bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700 disabled:opacity-50 transition-colors">
+                        <template x-if="requestingAccess === requestAccessForm.moduleId">
+                            <svg class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                        </template>
+                        <span x-text="requestAccessForm.requestStatus === 'pending' ? 'Update Request' : 'Submit Request'"></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Upload Panel -->
+    <div x-show="showUpload" x-cloak x-transition class="rounded-[28px] border border-slate-200 bg-white/92 shadow-[0_18px_40px_rgba(15,23,42,0.05)] p-6">
+        <h3 class="text-sm font-semibold text-slate-700 mb-3">Upload New Module ZIP</h3>
+        <p class="text-xs text-slate-500 mb-4">Upload a CMS extension module package (.zip) containing a <code class="bg-slate-100 px-1 rounded">module.json</code> manifest. The upload installs the module for this tenant immediately, runs its migrations, and creates or updates a pending catalog submission so a superadmin can approve reuse for other tenants later.</p>
+        <form @submit.prevent="uploadModule" class="flex items-end gap-4">
+            <div class="flex-1">
+                <label class="block text-xs font-medium text-slate-600 mb-1">Module Package (.zip)</label>
+                <input type="file" x-ref="moduleFile" accept=".zip" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-medium file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100">
+            </div>
+            <button type="submit" :disabled="uploading" class="inline-flex items-center gap-2 px-5 py-2 text-sm font-semibold text-white bg-sky-600 rounded-2xl hover:bg-sky-700 disabled:opacity-50 transition-colors">
+                <template x-if="uploading">
+                    <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                </template>
+                <span x-text="uploading ? 'Uploading…' : 'Upload & Install'"></span>
+            </button>
+        </form>
+        <div x-show="uploadMsg" x-cloak class="mt-3 text-sm rounded-lg px-4 py-2" :class="uploadOk ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'" x-text="uploadMsg"></div>
+    </div>
+
+    <!-- Reset Email Test -->
+    <div class="rounded-[28px] border border-slate-200 bg-white/92 shadow-[0_18px_40px_rgba(15,23,42,0.05)] p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h3 class="text-sm font-semibold text-slate-700">Password Reset Email Test</h3>
+                <p class="mt-1 text-xs text-slate-500">Send a test reset email to your current CMS admin account email.</p>
+            </div>
+            <button @click="sendResetEmailTest" :disabled="testingResetEmail" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-cms-600 rounded-2xl hover:bg-cms-700 disabled:opacity-50 transition-colors">
+                <template x-if="testingResetEmail">
+                    <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                </template>
+                <span x-text="testingResetEmail ? 'Sending…' : 'Send Test Reset Email'"></span>
+            </button>
+        </div>
+        <div x-show="resetEmailMsg" x-cloak class="mt-3 text-sm rounded-lg px-4 py-2" :class="resetEmailOk ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'" x-text="resetEmailMsg"></div>
+    </div>
+
+    <!-- Module List -->
+    <div class="rounded-[28px] border border-slate-200 bg-white/92 shadow-[0_18px_40px_rgba(15,23,42,0.05)] overflow-hidden">
+        <table class="min-w-full divide-y divide-slate-200">
+            <thead class="bg-slate-50/60">
+                <tr>
+                    <th class="px-5 py-3 text-left text-[11px] font-semibold text-slate-400 uppercase tracking-[0.16em]">Module</th>
+                    <th class="px-5 py-3 text-left text-[11px] font-semibold text-slate-400 uppercase tracking-[0.16em]">Version</th>
+                    <th class="px-5 py-3 text-left text-[11px] font-semibold text-slate-400 uppercase tracking-[0.16em]">Details</th>
+                    <th class="px-5 py-3 text-center text-[11px] font-semibold text-slate-400 uppercase tracking-[0.16em]">Status</th>
+                    <th class="px-5 py-3 text-right text-[11px] font-semibold text-slate-400 uppercase tracking-[0.16em]">Actions</th>
+                </tr>
+            </thead>
+            <!-- One tbody per module so settings row can be adjacent -->
+            <template x-for="mod in modules" :key="mod.id">
+                <tbody class="divide-y divide-slate-100">
+                    <!-- Module row -->
+                    <tr class="hover:bg-slate-50/40 transition-colors" :class="openConfig === mod.id ? 'bg-sky-50/40' : ''">
+                        <!-- Name & Description -->
+                        <td class="px-5 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-sky-100">
+                                    <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-sm text-slate-900" x-text="mod.name"></p>
+                                    <p class="text-xs text-slate-500 mt-0.5 max-w-xs truncate" x-text="mod.description || '—'"></p>
+                                </div>
+                            </div>
+                        </td>
+                        <!-- Version -->
+                        <td class="px-5 py-4">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-sm text-slate-600" x-text="mod.version"></span>
+                                <span x-show="mod.update_available" x-cloak class="inline-flex items-center px-2 py-0.5 text-[10px] font-semibold rounded-full bg-emerald-100 text-emerald-700" x-text="'→ ' + mod.latest_version"></span>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-0.5" x-show="mod.author" x-text="mod.author"></p>
+                            <p x-show="mod.update_error" x-cloak class="text-[11px] text-rose-600 mt-0.5 max-w-xs truncate" :title="mod.update_error" x-text="mod.update_error"></p>
+                        </td>
+                        <!-- Details -->
+                        <td class="px-5 py-4">
+                            <div class="flex flex-wrap gap-1.5">
+                                <span x-show="mod.has_routes" class="inline-flex items-center px-2 py-0.5 text-[10px] font-medium rounded-full bg-blue-100 text-blue-700">Routes</span>
+                                <span x-show="mod.capabilities_count > 0" class="inline-flex items-center px-2 py-0.5 text-[10px] font-medium rounded-full bg-purple-100 text-purple-700" x-text="mod.capabilities_count + ' caps'"></span>
+                                <span x-show="mod.depends_count > 0" class="inline-flex items-center px-2 py-0.5 text-[10px] font-medium rounded-full bg-slate-100 text-slate-600" x-text="mod.depends_count + ' deps'"></span>
+                                <span x-show="mod.tables && mod.tables.length > 0" class="inline-flex items-center px-2 py-0.5 text-[10px] font-medium rounded-full bg-green-100 text-green-700" x-text="mod.tables.length + ' tables'"></span>
+                                <span x-show="mod.settings_fields && mod.settings_fields.length > 0" class="inline-flex items-center px-2 py-0.5 text-[10px] font-medium rounded-full bg-amber-100 text-amber-700" x-text="mod.settings_fields.length + ' settings'"></span>
+                                <span x-show="mod.catalog_managed" class="inline-flex items-center px-2 py-0.5 text-[10px] font-medium rounded-full bg-slate-100 text-slate-700" x-text="'Catalog • ' + (mod.commercial_mode || 'free')"></span>
+                                <span x-show="mod.auto_update" x-cloak class="inline-flex items-center px-2 py-0.5 text-[10px] font-medium rounded-full bg-teal-100 text-teal-700">Auto-update</span>
+                            </div>
+                        </td>
+                        <!-- Status -->
+                        <td class="px-5 py-4 text-center">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-full"
+                                :class="mod.is_core ? 'bg-indigo-100 text-indigo-700' : (mod.activation_state === 'active' ? 'bg-green-100 text-green-700' : (mod.activation_state === 'inactive' ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-500'))">
+                                <span class="w-1.5 h-1.5 rounded-full"
+                                    :class="mod.is_core ? 'bg-indigo-500' : (mod.activation_state === 'active' ? 'bg-green-500' : (mod.activation_state === 'inactive' ? 'bg-amber-500' : 'bg-gray-400'))"></span>
+                                <span x-text="mod.is_core ? 'Required' : (mod.activation_state === 'active' ? 'Active' : (mod.activation_state === 'inactive' ? 'Inactive' : 'Disabled'))"></span>
+                            </span>
+                        </td>
+                        <!-- Actions -->
+                        <td class="px-5 py-4 text-right">
+                            <div class="flex items-center justify-end gap-2">
+                                <!-- Update from the creator's feed (only when one is advertised) -->
+                                <template x-if="mod.update_available">
+                                    <button @click="applyUpdate(mod)" :disabled="updating === mod.id" class="px-3 py-1.5 text-xs font-semibold text-white bg-emerald-600 rounded-2xl hover:bg-emerald-700 disabled:opacity-50 transition-colors" x-text="updating === mod.id ? 'Updating…' : 'Update'"></button>
+                                </template>
+                                <!-- Automatic updates (only when the module declares a feed) -->
+                                <template x-if="mod.has_update_feed && !mod.is_core">
+                                    <button @click="toggleAutoUpdate(mod)" :disabled="togglingAuto === mod.id" class="px-3 py-1.5 text-xs font-medium rounded-2xl transition-colors"
+                                        :class="mod.auto_update ? 'text-teal-700 bg-teal-50 hover:bg-teal-100' : 'text-slate-600 bg-slate-100 hover:bg-slate-200'"
+                                        x-text="mod.auto_update ? 'Auto-update on' : 'Auto-update off'"></button>
+                                </template>
+                                <!-- Configure (only when settings_fields exist) -->
+                                <template x-if="mod.settings_fields && mod.settings_fields.length > 0">
+                                    <button @click="toggleConfig(mod)"
+                                        class="px-3 py-1.5 text-xs font-medium rounded-2xl transition-colors"
+                                        :class="openConfig === mod.id
+                                            ? 'text-sky-700 bg-sky-100 ring-1 ring-sky-300'
+                                            : 'text-sky-700 bg-sky-50 hover:bg-sky-100'">
+                                        Configure
+                                    </button>
+                                </template>
+                                <!-- Required core modules: always active, cannot be deactivated -->
+                                <template x-if="mod.is_core">
+                                    <span class="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-2xl bg-indigo-50 text-indigo-600 ring-1 ring-indigo-100">
+                                        Required
+                                    </span>
+                                </template>
+                                <!-- Activate / Deactivate / Enable (hidden for required core modules) -->
+                                <template x-if="!mod.is_core">
+                                    <button @click="toggleModule(mod)" :disabled="toggling === mod.id" class="px-3 py-1.5 text-xs font-medium rounded-2xl transition-colors"
+                                        :class="mod.activation_state === 'active' ? 'text-amber-700 bg-amber-50 hover:bg-amber-100' : 'text-green-700 bg-green-50 hover:bg-green-100'"
+                                        x-text="mod.activation_state === 'active' ? 'Deactivate' : (mod.activation_state === 'inactive' ? 'Activate' : 'Enable')">
+                                    </button>
+                                </template>
+                                <!-- Delete (only disabled modules) -->
+                                <template x-if="!mod.enabled && !mod.is_core">
+                                    <button @click="deleteModule(mod)" class="px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-2xl hover:bg-red-100 transition-colors">
+                                        Delete
+                                    </button>
+                                </template>
+                                <!-- Uninstall (only disabled modules, single-tenant installs) -->
+                                <template x-if="!CMS_MULTI_TENANT && !mod.enabled && !mod.is_core">
+                                    <button @click="openUninstall(mod)" class="px-3 py-1.5 text-xs font-semibold text-white bg-rose-600 rounded-2xl hover:bg-rose-700 transition-colors">
+                                        Uninstall…
+                                    </button>
+                                </template>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Inline settings panel -->
+                    <tr x-show="openConfig === mod.id" x-cloak>
+                        <td colspan="5" class="px-0 py-0 bg-sky-50/60 border-t border-sky-100">
+                            <div class="px-6 py-5">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h4 class="text-sm font-semibold text-slate-700" x-text="mod.name + ' Settings'"></h4>
+                                    <div class="flex items-center gap-2">
+                                        <span x-show="configSaved[mod.id]" x-transition.opacity class="text-xs text-green-600 font-medium flex items-center gap-1">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                            Saved
+                                        </span>
+                                        <span x-show="configErr[mod.id]" x-text="configErr[mod.id]" class="text-xs text-red-500" x-transition></span>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
+                                    <template x-for="field in mod.settings_fields" :key="field.key">
+                                        <div>
+                                            <label class="block text-xs font-medium text-slate-500 mb-1" x-text="field.label"></label>
+                                            <!-- select -->
+                                            <template x-if="field.type === 'select'">
+                                                <select
+                                                    :value="configValues[mod.id] && configValues[mod.id][field.key]"
+                                                    @change="setConfigValue(mod.id, field.key, $event.target.value)"
+                                                    class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500">
+                                                    <template x-for="opt in field.options" :key="opt.value">
+                                                        <option :value="opt.value" :selected="(configValues[mod.id] && configValues[mod.id][field.key]) === opt.value" x-text="opt.label"></option>
+                                                    </template>
+                                                </select>
+                                            </template>
+                                            <!-- text / email / anything else -->
+                                            <template x-if="field.type !== 'select'">
+                                                <input
+                                                    :type="field.type || 'text'"
+                                                    :value="configValues[mod.id] && configValues[mod.id][field.key]"
+                                                    @input="setConfigValue(mod.id, field.key, $event.target.value)"
+                                                    :placeholder="field.placeholder || ''"
+                                                    class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500">
+                                            </template>
+                                            <p x-show="field.help" x-text="field.help" class="text-[11px] text-slate-400 mt-1"></p>
+                                        </div>
+                                    </template>
+                                </div>
+                                <div class="flex items-center gap-3 pt-3 border-t border-sky-100">
+                                    <button @click="saveConfig(mod)" :disabled="savingConfig === mod.id"
+                                        class="px-4 py-2 text-xs font-semibold text-white bg-sky-600 rounded-2xl hover:bg-sky-700 disabled:opacity-50 transition-colors">
+                                        <span x-text="savingConfig === mod.id ? 'Saving…' : 'Save Settings'"></span>
+                                    </button>
+                                    <button @click="openConfig = null" class="px-4 py-2 text-xs font-medium text-slate-500 bg-white border border-slate-200 rounded-2xl hover:bg-slate-50 transition-colors">
+                                        Close
+                                    </button>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </template>
+        </table>
+    </div>
+
+    <!-- Empty State -->
+    <div x-show="modules.length === 0" class="text-center py-16 rounded-[28px] border border-slate-200 bg-white/92 shadow-[0_18px_40px_rgba(15,23,42,0.05)]">
+        <svg class="w-16 h-16 text-slate-300 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+        <p class="mt-4 text-sm text-slate-500">No CMS extension modules installed yet.</p>
+        <p class="mt-1 text-xs text-slate-400">Upload a module package (.zip) to extend your CMS. Kernel modules are managed at the application level.</p>
+    </div>
+
+    <!-- Uninstall dialog: the options it offers come from the module's own
+         uninstall policy, so the screen never promises a choice the module
+         will refuse. -->
+    <div x-show="uninstallOpen" x-cloak class="fixed inset-0 z-[70] flex items-center justify-center p-4" @keydown.escape.window="closeUninstall()">
+        <div class="fixed inset-0 bg-black/35 backdrop-blur-sm" @click="closeUninstall()"></div>
+        <div class="relative w-full max-w-xl rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20">
+            <div class="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-5">
+                <div>
+                    <h3 class="text-base font-semibold text-slate-900" x-text="'Uninstall ' + uninstallForm.name"></h3>
+                    <p class="mt-1 text-sm text-slate-500">Uninstalling removes the module files. What happens to its data is your choice below.</p>
+                </div>
+                <button type="button" class="rounded-2xl border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-500 hover:bg-slate-50 transition-colors" @click="closeUninstall()">Close</button>
+            </div>
+            <div class="space-y-4 px-6 py-5">
+                <div class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
+                    <p x-show="uninstallForm.tableCount > 0" x-text="'This module owns ' + uninstallForm.tableCount + ' database table(s). Keeping the data leaves them in place so reinstalling restores your content.'"></p>
+                    <p x-show="uninstallForm.tableCount === 0">This module declares no database tables, so there is no module data to keep or delete.</p>
+                </div>
+
+                <label class="flex items-start gap-3 text-sm text-slate-700">
+                    <input type="checkbox" x-model="uninstallForm.purge" :disabled="uninstallForm.tableCount === 0" class="mt-0.5 rounded border-slate-300">
+                    <span>Also delete this module's data (cannot be undone)</span>
+                </label>
+
+                <div x-show="uninstallForm.purge && uninstallForm.supportsExport" x-cloak class="pl-7">
+                    <label class="flex items-start gap-3 text-sm text-slate-700">
+                        <input type="checkbox" x-model="uninstallForm.export" class="mt-0.5 rounded border-slate-300">
+                        <span>Export the data before deleting it</span>
+                    </label>
+                </div>
+
+                <div x-show="uninstallForm.purge && uninstallForm.requiresConfirmation" x-cloak class="pl-7">
+                    <label class="flex items-start gap-3 text-sm text-rose-700">
+                        <input type="checkbox" x-model="uninstallForm.confirmPurge" class="mt-0.5 rounded border-rose-300">
+                        <span>I confirm dropping this module's owned data</span>
+                    </label>
+                </div>
+
+                <div x-show="!uninstallForm.disableSafe" x-cloak class="pl-7">
+                    <label class="flex items-start gap-3 text-sm text-amber-700">
+                        <input type="checkbox" x-model="uninstallForm.force" class="mt-0.5 rounded border-amber-300">
+                        <span>This module declares it is not safe to disable. Uninstall it anyway.</span>
+                    </label>
+                </div>
+
+                <p x-show="uninstallMsg" x-cloak class="text-sm rounded-lg px-4 py-2 bg-rose-50 text-rose-700" x-text="uninstallMsg"></p>
+
+                <div class="flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
+                    <button type="button" class="rounded-2xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors" @click="closeUninstall()">Cancel</button>
+                    <button type="button" @click="confirmUninstall()" :disabled="uninstalling" class="inline-flex items-center gap-2 rounded-2xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-50 transition-colors">
+                        <span x-text="uninstalling ? 'Uninstalling…' : 'Uninstall'"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function cmsModuleManager() {
+    const rawModules = {modules_json|raw};
+    const rawCatalogModules = {catalog_json|raw};
+    // Uninstall removes shared files and module tables, which are not one site's
+    // to delete when several tenants share this modules directory.
+    const CMS_MULTI_TENANT = {multi_tenant_json|raw};
+
+    // Pre-populate configValues from each module's current settings
+    const configValues = {};
+    rawModules.forEach(function (mod) {
+        configValues[mod.id] = Object.assign({}, mod.settings || {});
+    });
+
+    return {
+        modules:     rawModules,
+        catalogModules: rawCatalogModules,
+        showUpload:  false,
+        uploading:   false,
+        installingCatalog: null,
+        requestingAccess: null,
+        requestAccessOpen: false,
+        requestAccessForm: {
+            moduleId: '',
+            moduleName: '',
+            commercialMode: '',
+            requestStatus: 'none',
+            licenseRef: '',
+            hasLicenseKey: false,
+            licenseKey: '',
+            requestNotes: '',
+            reviewNotes: '',
+        },
+        toggling:    null,
+        uploadMsg:   '',
+        uploadOk:    false,
+        catalogMsg:  '',
+        catalogOk:   false,
+        checkingUpdates: false,
+        updating:    null,
+        togglingAuto: null,
+        updateMsg:   '',
+        updateOk:    false,
+        CMS_MULTI_TENANT: CMS_MULTI_TENANT,
+        uninstallOpen: false,
+        uninstalling: false,
+        uninstallMsg: '',
+        uninstallForm: {
+            id: '', name: '', purge: false, export: false, confirmPurge: false, force: false,
+            tableCount: 0, supportsExport: false, requiresConfirmation: true, disableSafe: true,
+        },
+        testingResetEmail: false,
+        resetEmailMsg: '',
+        resetEmailOk: false,
+
+        openConfig:  null,
+        savingConfig: null,
+        configValues: configValues,
+        configSaved:  {},
+        configErr:    {},
+
+        toggleConfig(mod) {
+            this.openConfig = this.openConfig === mod.id ? null : mod.id;
+        },
+
+        setConfigValue(modId, key, value) {
+            if (!this.configValues[modId]) this.configValues[modId] = {};
+            this.configValues[modId][key] = value;
+        },
+
+        async saveConfig(mod) {
+            this.savingConfig = mod.id;
+            this.configErr    = Object.assign({}, this.configErr, { [mod.id]: '' });
+            this.configSaved  = Object.assign({}, this.configSaved, { [mod.id]: false });
+            try {
+                const res = await fetch(CMS_BASE + '/api/v1/cms/modules/' + mod.id + '/settings', {
+                    method:  'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content ?? '',
+                    },
+                    body: JSON.stringify({ settings: this.configValues[mod.id] || {}, _token: CMS_CSRF }),
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    this.configSaved = Object.assign({}, this.configSaved, { [mod.id]: true });
+                    // Also update mod.settings so re-open shows current values
+                    const m = this.modules.find(m => m.id === mod.id);
+                    if (m) m.settings = Object.assign({}, this.configValues[mod.id]);
+                    setTimeout(() => {
+                        this.configSaved = Object.assign({}, this.configSaved, { [mod.id]: false });
+                    }, 3000);
+                } else {
+                    this.configErr = Object.assign({}, this.configErr, { [mod.id]: data.error || 'Save failed.' });
+                }
+            } catch (e) {
+                this.configErr = Object.assign({}, this.configErr, { [mod.id]: 'Network error.' });
+            } finally {
+                this.savingConfig = null;
+            }
+        },
+
+        async installCatalogModule(mod) {
+            this.installingCatalog = mod.id;
+            this.catalogMsg = '';
+            this.catalogOk = false;
+            try {
+                const fd = new FormData();
+                fd.append('module_id', mod.id);
+                fd.append('_token', CMS_CSRF);
+                const res = await fetch(CMS_BASE + '/api/v1/cms/modules/install', { method: 'POST', body: fd });
+                const data = await res.json();
+                if (data.ok) {
+                    this.catalogMsg = data.message || 'Module installed.';
+                    this.catalogOk = true;
+                    setTimeout(() => window.location.reload(), 1200);
+                } else {
+                    this.catalogMsg = data.error || 'Catalog install failed.';
+                    this.catalogOk = false;
+                }
+            } catch (e) {
+                this.catalogMsg = 'Module install failed: ' + e.message;
+                this.catalogOk = false;
+            } finally {
+                this.installingCatalog = null;
+            }
+        },
+
+        openRequestAccess(mod) {
+            this.requestAccessForm = {
+                moduleId: mod.id,
+                moduleName: mod.name,
+                commercialMode: mod.commercial_mode || 'paid',
+                requestStatus: mod.request_status || 'none',
+                licenseRef: mod.request_license_ref || '',
+                hasLicenseKey: !!mod.request_has_license_key,
+                licenseKey: '',
+                requestNotes: mod.request_notes || '',
+                reviewNotes: mod.request_review_notes || '',
+            };
+            this.requestAccessOpen = true;
+        },
+
+        closeRequestAccess() {
+            if (this.requestingAccess) {
+                return;
+            }
+
+            this.requestAccessOpen = false;
+            this.requestAccessForm = {
+                moduleId: '',
+                moduleName: '',
+                commercialMode: '',
+                requestStatus: 'none',
+                licenseRef: '',
+                hasLicenseKey: false,
+                licenseKey: '',
+                requestNotes: '',
+                reviewNotes: '',
+            };
+        },
+
+        async uploadModule() {
+            const fileInput = this.$refs.moduleFile;
+            if (!fileInput.files || !fileInput.files.length) {
+                this.uploadMsg = 'Please select a .zip file.';
+                this.uploadOk = false;
+                return;
+            }
+            this.uploading = true;
+            this.uploadMsg = '';
+            try {
+                const fd = new FormData();
+                fd.append('module', fileInput.files[0]);
+                fd.append('_token', CMS_CSRF);
+                const res = await fetch(CMS_BASE + '/api/v1/cms/modules/upload', { method: 'POST', body: fd });
+                const data = await res.json();
+                if (data.ok) {
+                    this.uploadMsg = data.message || 'Module installed successfully.';
+                    this.uploadOk = true;
+                    fileInput.value = '';
+                    setTimeout(() => window.location.reload(), 1500);
+                } else {
+                    this.uploadMsg = data.error || 'Upload failed.';
+                    this.uploadOk = false;
+                }
+            } catch (e) {
+                this.uploadMsg = 'Upload failed: ' + e.message;
+                this.uploadOk = false;
+            } finally {
+                this.uploading = false;
+            }
+        },
+
+        openUninstall(mod) {
+            const policy = mod.uninstall || {};
+            this.uninstallForm = {
+                id: mod.id,
+                name: mod.name,
+                purge: false,
+                export: false,
+                confirmPurge: false,
+                force: false,
+                tableCount: Array.isArray(mod.tables) ? mod.tables.length : 0,
+                supportsExport: policy.supports_data_export === true,
+                // Default to requiring confirmation when the manifest says nothing:
+                // a data drop is not the place to assume permission.
+                requiresConfirmation: policy.requires_confirmation_to_drop_data !== false,
+                disableSafe: policy.disable_safe !== false,
+            };
+            this.uninstallMsg = '';
+            this.uninstallOpen = true;
+        },
+
+        closeUninstall() {
+            if (this.uninstalling) { return; }
+            this.uninstallOpen = false;
+            this.uninstallMsg = '';
+        },
+
+        async confirmUninstall() {
+            const form = this.uninstallForm;
+            this.uninstalling = true;
+            this.uninstallMsg = '';
+            try {
+                const fd = new FormData();
+                if (form.purge) {
+                    fd.append('purge', '1');
+                    if (form.export) { fd.append('export', '1'); }
+                    if (form.confirmPurge) { fd.append('confirm_purge', '1'); }
+                }
+                if (form.force) { fd.append('force', '1'); }
+                fd.append('_token', CMS_CSRF);
+                const res = await fetch(CMS_BASE + '/api/v1/cms/modules/' + encodeURIComponent(form.id) + '/uninstall', {
+                    method: 'POST',
+                    body: fd,
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    this.uninstallOpen = false;
+                    this.updateOk = true;
+                    this.updateMsg = data.message || 'Module uninstalled.';
+                    setTimeout(function () { window.location.reload(); }, 900);
+                } else {
+                    this.uninstallMsg = data.error || 'Uninstall failed.';
+                }
+            } catch (e) {
+                this.uninstallMsg = 'Uninstall failed: ' + e.message;
+            } finally {
+                this.uninstalling = false;
+            }
+        },
+
+        async checkForUpdates() {
+            this.checkingUpdates = true;
+            this.updateMsg = '';
+            try {
+                const res = await fetch(CMS_BASE + '/api/v1/cms/modules/check-updates', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ _token: CMS_CSRF }),
+                });
+                const data = await res.json();
+                this.updateOk = !!data.ok;
+                if (!data.ok) {
+                    const failures = Object.keys(data.failures || {});
+                    this.updateMsg = failures.length
+                        ? 'Could not check: ' + failures.join(', ')
+                        : (data.error || 'Update check failed.');
+                } else {
+                    const available = (data.updates || []).length;
+                    this.updateMsg = available
+                        ? available + ' update(s) available.'
+                        : (data.checked ? 'All extensions are up to date.' : 'No installed extension declares an update feed.');
+                    const states = data.modules || {};
+                    this.modules.forEach(function (mod) {
+                        const s = states[mod.id];
+                        if (!s) { return; }
+                        mod.update_available = !!s.update_available;
+                        mod.latest_version = s.latest_version || '';
+                        mod.update_error = s.error || '';
+                        mod.update_checked_at = s.checked_at || '';
+                        mod.update_notes = s.notes || '';
+                    });
+                }
+            } catch (e) {
+                this.updateOk = false;
+                this.updateMsg = 'Update check failed: ' + e.message;
+            } finally {
+                this.checkingUpdates = false;
+            }
+        },
+
+        async applyUpdate(mod) {
+            if (!confirm('Update "' + mod.name + '" from ' + mod.version + ' to ' + mod.latest_version + '? The current version is backed up first.')) {
+                return;
+            }
+            this.updating = mod.id;
+            this.updateMsg = '';
+            try {
+                const fd = new FormData();
+                fd.append('_token', CMS_CSRF);
+                const res = await fetch(CMS_BASE + '/api/v1/cms/modules/' + encodeURIComponent(mod.id) + '/update', { method: 'POST', body: fd });
+                const data = await res.json();
+                this.updateOk = !!data.ok;
+                if (data.ok) {
+                    this.updateMsg = data.message || 'Module updated.';
+                    setTimeout(function () { window.location.reload(); }, 1200);
+                } else {
+                    this.updateMsg = data.error || 'Update failed.';
+                }
+            } catch (e) {
+                this.updateOk = false;
+                this.updateMsg = 'Update failed: ' + e.message;
+            } finally {
+                this.updating = null;
+            }
+        },
+
+        async toggleAutoUpdate(mod) {
+            this.togglingAuto = mod.id;
+            this.updateMsg = '';
+            try {
+                const fd = new FormData();
+                fd.append('enabled', mod.auto_update ? '0' : '1');
+                fd.append('_token', CMS_CSRF);
+                const res = await fetch(CMS_BASE + '/api/v1/cms/modules/' + encodeURIComponent(mod.id) + '/auto-update', { method: 'POST', body: fd });
+                const data = await res.json();
+                this.updateOk = !!data.ok;
+                if (data.ok) {
+                    mod.auto_update = !!data.auto_update;
+                    this.updateMsg = data.message || 'Automatic updates updated.';
+                } else {
+                    this.updateMsg = data.error || 'Could not change automatic updates.';
+                }
+            } catch (e) {
+                this.updateOk = false;
+                this.updateMsg = 'Could not change automatic updates: ' + e.message;
+            } finally {
+                this.togglingAuto = null;
+            }
+        },
+
+        async submitRequestAccess() {
+            const form = this.requestAccessForm;
+            if (!form.moduleId) {
+                return;
+            }
+
+            this.requestingAccess = form.moduleId;
+            this.catalogMsg = '';
+            this.catalogOk = false;
+            try {
+                const fd = new FormData();
+                fd.append('module_id', form.moduleId);
+                fd.append('license_key', form.licenseKey.trim());
+                fd.append('request_notes', form.requestNotes.trim());
+                fd.append('_token', CMS_CSRF);
+                const res = await fetch(CMS_BASE + '/api/v1/cms/modules/request-access', { method: 'POST', body: fd });
+                const data = await res.json();
+                if (data.ok) {
+                    this.catalogMsg = data.message || 'Access request submitted.';
+                    this.catalogOk = true;
+                    this.closeRequestAccess();
+                    setTimeout(() => window.location.reload(), 1200);
+                } else {
+                    this.catalogMsg = data.error || 'Access request failed.';
+                    this.catalogOk = false;
+                }
+            } catch (e) {
+                this.catalogMsg = 'Access request failed: ' + e.message;
+                this.catalogOk = false;
+            } finally {
+                this.requestingAccess = null;
+            }
+        },
+
+        async sendResetEmailTest() {
+            this.testingResetEmail = true;
+            this.resetEmailMsg = '';
+            this.resetEmailOk = false;
+            try {
+                const res = await fetch(CMS_BASE + '/api/v1/cms/auth/test-reset-email', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content ?? '',
+                    },
+                    body: JSON.stringify({ _token: CMS_CSRF }),
+                });
+                const data = await res.json();
+                this.resetEmailOk = !!data.ok;
+                this.resetEmailMsg = data.message || data.error || 'Request completed.';
+            } catch (e) {
+                this.resetEmailOk = false;
+                this.resetEmailMsg = 'Request failed: ' + e.message;
+            } finally {
+                this.testingResetEmail = false;
+            }
+        },
+
+        async toggleModule(mod) {
+            let actionLabel;
+            if (mod.activation_state === 'active') actionLabel = 'Deactivate';
+            else if (mod.activation_state === 'inactive') actionLabel = 'Activate';
+            else actionLabel = 'Enable';
+            if (!confirm(actionLabel + ' module "' + mod.name + '"? ' + (mod.activation_state === 'active' ? 'It will become inactive for this tenant but data is retained.' : (mod.activation_state === 'inactive' ? 'It will participate in this application.' : 'Its routes and features will become available.')))) return;
+            this.toggling = mod.id;
+            try {
+                const fd = new FormData();
+                fd.append('module_id', mod.id);
+                // Send the intended state: Activate/Enable → enabled=1, Deactivate → disabled.
+                fd.append('enable', mod.activation_state === 'active' ? '0' : '1');
+                fd.append('_token', CMS_CSRF);
+                const res = await fetch(CMS_BASE + '/api/v1/cms/modules/toggle', { method: 'POST', body: fd });
+                const data = await res.json();
+                if (data.ok) {
+                    mod.enabled = data.enabled;
+                    if (!mod.enabled) { mod.active = false; mod.activation_state = 'disabled'; }
+                    else { mod.active = true; mod.activation_state = 'active'; }
+                    if (!mod.enabled) this.openConfig = null;
+                } else {
+                    alert(data.error || 'Toggle failed.');
+                }
+            } catch (e) {
+                alert('Error: ' + e.message);
+            } finally {
+                this.toggling = null;
+            }
+        },
+
+        async deleteModule(mod) {
+            if (!confirm('Delete module "' + mod.name + '"? All module files will be permanently removed.')) return;
+            try {
+                const fd = new FormData();
+                fd.append('_token', CMS_CSRF);
+                const res = await fetch(CMS_BASE + '/api/v1/cms/modules/' + mod.id + '/delete', { method: 'POST', body: fd });
+                const data = await res.json();
+                if (data.ok) {
+                    this.modules = this.modules.filter(m => m.id !== mod.id);
+                } else {
+                    alert(data.error || 'Delete failed.');
+                }
+            } catch (e) {
+                alert('Error: ' + e.message);
+            }
+        }
+    };
+}
+</script>
+{/block}

@@ -1,0 +1,19 @@
+{extends "layouts/app.disyl"}
+{block content}
+{include "partials/kernel-error.disyl" with {
+ error_status: 404,
+ error_label: 'Not Found',
+ error_title: not_found_title|default:page_title|default:'Page not found',
+ error_copy: not_found_body|default:message|default:'The page you requested could not be found or may have moved.',
+ error_action_label: not_found_primary_label|default:'Open CMS home',
+ error_action_url: not_found_primary_href|default:'/cms',
+ error_secondary_label: not_found_secondary_label|default:'Browse posts',
+ error_secondary_url: not_found_secondary_href|default:'/cms/blog',
+ guidance_title: 'Find published content',
+ guidance_copy: 'Use search or return to the CMS home to navigate from a current link.',
+ show_search: true,
+ search_action: not_found_search_action|default:'/cms/search',
+ base_url: '/cms',
+ asset_base_url: asset_base_url|default:''
+}}
+{/block}

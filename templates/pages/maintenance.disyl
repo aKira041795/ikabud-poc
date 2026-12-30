@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maintenance · Ikabud</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#edf3fb}</style></head><body>
+{include "partials/kernel-error.disyl" with {
+ error_status: 503,
+ error_label: 'Service Unavailable',
+ error_eyebrow: 'Kernel OS · Maintenance',
+ error_title: 'We’ll be back soon.',
+ error_copy: 'This site is temporarily unavailable while maintenance is completed.',
+ error_action_label: 'Try again',
+ error_action_url: base_url|default:'/',
+ error_reload_action: true,
+ error_secondary_label: 'Control panel',
+ error_secondary_url: '/admin/tenants',
+ guidance_title: 'Maintenance in progress',
+ guidance_copy: 'Wait a few minutes and try again. Administrators can restore tenant access from the control panel.',
+ base_url: base_url|default:'',
+ asset_base_url: asset_base_url|default:''
+}}
+</body></html>

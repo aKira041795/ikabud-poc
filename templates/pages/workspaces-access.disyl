@@ -1,0 +1,229 @@
+{extends "layouts/workspaces.disyl"}
+{block header_links}
+        <a class="ws-toplink" href="{workspace_base}/workspaces">← Workspaces</a>
+{/block}
+{block content}
+<main class="ws-main" id="ws-main">
+    <section class="ws-card ws-connections-card">
+        <h2>Connected applications</h2>
+        <p class="ws-hint">Connect or disconnect your workspace account from each application.</p>
+        <div class="ws-connections-list">
+            {foreach workspace_connections as connection}
+            <div class="ws-connection-row">
+                <div class="ws-connection-app">
+                    <strong>{connection.label}</strong>
+                    <span class="ws-check-desc">
+                        {if connection.status == 'connected'}Connected{/if}
+                        {if connection.status == 'unlinked'}Not connected{/if}
+                        {if connection.status == 'unavailable'}Temporarily unavailable{/if}
+                    </span>
+                </div>
+                {if connection.connected}
+                <form class="ws-inline-form" method="post" action="{workspace_base}/workspaces/access">
+                    {csrf_field | raw}
+                    <input type="hidden" name="action" value="disconnect">
+                    <input type="hidden" name="module" value="{connection.module}">
+                    <button type="submit" class="ws-btn ws-btn-quiet">Disconnect</button>
+                </form>
+                {else}
+                <a class="ws-btn ws-btn-primary" href="{workspace_base}{connection.connect_url}">Connect</a>
+                {/if}
+            </div>
+            {/foreach}
+        </div>
+    </section>
+
+    <section class="ws-page-head">
+        <h1 class="ws-page-title">Workspace visibility</h1>
+        <p class="ws-page-sub">Choose which applications appear in each person's launcher. Application permissions are managed separately.</p>
+    </section>
+    {if workspace_access_saved}<div class="ws-notice ws-notice-ok" role="status"><svg class="ws-notice-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg><span>Workspace visibility saved.</span></div>{/if}
+    {if workspace_access_error}<div class="ws-notice ws-notice-error" role="alert"><svg class="ws-notice-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 6v5M10 14h.01"/><circle cx="10" cy="10" r="8"/></svg><span>{workspace_access_error}</span></div>{/if}
+
+    <div class="ws-access-grid">
+    <section class="ws-card">
+        <h2>My applications</h2>
+        <p class="ws-hint">Applications visible in your launcher, {workspace_actor.name}. Hiding an application removes its tile from your workspace only — your account and permissions inside the application are unchanged. Each application keeps its own sign-in.</p>
+        {if workspace_access_modules | count > 0}
+        <form method="post" action="{workspace_base}/workspaces/access">
+            {csrf_field | raw}
+            <input type="hidden" name="action" value="self">
+            {foreach workspace_access_modules as m}
+            <label class="ws-check" for="self-{m.module}">
+                <input type="checkbox" id="self-{m.module}" name="modules[]" value="{m.module}"{if m.checked} checked{/if}>
+                <span class="ws-check-label">{m.label}<span class="ws-check-desc">{m.description}</span></span>
+            </label>
+            {/foreach}
+            <div class="ws-actions"><button type="submit" class="ws-btn ws-btn-primary">Save my applications</button></div>
+        </form>
+        {else}
+        <p class="ws-hint">No applications are connected to this organization yet.</p>
+        {/if}
+    </section>
+
+    <section class="ws-card">
+        <h2>Another administrator's applications</h2>
+        <p class="ws-hint">Choose which applications appear in another administrator's launcher. Choose the account type they sign in with and type their username. Hiding tiles never changes the account or its permissions inside an application.</p>
+        <form method="post" action="{workspace_base}/workspaces/access">
+            {csrf_field | raw}
+            <input type="hidden" name="action" value="other">
+            <div class="ws-field">
+                <label for="target-source">Account type</label>
+                <select id="target-source" name="target_source">
+                    {foreach workspace_access_sources as s}
+                    <option value="{s.source}">{s.label}</option>
+                    {/foreach}
+                </select>
+            </div>
+            <div class="ws-field">
+                <label for="target-username">Username</label>
+                <input id="target-username" name="target_username" type="text" maxlength="190" autocomplete="off" required>
+            </div>
+            {if workspace_access_modules | count > 0}
+            {foreach workspace_access_modules as m}
+            <label class="ws-check" for="other-{m.module}">
+                <input type="checkbox" id="other-{m.module}" name="modules[]" value="{m.module}" checked>
+                <span class="ws-check-label">{m.label}<span class="ws-check-desc">{m.description}</span></span>
+            </label>
+            {/foreach}
+            <div class="ws-actions"><button type="submit" class="ws-btn ws-btn-primary">Save for this account</button></div>
+            {/if}
+        </form>
+    </section>
+    </div>
+
+    {if workspace_access_settings_can_edit}
+    <section class="ws-card">
+        <h2>Workspace settings</h2>
+        <p class="ws-hint">These settings change the launcher's presentation only. They never change application access, sign-in or permissions.</p>
+        <form method="post" action="{workspace_base}/workspaces/access">
+            {csrf_field | raw}
+            <input type="hidden" name="action" value="settings">
+            <div class="ws-field">
+                <label for="workspace-default-scheme">Default scheme</label>
+                <select id="workspace-default-scheme" name="default_scheme">
+                    <option value="dark"{if workspace_scheme_mode == 'dark'} selected{/if}>Dark</option>
+                    <option value="light"{if workspace_scheme_mode == 'light'} selected{/if}>Light</option>
+                    <option value="system"{if workspace_scheme_mode == 'system'} selected{/if}>Follow the system</option>
+                </select>
+            </div>
+            <div class="ws-field">
+                <label for="workspace-region">Region</label>
+                <input id="workspace-region" name="region" type="text" value="{workspace_lang}" maxlength="20" placeholder="en">
+            </div>
+            <div class="ws-field">
+                <label for="workspace-logo-url">Logo URL or path</label>
+                <input id="workspace-logo-url" name="logo_url" type="text" value="{workspace_logo_url}" maxlength="500">
+            </div>
+            <div class="ws-field">
+                <label for="workspace-support-url">Support URL or path</label>
+                <input id="workspace-support-url" name="support_url" type="text" value="{workspace_support_url}" maxlength="500">
+            </div>
+            <div class="ws-actions"><button type="submit" class="ws-btn ws-btn-primary">Save workspace settings</button></div>
+        </form>
+    </section>
+    {/if}
+
+    {if workspace_access_can_override}
+    <section class="ws-card ws-presentation-card">
+        <h2>Launcher presentation</h2>
+        <p class="ws-hint">Presentation only — changes how tiles appear and are grouped in this launcher. It never changes an application's address, sign-in or permissions. Leave a field blank to restore the default.</p>
+        {foreach workspace_access_overrides as m}
+        <form class="ws-presentation-row" method="post" action="{workspace_base}/workspaces/access">
+            {csrf_field | raw}
+            <input type="hidden" name="action" value="presentation">
+            <input type="hidden" name="module" value="{m.module}">
+            <div class="ws-presentation-app">
+                <strong>{m.module_label}</strong>
+                <span class="ws-check-desc">{m.description}</span>
+            </div>
+            <div class="ws-field">
+                <label for="pres-{m.module}-label">Tile label</label>
+                <input name="label" id="pres-{m.module}-label" type="text" maxlength="60" value="{m.override_label}" placeholder="{m.module_label}">
+            </div>
+            <div class="ws-field ws-presentation-order">
+                <label for="pres-{m.module}-order">Order</label>
+                <input name="order" id="pres-{m.module}-order" type="number" min="0" max="999" value="{m.override_order}">
+            </div>
+            <div class="ws-field">
+                <label for="pres-{m.module}-description">Description</label>
+                <input name="description" id="pres-{m.module}-description" type="text" maxlength="160" value="{m.override_description}" placeholder="{m.description}">
+            </div>
+            <div class="ws-field">
+                <label for="pres-{m.module}-icon">Icon</label>
+                <select name="icon" id="pres-{m.module}-icon">
+                    <option value="" {if !m.override_icon}selected{/if}>Default</option>
+                    <option value="ledger" {if m.override_icon == 'ledger'}selected{/if}>Ledger</option>
+                    <option value="warehouse" {if m.override_icon == 'warehouse'}selected{/if}>Warehouse</option>
+                    <option value="attendance" {if m.override_icon == 'attendance'}selected{/if}>Attendance</option>
+                    <option value="generic" {if m.override_icon == 'generic'}selected{/if}>Generic</option>
+                </select>
+            </div>
+            <div class="ws-field">
+                <label for="pres-{m.module}-accent">Colour accent</label>
+                <select name="accent" id="pres-{m.module}-accent">
+                    <option value="" {if !m.override_accent}selected{/if}>Default</option>
+                    <option value="primary" {if m.override_accent == 'primary'}selected{/if}>Primary</option>
+                    <option value="success" {if m.override_accent == 'success'}selected{/if}>Success</option>
+                    <option value="warning" {if m.override_accent == 'warning'}selected{/if}>Warning</option>
+                </select>
+            </div>
+            <div class="ws-field">
+                <label for="pres-{m.module}-section">Section</label>
+                <input name="section" id="pres-{m.module}-section" type="text" maxlength="40" value="{m.override_section}" placeholder="Section (optional)">
+            </div>
+            <div class="ws-actions"><button type="submit" class="ws-btn ws-btn-primary">Save presentation</button></div>
+        </form>
+        {/foreach}
+    </section>
+    {/if}
+
+    {if workspace_access_other_accounts | count > 0}
+    <section class="ws-card ws-access-accounts">
+        <h2>Accounts with custom visibility</h2>
+        <p class="ws-hint">These administrator accounts have visibility settings that differ from the default (every connected application visible).</p>
+        <div class="ws-table-wrap">
+        <table class="ws-table">
+            <thead>
+                <tr><th>Account</th><th>Hidden from launcher</th><th>Visible in launcher</th><th>Last changed</th><th></th></tr>
+            </thead>
+            <tbody>
+                {foreach workspace_access_other_accounts as acct}
+                <tr>
+                    <td><strong>{acct.username}</strong><span class="ws-check-desc">{acct.source_label}</span></td>
+                    <td>
+                        {if acct.hidden | count > 0}
+                        {foreach acct.hidden as h}<span class="ws-pill ws-pill-hidden">{h}</span>{/foreach}
+                        {else}
+                        <span class="ws-check-desc">None</span>
+                        {/if}
+                    </td>
+                    <td>
+                        {if acct.shown | count > 0}
+                        {foreach acct.shown as sh}<span class="ws-pill">{sh}</span>{/foreach}
+                        {else}
+                        <span class="ws-check-desc">None</span>
+                        {/if}
+                    </td>
+                    <td>
+                        {if acct.updated_by_label}<span>{acct.updated_by_label}</span>{else}<span>—</span>{/if}
+                        {if acct.updated_at}<span class="ws-check-desc">{acct.updated_at}</span>{else}<span class="ws-check-desc">—</span>{/if}
+                    </td>
+                    <td>
+                        <form class="ws-inline-form" method="post" action="{workspace_base}/workspaces/access">
+                            {csrf_field | raw}
+                            <input type="hidden" name="action" value="reset_other">
+                            <input type="hidden" name="target_source" value="{acct.source}">
+                            <input type="hidden" name="target_username" value="{acct.username}">
+                            <button type="submit" class="ws-btn ws-btn-quiet">Reset to default</button>
+                        </form>
+                    </td>
+                </tr>
+                {/foreach}
+            </tbody>
+        </table>
+        </div>
+    </section>
+    {/if}
+</main>
+{/block}

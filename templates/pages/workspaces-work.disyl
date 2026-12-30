@@ -1,0 +1,260 @@
+{extends "layouts/workspaces.disyl"}
+{block header_identity}
+        <div class="ws-identity" title="Signed in with {workspace_actor.source_label}">
+            <span class="ws-avatar" aria-hidden="true">{workspace_actor.initials}</span>
+            <span class="ws-who">
+                <span class="ws-name">{workspace_actor.name}</span>
+                <span class="ws-role">{workspace_actor.role_label} · {workspace_actor.source_label}</span>
+            </span>
+        </div>
+{/block}
+{block header_links}
+        <a class="ws-toplink" href="{workspace_base}/workspaces">Workspace</a>
+        <a class="ws-toplink ws-toplink-active" href="{workspace_base}/workspaces/work" aria-current="page">Work <span class="ws-nav-count" data-ws-open-count>{workspace_nav_open_count}</span></a>
+        <a class="ws-toplink" href="{workspace_base}/workspaces/access">Access</a>
+        <a class="ws-signout" href="{workspace_base}/workspaces/logout">Sign out of Workspaces</a>
+        <span class="ws-session-hint">Connected applications keep their own sessions until you sign out there.</span>
+{/block}
+{block content}
+<main class="ws-main" id="ws-main">
+    {include "partials/workspaces-tabs.disyl"}
+    <section class="ws-panel ws-work" data-workspace-panel="work">
+        <header class="ws-panel-head">
+            <div>
+                <h1 class="ws-panel-title">Work</h1>
+                <p class="ws-panel-desc">Everything the connected applications report for your account, in one list. Each action opens the application that owns that work.</p>
+            </div>
+        </header>
+
+        {if workspace_attention_freshness.notice | count > 0}
+        <div class="ws-notice ws-attention-freshness" role="status">
+            <p>Some information may be outdated.</p>
+            <ul>
+                {foreach workspace_attention_freshness.notice as stale}
+                <li>{stale.label} {if stale.last_success_label != ''}was last successfully updated {stale.last_success_label}.{else}has not reported a successful update yet.{/if}</li>
+                {/foreach}
+            </ul>
+        </div>
+        {/if}
+
+        {if workspace_awareness | count > 0}
+        <section class="ws-glance" data-ws-glance aria-label="At a glance">
+            <h2 class="ws-glance-title">At a glance</h2>
+            <p class="ws-panel-quiet ws-glance-note">For a quick look — these need no action.</p>
+            {foreach workspace_awareness as group}
+            <details class="ws-glance-group" data-ws-glance-group="{group.module_id}" open>
+                <summary class="ws-glance-summary">{group.module_label} <span class="ws-glance-count">{group.count}</span></summary>
+                {foreach group.rows as row}
+                <div class="ws-glance-row" data-ws-glance-row>
+                    <div class="ws-glance-row-body">
+                        <h3 class="ws-glance-row-title">{row.title}</h3>
+                        <p class="ws-glance-row-summary">{row.summary}</p>
+                        <p class="ws-panel-quiet ws-glance-row-meta">{row.scope_label}{if row.as_of_label != ''} · {row.as_of_label}{/if}</p>
+                    </div>
+                    <a class="ws-glance-row-link" href="{row.action_url}">Open in application</a>
+                </div>
+                {/foreach}
+            </details>
+            {/foreach}
+        </section>
+        {/if}
+
+        <p class="ws-attention-summary"><strong>{workspace_attention_counts.total} open{if workspace_attention_counts.critical > 0} · {workspace_attention_counts.critical} critical{/if}{if workspace_attention_counts.assigned_to_me > 0} · {workspace_attention_counts.assigned_to_me} assigned to me{/if}</strong></p>
+        <p class="ws-panel-quiet ws-attention-note">Marking a concern as seen is a note for you only — it does not resolve it; the concern stays until the application resolves it.</p>
+
+        <form class="ws-attention-filters" method="get" action="{workspace_base}/workspaces/work">
+            {if workspace_attention_filters.applications | count > 1}
+            <label class="ws-filter">
+                <span class="ws-filter-label">Application</span>
+                <select name="app">
+                    <option value="">All applications</option>
+                    {foreach workspace_attention_filters.applications as option}
+                    <option value="{option.id}"{if workspace_attention_selected.app == option.id} selected{/if}>{option.label} ({option.count})</option>
+                    {/foreach}
+                </select>
+            </label>
+            {elseif workspace_attention_selected.app != ''}
+            <input type="hidden" name="app" value="{workspace_attention_selected.app}">
+            {/if}
+            {if workspace_attention_filters.scopes | count > 1}
+            <label class="ws-filter">
+                <span class="ws-filter-label">Scope</span>
+                <select name="scope">
+                    <option value="">All scopes</option>
+                    {foreach workspace_attention_filters.scopes as option}
+                    <option value="{option.key}"{if workspace_attention_selected.scope == option.key} selected{/if}>{option.label} ({option.count})</option>
+                    {/foreach}
+                </select>
+            </label>
+            {elseif workspace_attention_selected.scope != ''}
+            <input type="hidden" name="scope" value="{workspace_attention_selected.scope}">
+            {/if}
+            {if workspace_attention_filters.severities | count > 1}
+            <label class="ws-filter">
+                <span class="ws-filter-label">Severity</span>
+                <select name="severity">
+                    <option value="">All severities</option>
+                    {foreach workspace_attention_filters.severities as option}
+                    <option value="{option.value}"{if workspace_attention_selected.severity == option.value} selected{/if}>{option.label} ({option.count})</option>
+                    {/foreach}
+                </select>
+            </label>
+            {elseif workspace_attention_selected.severity != ''}
+            <input type="hidden" name="severity" value="{workspace_attention_selected.severity}">
+            {/if}
+            <button class="ws-filter-apply" type="submit">Apply filters</button>
+            {if workspace_attention_selected.app != '' or workspace_attention_selected.scope != '' or workspace_attention_selected.severity != ''}
+            <a class="ws-inline-link ws-filter-clear" href="{workspace_base}/workspaces/work">Clear filters</a>
+            {/if}
+        </form>
+
+        <nav class="ws-attention-views" aria-label="Queue view">
+            <a class="ws-inline-link{if workspace_attention_view == 'watching'} ws-view-active{/if}" href="{workspace_base}/workspaces/work?view=watching{if workspace_attention_selected.app != ''}&app={workspace_attention_selected.app}{/if}{if workspace_attention_selected.scope != ''}&scope={workspace_attention_selected.scope}{/if}{if workspace_attention_selected.severity != ''}&severity={workspace_attention_selected.severity}{/if}"{if workspace_attention_view == 'watching'} aria-current="true"{/if}>Watching · {workspace_attention_counts.watching}</a>
+            <a class="ws-inline-link{if workspace_attention_view == 'all'} ws-view-active{/if}" href="{workspace_base}/workspaces/work?view=all{if workspace_attention_selected.app != ''}&app={workspace_attention_selected.app}{/if}{if workspace_attention_selected.scope != ''}&scope={workspace_attention_selected.scope}{/if}{if workspace_attention_selected.severity != ''}&severity={workspace_attention_selected.severity}{/if}"{if workspace_attention_view == 'all'} aria-current="true"{/if}>All · {workspace_attention_counts.total}</a>
+        </nav>
+
+        <details class="ws-watch-panel" data-ws-watch-panel data-ws-watch-active="{workspace_attention_selected.app}" open>
+            <summary>Manage watch list</summary>
+            <p class="ws-panel-quiet">You can still view all authorized concerns under All. Changing your watch list does not resolve or dismiss records.</p>
+            <form method="post" action="{workspace_base}/workspaces/attention/watch">
+                <input type="hidden" name="_token" value="{workspace_attention_csrf}">
+                <input type="hidden" name="view" value="{workspace_attention_view}">
+                {foreach workspace_attention_catalog as group}
+                <details class="ws-watch-group" data-ws-watch-group="{group.module_id}" open>
+                    <summary>{group.module_label} · {group.watched_count} of {group.total_count} watched</summary>
+                    {foreach group.signals as signal}
+                    <label class="ws-watch-item">
+                        <input type="hidden" name="watch[{signal.index}]" value="0">
+                        <input type="checkbox" class="ws-watch-toggle" name="watch[{signal.index}]" value="1"{if signal.watched} checked{/if}>
+                        <span class="ws-watch-label">{signal.label} ({signal.count})</span>
+                        <span class="ws-watch-desc">{signal.description}</span>
+                    </label>
+                    {/foreach}
+                </details>
+                {/foreach}
+                <div class="ws-watch-actions">
+                    <button class="ws-filter-apply" type="submit" name="action" value="save">Save watch list</button>
+                    <button class="ws-card-action" type="submit" name="action" value="restore">Restore defaults</button>
+                </div>
+            </form>
+        </details>
+
+        <p class="ws-as-of"><a class="ws-refresh" href="{workspace_base}/workspaces/work">Refresh</a></p>
+
+        {if workspace_attention_counts.shown != workspace_attention_counts.total}
+        <p class="ws-panel-quiet ws-attention-counts">Showing {workspace_attention_counts.shown} of {workspace_attention_counts.total} open concerns.</p>
+        {/if}
+
+        {if workspace_attention_items | count > 0}
+        <div class="ws-work-rows">
+            {foreach workspace_attention_items as item}
+            <article class="ws-work-row" data-ws-attention-item="{item.id}" data-severity="{item.severity}" data-workspace-module="{item.module_id}">
+                <div class="ws-work-row-body">
+                    <span class="ws-work-app">{item.module_label}</span>
+                    <h2 class="ws-card-headline">{item.title}</h2>
+                    <p class="ws-card-context">{item.summary}</p>
+                    <p class="ws-panel-quiet">{item.scope.label} · First seen {item.age_label} · {if item.acknowledged}Seen by you{else}Not seen{/if}</p>
+                    {if item.events | count > 0}
+                    <details class="ws-attention-history">
+                        <summary>History</summary>
+                        <ul>
+                            {foreach item.events as event}
+                            <li>{event.event_type} · {event.occurred_at}</li>
+                            {/foreach}
+                        </ul>
+                    </details>
+                    {/if}
+                </div>
+                <div class="ws-work-row-actions">
+                    <a class="ws-card-action" href="{item.action_url}">Open in application</a>
+                    {if item.acknowledged}
+                    <form method="post" action="{workspace_base}/workspaces/attention/unacknowledge" data-ws-attention-acknowledge>
+                        <input type="hidden" name="_token" value="{workspace_attention_csrf}">
+                        <input type="hidden" name="item_id" value="{item.id}">
+                        <input type="hidden" name="return" value="work">
+                        <button class="ws-card-action" type="submit" data-ws-attention-acknowledge>Mark as not seen</button>
+                    </form>
+                    {else}
+                    <form method="post" action="{workspace_base}/workspaces/attention/acknowledge" data-ws-attention-acknowledge>
+                        <input type="hidden" name="_token" value="{workspace_attention_csrf}">
+                        <input type="hidden" name="item_id" value="{item.id}">
+                        <input type="hidden" name="return" value="work">
+                        <button class="ws-card-action ws-action-seen" type="submit" data-ws-attention-acknowledge>Mark as seen</button>
+                    </form>
+                    {/if}
+                </div>
+            </article>
+            {/foreach}
+        </div>
+        {elseif workspace_attention_selected.app != '' or workspace_attention_selected.scope != '' or workspace_attention_selected.severity != ''}
+        <p class="ws-panel-quiet">No concerns match these filters.</p>
+        <p><a class="ws-inline-link" href="{workspace_base}/workspaces/work">Clear filters</a></p>
+        {elseif workspace_attention_view == 'watching' and workspace_attention_counts.total > workspace_attention_counts.watching}
+        <p class="ws-panel-quiet">Nothing matches your watch list. {workspace_attention_counts.total - workspace_attention_counts.watching} concerns are hidden by your watch list.</p>
+        <p><a class="ws-inline-link" href="{workspace_base}/workspaces/work?view=all">View all concerns</a></p>
+        {elseif workspace_work_rows | count > 0}
+        <div class="ws-work-rows">
+            {foreach workspace_work_rows as row}
+            <article class="ws-work-row" data-severity="{row.severity}" data-workspace-module="{row.module}">
+                <div class="ws-work-row-body">
+                    <span class="ws-work-app">{row.module_label}</span>
+                    <h2 class="ws-card-headline">{row.headline}</h2>
+                    {if row.context}<p class="ws-card-context">{row.context}</p>{/if}
+                </div>
+                <a class="ws-card-action" href="{row.action_url}">{row.action_label}</a>
+            </article>
+            {/foreach}
+        </div>
+        {else}
+        <p class="ws-panel-quiet">Nothing is waiting in the connected applications right now.</p>
+        {/if}
+
+        {if workspace_work_unavailable | count > 0}
+        <div class="ws-work-states">
+            {foreach workspace_work_unavailable as item}
+            <p class="ws-panel-quiet">{item.label} could not report its work right now. <a class="ws-inline-link" href="{item.url}">Open {item.label}</a></p>
+            {/foreach}
+        </div>
+        {/if}
+        {if workspace_work_not_connected | count > 0}
+        <div class="ws-work-states">
+            {foreach workspace_work_not_connected as item}
+            <p class="ws-panel-quiet">{item.label} is not connected yet. <a class="ws-inline-link" href="{item.connect_url}">Connect {item.label}</a></p>
+            {/foreach}
+        </div>
+        {/if}
+
+        <a class="ws-panel-back" href="{workspace_base}/workspaces"><span aria-hidden="true">←</span> Back to Workspaces</a>
+    </section>
+</main>
+<script>
+(function () {
+    var panel = document.querySelector('[data-ws-watch-panel]');
+    if (!panel) { return; }
+    var active = (panel.getAttribute('data-ws-watch-active') || '').trim();
+    var groups = panel.querySelectorAll('[data-ws-watch-group]');
+    Array.prototype.forEach.call(groups, function (group) {
+        var id = group.getAttribute('data-ws-watch-group') || '';
+        if (!id) { return; }
+        var key = 'ws:watch:group:' + id;
+        var isActive = active !== '' && active === id;
+        if (isActive) {
+            group.open = true;
+        } else {
+            try {
+                var saved = window.localStorage.getItem(key);
+                if (saved === '0') { group.open = false; }
+                else if (saved === '1') { group.open = true; }
+            } catch (e) {}
+        }
+        group.addEventListener('toggle', function () {
+            if (isActive) {
+                if (!group.open) { group.open = true; }
+                return;
+            }
+            try { window.localStorage.setItem(key, group.open ? '1' : '0'); } catch (e) {}
+        });
+    });
+})();
+</script>
+{/block}

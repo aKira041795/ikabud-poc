@@ -1,0 +1,22 @@
+{extends "layouts/app.disyl"}
+{block content}
+{include "partials/kernel-error.disyl" with {
+ error_status: 403,
+ error_surface_class: 'kernel-csrf',
+ error_label: csrf_status_label,
+ error_eyebrow: 'Kernel OS · Secure Form',
+ error_title: csrf_title,
+ error_copy: csrf_copy,
+ error_action_label: 'Go back to the form',
+ error_action_url: base_url|default:'/',
+ error_back_action: true,
+ error_secondary_label: 'Open home',
+ error_secondary_url: base_url|default:'/',
+ guidance_title: 'Nothing was saved',
+ guidance_copy: 'The form was refused before any change was made. Go back, reload the form for a fresh security token, and submit it again.',
+ csrf_reason: csrf_reason,
+ csrf_reference: csrf_reference,
+ base_url: base_url|default:'',
+ asset_base_url: asset_base_url|default:''
+}}
+{/block}

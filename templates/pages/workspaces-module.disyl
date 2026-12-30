@@ -1,0 +1,169 @@
+{extends "layouts/workspaces.disyl"}
+{block header_identity}
+        <div class="ws-identity" title="Signed in with {workspace_actor.source_label}">
+            <span class="ws-avatar" aria-hidden="true">{workspace_actor.initials}</span>
+            <span class="ws-who">
+                <span class="ws-name">{workspace_actor.name}</span>
+                <span class="ws-role">{workspace_actor.role_label} · {workspace_actor.source_label}</span>
+            </span>
+        </div>
+{/block}
+{block header_links}
+        <a class="ws-toplink" href="{workspace_base}/workspaces">Workspace</a>
+        <a class="ws-toplink" href="{workspace_base}/workspaces/work">Work <span class="ws-nav-count" data-ws-open-count>{workspace_nav_open_count}</span></a>
+        <a class="ws-toplink" href="{workspace_base}/workspaces/access">Access</a>
+        <a class="ws-signout" href="{workspace_base}/workspaces/logout">Sign out of Workspaces</a>
+        <span class="ws-session-hint">Connected applications keep their own sessions until you sign out there.</span>
+{/block}
+{block content}
+<main class="ws-main" id="ws-main">
+    {include "partials/workspaces-tabs.disyl"}
+    {if workspace_focus_tile}
+    <section class="ws-panel" data-workspace-panel="{workspace_focus_tile.module}" data-accent="{workspace_focus_tile.accent}">
+        <a class="ws-panel-back" href="{workspace_base}/workspaces"><span aria-hidden="true">←</span> Back to Workspaces</a>
+        <header class="ws-panel-head">
+            <span class="ws-card-icon" aria-hidden="true">
+                {if workspace_focus_tile.icon == 'ledger'}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M4 5.5V18.5"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
+                {/if}
+                {if workspace_focus_tile.icon == 'warehouse'}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l9-5 9 5v12"/><path d="M7 21v-7h10v7"/><path d="M7 17h10"/></svg>
+                {/if}
+                {if workspace_focus_tile.icon == 'attendance'}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                {/if}
+                {if workspace_focus_tile.icon == 'generic'}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                {/if}
+            </span>
+            <div>
+                <h1 class="ws-panel-title">{workspace_focus_tile.label}</h1>
+                {if workspace_focus_tile.description}<p class="ws-panel-desc">{workspace_focus_tile.description}</p>{/if}
+            </div>
+        </header>
+
+        {if workspace_attention_freshness.notice | count > 0}
+        <div class="ws-notice ws-attention-freshness" role="status">
+            <p>Some information may be outdated.</p>
+            <ul>
+                {foreach workspace_attention_freshness.notice as stale}
+                <li>{stale.label} {if stale.last_success_label != ''}was last successfully updated {stale.last_success_label}.{else}has not reported a successful update yet.{/if}</li>
+                {/foreach}
+            </ul>
+        </div>
+        {/if}
+
+        {if workspace_focus_attention}
+        <section class="ws-attention ws-attention-application" data-ws-attention-section>
+            <header class="ws-attention-head">
+                <h2 class="ws-attention-heading">Needs Attention</h2>
+                <p class="ws-panel-quiet ws-attention-total">{workspace_focus_attention.total} open concern{if workspace_focus_attention.total != 1}s{/if}</p>
+            </header>
+            <p class="ws-panel-quiet ws-attention-note">Marking a concern as seen is a note for you only — it does not resolve it; the concern stays until the application resolves it.</p>
+            {if workspace_focus_attention.capped}
+            <p class="ws-panel-quiet ws-attention-cap">Showing the first 50 of {workspace_focus_attention.total} — open {workspace_focus_tile.label} for the rest.</p>
+            {/if}
+            {if workspace_focus_attention.items | count > 0}
+            <div class="ws-work-rows">
+                {foreach workspace_focus_attention.items as item}
+                <article class="ws-work-row" data-ws-attention-item="{item.id}" data-severity="{item.severity}" data-workspace-module="{item.module_id}">
+                    <div class="ws-work-row-body">
+                        <span class="ws-work-app">{item.module_label}</span>
+                        <h3 class="ws-card-headline">{item.title}</h3>
+                        <p class="ws-card-context">{item.summary}</p>
+                        <p class="ws-panel-quiet">{item.scope.label} · First seen {item.age_label} · {if item.acknowledged}Seen by you{else}Not seen{/if}</p>
+                        {if item.events | count > 0}
+                        <details class="ws-attention-history">
+                            <summary>History</summary>
+                            <ul>
+                                {foreach item.events as event}
+                                <li>{event.event_type} · {event.occurred_at}</li>
+                                {/foreach}
+                            </ul>
+                        </details>
+                        {/if}
+                    </div>
+                    <div class="ws-work-row-actions">
+                        <a class="ws-card-action" href="{item.action_url}">Open in application</a>
+                        {if item.acknowledged}
+                        <form method="post" action="{workspace_base}/workspaces/attention/unacknowledge" data-ws-attention-acknowledge>
+                            <input type="hidden" name="_token" value="{workspace_attention_csrf}">
+                            <input type="hidden" name="item_id" value="{item.id}">
+                            <input type="hidden" name="return" value="module:{workspace_focus_tile.module}">
+                            <button class="ws-card-action" type="submit" data-ws-attention-acknowledge>Mark as not seen</button>
+                        </form>
+                        {else}
+                        <form method="post" action="{workspace_base}/workspaces/attention/acknowledge" data-ws-attention-acknowledge>
+                            <input type="hidden" name="_token" value="{workspace_attention_csrf}">
+                            <input type="hidden" name="item_id" value="{item.id}">
+                            <input type="hidden" name="return" value="module:{workspace_focus_tile.module}">
+                            <button class="ws-card-action ws-action-seen" type="submit" data-ws-attention-acknowledge>Mark as seen</button>
+                        </form>
+                        {/if}
+                    </div>
+                </article>
+                {/foreach}
+            </div>
+            {else}
+            <p class="ws-panel-quiet ws-attention-empty">Nothing is waiting in {workspace_focus_tile.label} right now.</p>
+            {/if}
+        </section>
+        {/if}
+
+        {if workspace_focus_tile.status == 'ok'}
+        <p class="ws-as-of">{if workspace_focus_tile.as_of_label}As of {workspace_focus_tile.as_of_label}{/if}<a class="ws-refresh" href="{workspace_base}/workspaces/module/{workspace_focus_tile.module}">Refresh</a></p>
+        {/if}
+
+        {if workspace_focus_tile.status == 'not_connected'}
+        <p class="ws-panel-quiet">Not connected — connect this application's account to see its open work here.</p>
+        <a class="ws-card-action" href="{workspace_base}/workspaces/connect/{workspace_focus_tile.module}">Connect {workspace_focus_tile.label}</a>
+        {/if}
+        {if workspace_focus_tile.status == 'unavailable'}
+        <p class="ws-panel-quiet">Could not load right now. The application still opens normally.</p>
+        {/if}
+        {if workspace_focus_tile.status == 'ok'}
+            {if workspace_focus_tile.items | count > 0}
+            <div class="ws-panel-items">
+                {foreach workspace_focus_tile.items as item}
+                <article class="ws-panel-item" data-severity="{item.severity}">
+                    <h2 class="ws-card-headline">{if item.headline}{item.headline}{else}{item.label}{/if}</h2>
+                    {if item.context}<p class="ws-card-context">{item.context}</p>{/if}
+                    {if item.facts}
+                    <ul class="ws-card-facts">
+                        {foreach item.facts as fact}
+                        <li><span class="ws-card-fact-label">{fact.label}</span><strong class="ws-card-fact-value">{fact.display}</strong></li>
+                        {/foreach}
+                    </ul>
+                    {/if}
+                    {if item.segments}
+                    <div class="ws-card-segments">
+                        {foreach item.segments as segment}
+                        <span class="ws-card-chip"><span class="ws-card-chip-label">{segment.label}</span><strong>{segment.count}</strong></span>
+                        {/foreach}
+                    </div>
+                    {/if}
+                    {if item.breakdown}
+                    <ul class="ws-card-breakdown">
+                        {foreach item.breakdown as row}
+                        <li><span class="ws-card-breakdown-label">{row.label}</span><strong class="ws-card-breakdown-count">{row.count}</strong></li>
+                        {/foreach}
+                    </ul>
+                    {/if}
+                    {if item.backlog}<p class="ws-card-backlog">{item.backlog.count} {item.backlog.label}</p>{/if}
+                    <a class="ws-card-action" href="{workspace_base}/workspaces/attention/{workspace_focus_tile.module}/{item.destination_key}">{if item.action_label}{item.action_label}{else}{item.label}{/if}</a>
+                </article>
+                {/foreach}
+            </div>
+            {else}
+            <p class="ws-panel-quiet">Nothing is waiting in this application right now.</p>
+            {/if}
+        {/if}
+
+        <footer class="ws-card-foot">
+            <a class="ws-card-open" href="{workspace_focus_tile.url}" target="_blank" rel="noopener noreferrer">Open {workspace_focus_tile.label} <span class="ws-tile-arrow" aria-hidden="true">↗</span></a>
+        </footer>
+        <a class="ws-panel-back" href="{workspace_base}/workspaces"><span aria-hidden="true">←</span> Back to Workspaces</a>
+    </section>
+    {/if}
+</main>
+{/block}

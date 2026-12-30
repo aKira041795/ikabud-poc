@@ -1,0 +1,19 @@
+{extends "layouts/app.disyl"}
+{block content}
+{include "partials/kernel-error.disyl" with {
+ error_status: 403,
+ error_label: 'Forbidden',
+ error_eyebrow: 'Kernel OS · Secure Access',
+ error_title: not_found_title|default:page_title|default:'Access denied',
+ error_copy: not_found_body|default:message|default:'Your account does not have permission to open this screen. Nothing was changed.',
+ error_action_label: 'Go back',
+ error_action_url: base_url|default:'/',
+ error_back_action: true,
+ error_secondary_label: 'Open home',
+ error_secondary_url: base_url|default:'/',
+ guidance_title: 'Your data remains safe',
+ guidance_copy: 'Return to your workspace or ask an administrator to review your role if you need this page.',
+ base_url: base_url|default:'',
+ asset_base_url: asset_base_url|default:''
+}}
+{/block}

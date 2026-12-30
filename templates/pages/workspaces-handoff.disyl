@@ -1,0 +1,18 @@
+{extends "layouts/workspaces.disyl"}
+{block content}
+<main class="ws-main" id="ws-main">
+    <div class="ws-empty">
+        <h1>Continue to {module_label}</h1>
+        <p>Your connected account is ready. Continue if the application does not open automatically.</p>
+        <form id="workspace-handoff-form" method="post" action="{redeem_url}" referrerpolicy="no-referrer">
+            <input type="hidden" name="_token" value="{handoff_csrf_token}">
+            <input type="hidden" name="code" value="{handoff_code}">
+            <div class="ws-empty-actions">
+                <button class="ws-btn ws-btn-primary" type="submit">Continue to {module_label}</button>
+                <a class="ws-btn" href="/workspaces">Cancel</a>
+            </div>
+        </form>
+    </div>
+</main>
+<script>document.getElementById('workspace-handoff-form').submit();</script>
+{/block}

@@ -1,0 +1,10 @@
+/env
+/vendor/
+/storage/cache/*
+/storage/logs/*
+/storage/locks/*
+/storage/uploads/*
+/storage/state/*
+/storage/.installed
+!/storage/.htaccess
+!*/.gitkeep

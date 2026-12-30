@@ -1,0 +1,4 @@
+{
+    "_comment": "Owner-approved cross-module entity source_schema pairs (K-1, review 2026-12-06). A view contract's `cross_module_approved` field is ADVISORY: the resolver honors it ONLY when a row here matches provider + owner + entity (entity '*' matches any). Approval is recorded by the owner, not by the declaring module. Read by kernel/EntityContext/EntityViewResolver.php; override the path with ENTITY_CROSS_MODULE_APPROVALS_FILE for tests.",
+    "approvals": []
+}

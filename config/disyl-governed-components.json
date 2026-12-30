@@ -1,0 +1,264 @@
+{
+    "schemaVersion": 1,
+    "description": "Contract metadata for governed ikb_* DiSyL components. Global attributes are accepted on every governed component; data-*, aria-*, hx-*, x-* and @* attributes are always allowed as integration hooks.",
+    "global_attributes": [
+        "action",
+        "alt",
+        "autocomplete",
+        "background",
+        "bind",
+        "bridge",
+        "cancel",
+        "capability",
+        "checked",
+        "class",
+        "color",
+        "cols",
+        "columns",
+        "confirm",
+        "csrf",
+        "data",
+        "default",
+        "disabled",
+        "empty",
+        "empty_state",
+        "entity_id",
+        "enctype",
+        "exportable",
+        "fields",
+        "filter",
+        "for",
+        "format",
+        "gap",
+        "height",
+        "hidden",
+        "href",
+        "icon",
+        "id",
+        "label",
+        "layout",
+        "limit",
+        "max",
+        "max_tokens",
+        "maxlength",
+        "message",
+        "method",
+        "min",
+        "minlength",
+        "mode",
+        "model",
+        "multiple",
+        "name",
+        "novalidate",
+        "offset",
+        "open",
+        "padding",
+        "page",
+        "pattern",
+        "placeholder",
+        "position",
+        "radius",
+        "readonly",
+        "rel",
+        "renderer",
+        "required",
+        "review",
+        "role",
+        "roles",
+        "rows",
+        "row-click",
+        "search",
+        "search-placeholder",
+        "selected",
+        "size",
+        "sort",
+        "sort_direction",
+        "sort_field",
+        "sortable",
+        "source",
+        "spacing",
+        "src",
+        "step",
+        "strategy",
+        "style",
+        "subtitle",
+        "tabindex",
+        "tag",
+        "target",
+        "timeout_ms",
+        "title",
+        "tone",
+        "trend",
+        "trend_value",
+        "type",
+        "use",
+        "value",
+        "variant",
+        "view",
+        "weight",
+        "width"
+    ],
+    "components": {
+        "ikb_entity_view": {
+            "required": [
+                "name"
+            ],
+            "attributes": [
+                "name",
+                "view",
+                "capability",
+                "empty_state",
+                "limit",
+                "sort_field",
+                "sort_direction",
+                "exportable",
+                "filter",
+                "search",
+                "sortable",
+                "use"
+            ]
+        },
+        "ikb_entity_list": {
+            "required": [
+                "source"
+            ],
+            "attributes": [
+                "source",
+                "view",
+                "use",
+                "limit",
+                "empty",
+                "empty_state",
+                "filter",
+                "sortable",
+                "search",
+                "search-placeholder",
+                "row-click",
+                "sort_field",
+                "sort_direction",
+                "exportable"
+            ]
+        },
+        "ikb_entity_detail": {
+            "required": [
+                "source"
+            ],
+            "attributes": [
+                "source",
+                "id",
+                "view",
+                "use",
+                "empty"
+            ]
+        },
+        "ikb_section": {
+            "attributes": [
+                "padding",
+                "tag"
+            ]
+        },
+        "ikb_text": {
+            "attributes": [
+                "tag",
+                "size",
+                "weight",
+                "color"
+            ]
+        },
+        "ikb_badge": {
+            "attributes": [
+                "variant",
+                "tone"
+            ]
+        },
+        "ikb_card": {
+            "attributes": [
+                "variant",
+                "padding"
+            ]
+        },
+        "ikb_textarea": {
+            "attributes": [
+                "name",
+                "rows",
+                "placeholder",
+                "required",
+                "disabled"
+            ]
+        },
+        "ikb_stat_card": {
+            "attributes": [
+                "label",
+                "value",
+                "icon",
+                "tone",
+                "trend",
+                "trend_value",
+                "href"
+            ]
+        },
+        "ikb_select": {
+            "attributes": [
+                "name",
+                "required",
+                "disabled"
+            ]
+        },
+        "ikb_button": {
+            "attributes": [
+                "type",
+                "variant",
+                "size",
+                "href",
+                "disabled",
+                "name",
+                "value"
+            ]
+        },
+        "ikb_input": {
+            "attributes": [
+                "type",
+                "name",
+                "value",
+                "required",
+                "placeholder",
+                "disabled"
+            ]
+        },
+        "ikb_spinner": {
+            "attributes": [
+                "size"
+            ]
+        },
+        "ikb_panel": {
+            "attributes": [
+                "tone",
+                "spacing",
+                "radius"
+            ]
+        },
+        "ikb_export_button": {
+            "attributes": [
+                "source",
+                "format",
+                "label",
+                "variant",
+                "size"
+            ]
+        },
+        "ikb_confirm_action": {
+            "attributes": [
+                "message",
+                "confirm",
+                "variant"
+            ]
+        },
+        "ikb_component": {
+            "attributes": [
+                "name",
+                "data",
+                "bridge"
+            ]
+        }
+    }
+}

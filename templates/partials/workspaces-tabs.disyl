@@ -1,0 +1,9 @@
+{if workspace_tabs | count > 0}
+<nav class="ws-tabs" aria-label="Applications in this workspace">
+    {foreach workspace_tabs as tab}
+    <a class="ws-tab {if tab.active}ws-tab-active{/if}" href="{tab.url}" data-workspace-tab="{tab.module}" data-accent="{tab.accent}" data-status="{tab.status}"{if tab.active} aria-current="page"{/if}>
+        <span class="ws-tab-label">{tab.label}</span>
+    </a>
+    {/foreach}
+</nav>
+{/if}

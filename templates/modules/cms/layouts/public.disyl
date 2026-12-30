@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{page_title|default:"Untitled"}</title>
+    <!-- Rollback: replace the compiled stylesheet below with the previous Tailwind runtime script. -->
+    <link rel="stylesheet" href="/assets/tailwind/app.css">
+    <script defer src="https://unpkg.com/alpinejs@3.14.3/dist/cdn.min.js"></script>
+    <script defer src="{base_url}/assets/js/ikb-components.js"></script>
+    {# CMS structural base — builder node geometry, prose typography, lightbox,
+       UI primitives and the section gutter. This is a CMS-owned contract
+       (cms_public_css_url); any layout that renders builder content must load
+       it. Linked before the theme stylesheet to match the ARK theme layout.
+       This layout previously omitted it entirely, so builder output served
+       through the fallback had no builder CSS at all. #}
+    <link rel="stylesheet" href="{cms_public_css_url|default:'/assets/cms/cms-public.css'}">
+    {if theme_style_url}<link rel="stylesheet" href="{theme_style_url}">{/if}
+    {if colors_style}{colors_style|raw}{/if}
+    {if theme_layout_style}{theme_layout_style|raw}{/if}
+    {if storefront_theme_css}{storefront_theme_css|raw}{/if}
+    {if custom_css}{custom_css|raw}{/if}
+    {if head_code}{head_code|raw}{/if}
+    <style>
+        .prose h2 { margin: 2rem 0 0.75rem; font-size: 1.4rem; font-weight: 700; }
+        .prose h3 { margin: 1.5rem 0 0.5rem; font-size: 1.15rem; font-weight: 600; }
+        .prose p { margin: 0 0 1rem; }
+        .prose img { max-width: 100%; border-radius: 0.5rem; margin: 1rem 0; }
+        .prose img.alignleft, .prose .alignleft img, .prose img[style*="float: left"], .prose img[style*="float:left"] { float: left; margin: 0 1rem 0 0; max-width: 50%; }
+        .prose img.alignright, .prose .alignright img, .prose img[style*="float: right"], .prose img[style*="float:right"] { float: right; margin: 0 0 0 1rem; max-width: 50%; }
+        .prose img.aligncenter, .prose .aligncenter img { display: block; margin-left: auto; margin-right: auto; }
+        .cms-lightbox-image { cursor: zoom-in; }
+        .cms-lightbox-image:focus-visible { outline: 3px solid var(--color-primary, #0ea5e9); outline-offset: 4px; }
+        .cms-lightbox-backdrop { position: fixed; inset: 0; z-index: 99999; background: rgba(15, 23, 42, 0.92); cursor: zoom-out; backdrop-filter: blur(6px); }
+        .cms-lightbox-stage { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: clamp(1rem, 4vw, 2rem); box-sizing: border-box; }
+        .cms-lightbox-figure { position: relative; width: min(100%, 1100px); max-height: 100%; margin: 0; cursor: default; }
+        .cms-lightbox-figure img { display: block; max-width: 100%; max-height: calc(100vh - 7rem); margin: 0 auto; object-fit: contain; border-radius: 0.75rem; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.45); }
+        .cms-lightbox-hover-hint { position: fixed; z-index: 99998; padding: 0.4rem 0.7rem; border-radius: 999px; background: rgba(15, 23, 42, 0.88); color: #fff; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.01em; pointer-events: none; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.22); white-space: nowrap; transform: translateY(0); transition: opacity 0.14s ease, transform 0.14s ease; }
+        .cms-lightbox-caption { margin-top: 0.75rem; color: rgba(255,255,255,0.84); text-align: center; font-size: 0.95rem; line-height: 1.5; }
+        .prose blockquote { border-left: 4px solid var(--color-primary, #0ea5e9); padding: 0.5rem 1rem; margin: 1rem 0; background: var(--color-light-bg, #f0f9ff); border-radius: 0 0.5rem 0.5rem 0; }
+        .prose pre { background: #1e293b; color: #e2e8f0; padding: 1rem; border-radius: 0.5rem; overflow-x: auto; font-size: 0.875rem; }
+        .prose code { background: var(--color-light-bg, #f1f5f9); padding: 0.15rem 0.4rem; border-radius: 4px; font-size: 0.9em; }
+        .prose pre code { background: none; padding: 0; }
+        .prose ul, .prose ol { padding-left: 1.5rem; margin: 0 0 1rem; }
+        .prose li { margin-bottom: 0.4rem; }
+        .prose a { color: var(--color-link, #0ea5e9); text-decoration: underline; }
+        .prose blockquote cite { display: block; margin-top: 0.5rem; font-size: 0.875rem; color: var(--color-text-light, #64748b); font-style: normal; }
+        .cms-btn-wrap { margin: 1.25rem 0; }
+        .cms-btn { display: inline-block; padding: 0.625rem 1.5rem; border-radius: var(--radius-md, 0.5rem); font-weight: 600; font-size: 0.9rem; text-decoration: none !important; transition: all 0.15s; }
+        .cms-btn-primary { background: var(--color-primary, #0ea5e9); color: #fff; }
+        .cms-btn-primary:hover { opacity: 0.92; }
+        .cms-btn-outline { border: 2px solid var(--color-primary, #0ea5e9); color: var(--color-primary, #0ea5e9); background: transparent; }
+        .cms-btn-outline:hover { background: var(--color-light-bg, #f0f9ff); }
+        .cms-gallery { display: grid; gap: 0.5rem; margin: 1.25rem 0; }
+        .cms-gallery-cols-2 { grid-template-columns: repeat(2, 1fr); }
+        .cms-gallery-cols-3 { grid-template-columns: repeat(3, 1fr); }
+        .cms-gallery-cols-4 { grid-template-columns: repeat(4, 1fr); }
+        .cms-gallery-cols-5 { grid-template-columns: repeat(5, 1fr); }
+        .cms-gallery-cols-6 { grid-template-columns: repeat(6, 1fr); }
+        .cms-gallery-item { margin: 0; }
+        .cms-gallery-item img { width: 100%; height: 200px; object-fit: cover; border-radius: var(--radius-sm, 0.375rem); }
+        .cms-columns { margin: 1.25rem 0; }
+        .cms-column { min-width: 0; }
+        .cms-section { width: 100%; }
+        .cms-section-inner { box-sizing: border-box; }
+        .cms-embed { margin: 1.25rem 0; }
+        .cms-embed-responsive { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: var(--radius-md, 0.5rem); }
+        .cms-embed-responsive iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+        .cms-separator { border: none; border-top: 2px solid var(--color-border, #e2e8f0); margin: 1.5rem 0; }
+        .cms-separator-dashed { border-top-style: dashed; }
+        .cms-separator-dotted { border-top-style: dotted; }
+        .cms-separator-double { border-top-style: double; border-top-width: 4px; }
+        .cms-nav .cms-menu { list-style: none; display: flex; flex-wrap: wrap; gap: 1rem; padding: 0; margin: 0; }
+        .cms-nav .cms-menu a { color: var(--color-text, #374151); text-decoration: none; font-size: 0.875rem; }
+        .cms-nav .cms-menu a:hover { color: var(--color-primary, #0ea5e9); }
+        .cms-nav .cms-menu .current-menu-item > a { color: var(--color-primary, #0ea5e9); font-weight: 600; }
+        .cms-nav .cms-submenu { list-style: none; padding: 0.25rem 0 0 1rem; }
+        .cms-nav .cms-menu li { position: relative; }
+        .cms-nav .cms-menu .has-children > .cms-submenu { display: none; position: absolute; top: 100%; left: 0; min-width: 180px; background: #fff; border: 1px solid var(--color-border, #e5e7eb); border-radius: var(--radius-md, 0.5rem); padding: 0.5rem 0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); z-index: 50; }
+        .cms-nav .cms-menu .has-children:hover > .cms-submenu { display: block; }
+        .cms-nav .cms-menu .has-children > .cms-submenu li { display: block; }
+        .cms-nav .cms-menu .has-children > .cms-submenu a { display: block; padding: 0.375rem 1rem; white-space: nowrap; }
+        .cms-content-with-sidebar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, var(--sidebar-width, 300px)); gap: var(--sidebar-gap, 2rem); align-items: start; }
+        .cms-content-with-sidebar.sidebar-left { grid-template-columns: minmax(220px, var(--sidebar-width, 300px)) minmax(0, 1fr); }
+        .cms-content-with-sidebar .cms-main-slot { min-width: 0; }
+        .cms-content-with-sidebar .cms-sidebar-slot { min-width: 0; }
+        @media (max-width: 640px) {
+            .cms-gallery-cols-3, .cms-gallery-cols-4, .cms-gallery-cols-5, .cms-gallery-cols-6 { grid-template-columns: repeat(2, 1fr); }
+            .cms-columns-stack { grid-template-columns: 1fr !important; }
+        }
+        @media (max-width: 1024px) {
+            .cms-content-with-sidebar,
+            .cms-content-with-sidebar.sidebar-left { display: block; }
+            .cms-content-with-sidebar .cms-sidebar-slot { margin-top: 1.5rem; }
+        }
+    </style>
+    <link rel="alternate" type="application/rss+xml" title="{site_title|default:"Blog"} RSS Feed" href="{base_url}/cms/feed">
+    {block head}{/block}
+    <noscript><style>body:not(.cz-loaded),[data-animate]{opacity:1!important;transform:none!important;}</style></noscript>
+</head>
+<body class="min-h-screen {if builder_enabled && builder_page_settings.body_class}{builder_page_settings.body_class}{/if}">
+    {set header_region_present = header_region.present|default:has_customized_header|default:false}
+    {set header_region_html = header_region.html|default:customized_header|default:''}
+    {set footer_region_present = footer_region.present|default:has_customized_footer|default:false}
+    {set footer_region_html = footer_region.html|default:customized_footer|default:''}
+    {set sidebar_region_present = sidebar_region.present|default:has_customized_sidebar|default:false}
+    {set sidebar_region_html = sidebar_region.html|default:customized_sidebar|default:''}
+    {set sidebar_region_position = sidebar_region.position|default:sidebar_position|default:'right'}
+    {set sidebar_region_width = sidebar_region.width|default:sidebar_width|default:'300'}
+
+    {if header_region_present}
+    {header_region_html|raw}
+    {else}
+    <header class="site-header">
+        <div class="cms-public-shell px-4 py-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <div class="min-w-0">
+                <a href="{base_url}/cms" class="text-lg font-bold text-gray-900 hover:text-sky-600 no-underline">{site_title|default:"Blog"}</a>
+                {if site_tagline}<p class="mt-1 text-sm text-gray-500">{site_tagline}</p>{/if}
+            </div>
+            <nav class="flex items-center gap-4 text-sm">
+                {if primary_menu}
+                <div class="cms-nav">{primary_menu|raw}</div>
+                {else}
+                <a href="{base_url}/cms/blog" class="text-gray-500 hover:text-gray-800 no-underline">Posts</a>
+                <a href="{base_url}/cms/search" class="text-gray-500 hover:text-gray-800 no-underline">Search</a>
+                {/if}
+                <a href="{base_url}/cms/admin" class="text-gray-400 hover:text-gray-600 no-underline text-xs">Admin</a>
+            </nav>
+        </div>
+    </header>
+    {/if}
+
+    <div class="site-content">
+        <div class="{if builder_enabled && !(sidebar_region_present || force_customized_sidebar || cms_global_sidebar_force)}w-full{else}cms-public-shell{/if}">
+            <div class="{if (sidebar_region_present || force_customized_sidebar || cms_global_sidebar_force)}cms-content-with-sidebar {if sidebar_region_position == 'left'}sidebar-left{/if}{/if}"{if (sidebar_region_present || force_customized_sidebar || cms_global_sidebar_force)} style="--sidebar-width:{sidebar_region_width|default:'300'}px;"{/if}>
+                {if (sidebar_region_present || force_customized_sidebar || cms_global_sidebar_force)}
+                {if sidebar_region_position == 'left'}
+                <aside class="cms-sidebar-slot">
+                    {sidebar_region_html|raw}
+                </aside>
+                {/if}
+                {/if}
+                <main id="main-content" class="{if builder_enabled && !(sidebar_region_present || force_customized_sidebar || cms_global_sidebar_force)}w-full{else}cms-public-main{/if}{if (sidebar_region_present || force_customized_sidebar || cms_global_sidebar_force)} cms-main-slot{/if}" role="main">
+                    {block content}{/block}
+                </main>
+                {if (sidebar_region_present || force_customized_sidebar || cms_global_sidebar_force)}
+                {if sidebar_region_position == 'left'}
+                {else}
+                <aside class="cms-sidebar-slot">
+                    {sidebar_region_html|raw}
+                </aside>
+                {/if}
+                {/if}
+            </div>
+        </div>
+    </div>
+
+    {if footer_region_present}
+    {footer_region_html|raw}
+    {else}
+    <footer class="mt-12">
+        <div class="cms-public-shell px-4 py-6 text-center text-xs text-gray-400">
+            {if social_links}
+            <div class="mb-3">
+                {foreach social_links as sl}
+                <a href="{sl.url}" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-gray-600 no-underline mx-1">{sl.label}</a>
+                {/foreach}
+            </div>
+            {/if}
+            {if footer_menu}
+            <div class="mb-3">{footer_menu|raw}</div>
+            {/if}
+            &copy; {current_year|default:"2025"} {site_title|default:"CMS"}. Powered by CMS Module.
+        </div>
+    </footer>
+    {/if}
+    <script>
+        (function () {
+            function revealCmsContent() {
+                if (document.body) {
+                    document.body.classList.add('cz-loaded');
+                }
+                document.querySelectorAll('[data-animate]').forEach(function (el) {
+                    el.classList.add('cms-animated');
+                });
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', revealCmsContent, { once: true });
+            } else {
+                revealCmsContent();
+            }
+        })();
+    </script>
+    {if theme_script_url}<script src="{theme_script_url}" defer></script>{/if}
+    {if builder_enabled}
+    <script src="{base_url}/assets/cms/builder-public.js"></script>
+    {/if}
+    {if body_end_code}{body_end_code|raw}{/if}
+
+    {* ── Global Lightbox for standard content editor images ── *}
+    <div x-data="{
+        lightboxModalSrc: null,
+        lightboxModalAlt: '',
+        lightboxModalCaption: '',
+        previousBodyOverflow: '',
+        previousDocumentOverflow: '',
+        previousActiveElement: null,
+        lightboxBackdropStyle: '',
+        hoverHintVisible: false,
+        hoverHintText: 'Zoom to enlarge',
+        hoverHintStyle: '',
+        eligibleSelector: '.prose img, [data-cms-lightbox=true]',
+        isEligibleImage(img) {
+            if (!(img instanceof HTMLImageElement)) {
+                return false;
+            }
+            if (img.dataset.cmsLightbox === 'false') {
+                return false;
+            }
+            if (img.closest('a, button, .not-prose')) {
+                return false;
+            }
+            const closestRoleButton = img.closest('[role=button]');
+            if (closestRoleButton && closestRoleButton !== img) {
+                return false;
+            }
+            if (!img.closest('.prose, [data-cms-lightbox=true]')) {
+                return false;
+            }
+
+            const renderedWidth = Math.round(img.getBoundingClientRect().width || img.width || 0);
+            const naturalWidth = Math.round(img.naturalWidth || 0);
+            const naturalHeight = Math.round(img.naturalHeight || 0);
+            if (Math.max(renderedWidth, naturalWidth) < 120) {
+                return false;
+            }
+            if (naturalWidth > 0 && naturalHeight > 0 && naturalWidth * naturalHeight < 20000) {
+                return false;
+            }
+
+            return (img.currentSrc || img.src || '').trim() !== '';
+        },
+        resolveCaption(img) {
+            const figure = img.closest('figure');
+            if (figure) {
+                const figcaption = figure.querySelector('figcaption');
+                if (figcaption && figcaption.textContent) {
+                    return figcaption.textContent.trim();
+                }
+            }
+            return (img.getAttribute('title') || img.getAttribute('alt') || '').trim();
+        },
+        decorateImage(img) {
+            if (!this.isEligibleImage(img)) {
+                img.classList.remove('cms-lightbox-image');
+                if (img.dataset.cmsLightboxDecorated === 'true') {
+                    img.removeAttribute('tabindex');
+                    img.removeAttribute('role');
+                    img.removeAttribute('aria-haspopup');
+                    delete img.dataset.cmsLightboxDecorated;
+                }
+                return;
+            }
+
+            img.classList.add('cms-lightbox-image');
+            if (!img.hasAttribute('tabindex')) {
+                img.setAttribute('tabindex', '0');
+            }
+            img.setAttribute('role', 'button');
+            img.setAttribute('aria-haspopup', 'dialog');
+            img.dataset.cmsLightboxDecorated = 'true';
+        },
+        syncEligibleImages() {
+            document.querySelectorAll(this.eligibleSelector).forEach((img) => this.decorateImage(img));
+        },
+        resolveEventImage(event) {
+            const path = typeof event.composedPath === 'function' ? event.composedPath() : [];
+            for (const node of path) {
+                if (node instanceof HTMLImageElement) {
+                    return node;
+                }
+                if (node instanceof HTMLPictureElement) {
+                    const nestedImage = node.querySelector('img');
+                    if (nestedImage instanceof HTMLImageElement) {
+                        return nestedImage;
+                    }
+                }
+            }
+
+            const target = event.target;
+            if (target instanceof HTMLImageElement) {
+                return target;
+            }
+            if (target instanceof HTMLPictureElement) {
+                const nestedImage = target.querySelector('img');
+                if (nestedImage instanceof HTMLImageElement) {
+                    return nestedImage;
+                }
+            }
+
+            return null;
+        },
+        updateHoverHintPosition(img) {
+            const rect = img.getBoundingClientRect();
+            const hintWidth = 144;
+            const left = Math.max(12, Math.min(window.innerWidth - hintWidth - 12, rect.left + (rect.width / 2) - (hintWidth / 2)));
+            const top = Math.max(12, rect.bottom - 42);
+            this.hoverHintStyle = 'left:' + Math.round(left) + 'px;top:' + Math.round(top) + 'px;';
+        },
+        showHoverHint(img) {
+            if (this.lightboxModalSrc || !this.isEligibleImage(img)) {
+                return;
+            }
+
+            this.updateHoverHintPosition(img);
+            this.hoverHintVisible = true;
+        },
+        hideHoverHint() {
+            this.hoverHintVisible = false;
+            this.hoverHintStyle = '';
+        },
+        syncLightboxViewport() {
+            const viewport = window.visualViewport || null;
+            const top = Math.round(window.scrollY + (viewport ? viewport.offsetTop : 0));
+            const height = Math.round(viewport ? viewport.height : window.innerHeight);
+            this.lightboxBackdropStyle = 'top:' + top + 'px; bottom:auto; height:' + height + 'px;';
+        },
+        openFromImage(img) {
+            if (!this.isEligibleImage(img)) {
+                return;
+            }
+
+            this.hideHoverHint();
+            this.syncLightboxViewport();
+            this.lightboxModalSrc = (img.currentSrc || img.src || '').trim();
+            this.lightboxModalAlt = (img.getAttribute('alt') || '').trim();
+            this.lightboxModalCaption = this.resolveCaption(img);
+            this.previousActiveElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+            this.previousBodyOverflow = document.body.style.overflow || '';
+            this.previousDocumentOverflow = document.documentElement.style.overflow || '';
+            document.body.style.overflow = 'hidden';
+            document.documentElement.style.overflow = 'hidden';
+
+            this.$nextTick(() => {
+                if (this.$refs.lightboxClose instanceof HTMLElement) {
+                    this.$refs.lightboxClose.focus();
+                }
+            });
+        },
+        closeLightbox() {
+            this.lightboxModalSrc = null;
+            this.lightboxModalAlt = '';
+            this.lightboxModalCaption = '';
+            this.lightboxBackdropStyle = '';
+            document.body.style.overflow = this.previousBodyOverflow;
+            document.documentElement.style.overflow = this.previousDocumentOverflow;
+
+            const activeElement = this.previousActiveElement;
+            this.previousActiveElement = null;
+            this.$nextTick(() => {
+                if (activeElement instanceof HTMLElement) {
+                    activeElement.focus();
+                }
+            });
+        },
+        init() {
+            const syncEligibleImages = () => this.syncEligibleImages();
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', syncEligibleImages, { once: true });
+            } else {
+                syncEligibleImages();
+            }
+            window.addEventListener('load', syncEligibleImages, { once: true });
+
+            window.addEventListener('click', (event) => {
+                const img = this.resolveEventImage(event);
+                if (!img || !this.isEligibleImage(img)) {
+                    return;
+                }
+
+                event.preventDefault();
+                this.openFromImage(img);
+            });
+
+            window.addEventListener('keydown', (event) => {
+                if (event.key !== 'Enter' && event.key !== ' ') {
+                    return;
+                }
+                const img = this.resolveEventImage(event);
+                if (!img || !this.isEligibleImage(img)) {
+                    return;
+                }
+
+                event.preventDefault();
+                this.openFromImage(img);
+            });
+
+            window.addEventListener('mouseover', (event) => {
+                const img = this.resolveEventImage(event);
+                if (!img || !this.isEligibleImage(img)) {
+                    return;
+                }
+
+                this.showHoverHint(img);
+            });
+
+            window.addEventListener('mousemove', (event) => {
+                const img = this.resolveEventImage(event);
+                if (!img || !this.isEligibleImage(img)) {
+                    return;
+                }
+
+                this.showHoverHint(img);
+            });
+
+            window.addEventListener('mouseout', (event) => {
+                const img = this.resolveEventImage(event);
+                if (!img || !this.isEligibleImage(img)) {
+                    return;
+                }
+
+                this.hideHoverHint();
+            });
+
+            window.addEventListener('scroll', () => this.hideHoverHint(), { passive: true });
+            window.addEventListener('resize', () => {
+                if (this.lightboxModalSrc) {
+                    this.syncLightboxViewport();
+                }
+            }, { passive: true });
+        }
+    }">
+           <template x-teleport="body">
+              <div x-show="hoverHintVisible && !lightboxModalSrc"
+                  class="cms-lightbox-hover-hint"
+                  style="display: none;"
+                  x-transition.opacity.duration.100ms
+                  :style="hoverHintStyle"
+                  x-text="hoverHintText"></div>
+           </template>
+           <template x-teleport="body">
+            <div x-show="lightboxModalSrc"
+                 class="cms-lightbox-backdrop"
+                 style="display: none;"
+                  :style="lightboxBackdropStyle"
+                 x-transition.opacity.duration.200ms
+                 @click="closeLightbox()"
+                 @keydown.escape.window="closeLightbox()"
+                 role="dialog"
+                 aria-modal="true"
+                 :aria-label="lightboxModalAlt || 'Expanded image preview'">
+
+                 <div class="cms-lightbox-stage">
+                 <figure class="cms-lightbox-figure" @click.stop>
+                     <button x-ref="lightboxClose" type="button" style="position: absolute; top: 1rem; right: 1rem; padding: 0.5rem; color: rgba(255,255,255,0.7); background: transparent; border: none; cursor: pointer; z-index: 10;" @click="closeLightbox()" onmouseover="this.style.color='white'" onmouseout="this.style.color='rgba(255,255,255,0.7)'" aria-label="Close image preview">
+                         <svg style="width: 2rem; height: 2rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                     </button>
+
+                     <img :src="lightboxModalSrc" :alt="lightboxModalAlt" @click.stop style="cursor: default; transition: transform 0.2s;" :style="lightboxModalSrc ? 'transform: scale(1);' : 'transform: scale(0.95);'" />
+                     <figcaption x-show="lightboxModalCaption" class="cms-lightbox-caption" x-text="lightboxModalCaption"></figcaption>
+                 </figure>
+                 </div>
+            </div>
+        </template>
+    </div>
+    {block scripts}{/block}
+</body>
+</html>
+

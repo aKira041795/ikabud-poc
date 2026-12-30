@@ -1,0 +1,39 @@
+{extends "layouts/workspaces.disyl"}
+{block content}
+<main class="ws-login-wrap" id="ws-main">
+    <section class="ws-login-card">
+        <h1>Sign in</h1>
+        <p class="ws-hint">Sign in with your administrator account to open Workspaces. Each application keeps its own sign-in when you open it.</p>
+        {if workspace_login_error}<div class="ws-notice ws-notice-error" role="alert"><svg class="ws-notice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.7 2.2 18a2 2 0 0 0 1.8 3h16a2 2 0 0 0 1.8-3L13.7 3.7a2 2 0 0 0-3.4 0Z"/></svg><span>{workspace_login_error}</span></div>{/if}
+        <form method="post" action="{workspace_base}/workspaces/login" class="ws-login-form">
+            {csrf_field | raw}
+            <div class="ws-field">
+                <label for="ws-username">Username</label>
+                <input id="ws-username" name="username" type="text" value="{workspace_login_username}" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus required>
+            </div>
+            <div class="ws-field">
+                <label for="ws-password">Password</label>
+                <div class="ws-password-field">
+                    <input id="ws-password" name="password" type="password" autocomplete="current-password" required>
+                    <button class="ws-password-toggle" type="button" aria-label="Show password" aria-controls="ws-password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                </div>
+            </div>
+            <div class="ws-actions">
+                <button type="submit" class="ws-btn ws-btn-primary ws-btn-block">Sign in to Workspaces</button>
+            </div>
+        </form>
+    </section>
+
+    {if workspace_login_apps | count > 0}
+    <section class="ws-login-apps">
+        <div class="ws-heading">Not an administrator?</div>
+        <p class="ws-hint">Sign in to your application directly:</p>
+        <div class="ws-login-applinks">
+            {foreach workspace_login_apps as app}
+            <a class="ws-toplink ws-applink" href="{app.url}">{app.label}</a>
+            {/foreach}
+        </div>
+    </section>
+    {/if}
+</main>
+{/block}

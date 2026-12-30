@@ -1,0 +1,17 @@
+{extends "layouts/app.disyl"}
+{block content}
+{include "partials/kernel-error.disyl" with {
+ error_status: 503,
+ error_label: 'Service Unavailable',
+ error_title: 'Tenant unavailable',
+ error_copy: 'The configured tenant entry module could not be loaded safely.',
+ error_action_label: 'Go home',
+ error_action_url: base_url|default:'/',
+ guidance_title: 'Check module health',
+ guidance_copy: 'An administrator can verify the entry module configuration and tenant assignment.',
+ entry_module_id: entry_module_id,
+ admin_links: true,
+ base_url: base_url|default:'',
+ asset_base_url: asset_base_url|default:''
+}}
+{/block}

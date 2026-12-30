@@ -1,0 +1,222 @@
+{extends "modules/cms/layouts/public.disyl"}
+
+{block head}
+{if cms_head}{cms_head | raw}{/if}
+{if structured_data}{structured_data | raw}{/if}
+{/block}
+
+{block content}
+{if entity_view_context.bypass_shell|default:0}
+<article class="cms-entity-view w-full {if entity_presentation.root_class}{entity_presentation.root_class}{/if}"{if public_render_origin} data-public-render-origin="{public_render_origin}"{/if}{if public_route_kind} data-public-route-kind="{public_route_kind}"{/if}{if public_presentation_mode} data-public-presentation-mode="{public_presentation_mode}"{/if} data-storefront-route-kind="{storefront.route.kind|default:public_route_kind|default:'generic'}" data-storefront-mode="{storefront.route.mode|default:public_presentation_mode|default:'traditional'}" data-storefront-page-kind="{storefront.page.kind|default:'entity'}" data-storefront-product-id="{storefront.product.id|default:entity.id|default:''}">
+    {if builder_enabled}
+    <div class="{builder_page_settings.container_class}">
+        {post_html | raw}
+    </div>
+    {else}
+    <div class="cms-entity-body prose text-gray-700 leading-relaxed max-w-3xl mx-auto px-4 py-8">
+        {post_html | raw}
+    </div>
+    {/if}
+</article>
+{else}
+<article class="cms-entity-view cms-public-shell px-4 py-8 {if entity_presentation.root_class}{entity_presentation.root_class}{/if}"{if public_render_origin} data-public-render-origin="{public_render_origin}"{/if}{if public_route_kind} data-public-route-kind="{public_route_kind}"{/if}{if public_presentation_mode} data-public-presentation-mode="{public_presentation_mode}"{/if} data-storefront-route-kind="{storefront.route.kind|default:public_route_kind|default:'generic'}" data-storefront-mode="{storefront.route.mode|default:public_presentation_mode|default:'traditional'}" data-storefront-page-kind="{storefront.page.kind|default:'entity'}" data-storefront-product-id="{storefront.product.id|default:entity.id|default:''}">
+
+    {if entity_presentation.header_before_media}
+        {* ── Header / Meta ────────────────────────────────────────────── *}
+        {if entity_view_context.show_header|default:1}
+        <header class="cms-entity-header mb-6">
+            <h1 class="text-3xl font-bold  leading-tight mb-2">{entity_view_context.header_title|default:entity.title}</h1>
+            {if public_render_origin == 'ecommerce' and content_type == 'product' and review_summary.has_reviews|default:false}
+            <div class="mb-3 text-sm font-medium text-amber-700">{review_summary.average_rating_formatted}/5 · {review_summary.approved_count} {if review_summary.approved_count == 1}review{else}reviews{/if}</div>
+            {/if}
+
+            {if entity_view_context.show_meta|default:1}
+            {include "modules/cms/public/blocks/meta.block.disyl"}
+            {/if}
+
+            {* Progress bar — courses / challenges *}
+            {if capabilities.progress_tracking}
+                {include "modules/cms/public/blocks/progress.block.disyl"}
+            {/if}
+        </header>
+        {/if}
+
+        {* ── Media (featured image / gallery) ─────────────────────────── *}
+        {if entity_view_context.show_media|default:1}
+            {if capabilities.media_gallery}
+            {include "modules/cms/public/blocks/media-gallery.block.disyl"}
+            {elseif entity.featured_image_url}
+            <div class="cms-entity-hero mb-8">
+                <img class="w-full max-h-[420px] object-cover rounded-xl"
+                     data-cms-lightbox="true"
+                     src="{entity.featured_image_url}"
+                     alt="{entity.title}">
+            </div>
+            {/if}
+        {/if}
+    {else}
+        {* ── Media (featured image / gallery) ─────────────────────────── *}
+        {if entity_view_context.show_media|default:1}
+            {if capabilities.media_gallery}
+            {include "modules/cms/public/blocks/media-gallery.block.disyl"}
+            {elseif entity.featured_image_url}
+            <div class="cms-entity-hero mb-8">
+                <img class="w-full max-h-[420px] object-cover rounded-xl"
+                     data-cms-lightbox="true"
+                     src="{entity.featured_image_url}"
+                     alt="{entity.title}">
+            </div>
+            {/if}
+        {/if}
+
+        {* ── Header / Meta ────────────────────────────────────────────── *}
+        {if entity_view_context.show_header|default:1}
+        <header class="cms-entity-header mb-6">
+            <h1 class="text-3xl font-bold  leading-tight mb-2">{entity_view_context.header_title|default:entity.title}</h1>
+            {if public_render_origin == 'ecommerce' and content_type == 'product' and review_summary.has_reviews|default:false}
+            <div class="mb-3 text-sm font-medium text-amber-700">{review_summary.average_rating_formatted}/5 · {review_summary.approved_count} {if review_summary.approved_count == 1}review{else}reviews{/if}</div>
+            {/if}
+
+            {if entity_view_context.show_meta|default:1}
+            {include "modules/cms/public/blocks/meta.block.disyl"}
+            {/if}
+
+            {* Progress bar — courses / challenges *}
+            {if capabilities.progress_tracking}
+                {include "modules/cms/public/blocks/progress.block.disyl"}
+            {/if}
+        </header>
+        {/if}
+    {/if}
+
+    {if entity_view_context.show_summary|default:1}
+    {if entity_presentation.layout_profile == 'commerce'}
+    <div class="cms-entity-layout">
+        <div class="cms-entity-main space-y-8">
+            {* ── Primary body content ───────────────────────────────────── *}
+            {if builder_enabled}
+            <div class="cms-entity-body {builder_page_settings.container_class}">
+                {post_html | raw}
+            </div>
+            {else}
+            <div class="cms-entity-body prose text-gray-700 leading-relaxed">
+                {post_html | raw}
+            </div>
+            {/if}
+
+            {* ── Lessons / Chapter index ───────────────────────────────── *}
+            {if entity_view_context.show_lessons|default:1}
+            {if capabilities.lessons_index}
+                {include "modules/cms/public/blocks/lessons.block.disyl"}
+            {/if}
+            {/if}
+        </div>
+
+        <aside class="cms-entity-summary">
+            {include "modules/cms/public/blocks/entity-summary.block.disyl"}
+        </aside>
+    </div>
+    {elseif entity_presentation.summary_after_body}
+        {* ── Primary body content ──────────────────────────────────────── *}
+        {if builder_enabled}
+        <div class="cms-entity-body {builder_page_settings.container_class}">
+            {post_html | raw}
+        </div>
+        {else}
+        <div class="cms-entity-body prose text-gray-700 leading-relaxed">
+            {post_html | raw}
+        </div>
+        {/if}
+
+        {* ── Lessons / Chapter index ──────────────────────────────────── *}
+        {if entity_view_context.show_lessons|default:1}
+        {if capabilities.lessons_index}
+            {include "modules/cms/public/blocks/lessons.block.disyl"}
+        {/if}
+        {/if}
+
+        {include "modules/cms/public/blocks/entity-summary.block.disyl"}
+    {else}
+        {include "modules/cms/public/blocks/entity-summary.block.disyl"}
+
+        {* ── Primary body content ──────────────────────────────────────── *}
+        {if builder_enabled}
+        <div class="cms-entity-body {builder_page_settings.container_class}">
+            {post_html | raw}
+        </div>
+        {else}
+        <div class="cms-entity-body prose text-gray-700 leading-relaxed">
+            {post_html | raw}
+        </div>
+        {/if}
+
+        {* ── Lessons / Chapter index ──────────────────────────────────── *}
+        {if entity_view_context.show_lessons|default:1}
+        {if capabilities.lessons_index}
+            {include "modules/cms/public/blocks/lessons.block.disyl"}
+        {/if}
+        {/if}
+    {/if}
+    {else}
+        {* ── Primary body content without summary rail ─────────────────── *}
+        {if builder_enabled}
+        <div class="cms-entity-body {builder_page_settings.container_class}">
+            {post_html | raw}
+        </div>
+        {else}
+        <div class="cms-entity-body prose text-gray-700 leading-relaxed">
+            {post_html | raw}
+        </div>
+        {/if}
+
+        {if entity_view_context.show_lessons|default:1}
+        {if capabilities.lessons_index}
+            {include "modules/cms/public/blocks/lessons.block.disyl"}
+        {/if}
+        {/if}
+    {/if}
+
+    {if public_render_origin == 'ecommerce' and content_type == 'product'}
+    {include "modules/cms/public/blocks/ecommerce-product-wishlist.block.disyl"}
+    {include "modules/cms/public/blocks/ecommerce-product-compare.block.disyl"}
+    {/if}
+
+    {include "modules/cms/public/blocks/ecommerce-reviews.block.disyl"}
+    {include "modules/cms/public/blocks/ecommerce-product-relations.block.disyl"}
+    {include "modules/cms/public/blocks/ecommerce-recently-viewed.block.disyl"}
+
+    {if entity_view_context.show_taxonomies|default:1}
+    {if show_entity_categories or show_entity_tags}
+    <div class="cms-entity-taxonomies flex flex-wrap gap-3 pt-6 text-sm text-gray-500">
+        {if show_entity_categories}
+        <div class="flex flex-wrap items-center gap-2">
+            <span class="font-medium text-gray-400">Categories</span>
+            {foreach entity_taxonomies.categories as category}
+            <span class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600">{if category.url}<a href="{category.url}" class="text-inherit no-underline hover:text-sky-700">{category.name}</a>{else}{category.name}{/if}</span>
+            {/foreach}
+        </div>
+        {/if}
+        {if show_entity_tags}
+        <div class="flex flex-wrap items-center gap-2">
+            <span class="font-medium text-gray-400">Tags</span>
+            {foreach entity_taxonomies.tags as tag}
+            <span class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">{if tag.url}<a href="{tag.url}" class="text-inherit no-underline hover:text-sky-700">{tag.name}</a>{else}{tag.name}{/if}</span>
+            {/foreach}
+        </div>
+        {/if}
+    </div>
+    {/if}
+    {/if}
+
+    {if entity_back_link_url and entity_view_context.show_back_link|default:entity_presentation_settings.single_show_nav}
+    <div class="pt-4">
+        <a href="{entity_back_link_url}" class="inline-flex items-center gap-1.5 text-sm font-medium text-sky-600 hover:text-sky-800 no-underline">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            {entity_back_link_label|default:'Back'}
+        </a>
+    </div>
+    {/if}
+
+</article>
+{/if}
+{/block}

@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{page_title} — CMS</title>
+    <!-- Rollback: replace the compiled stylesheet below with the previous Tailwind runtime script. -->
+    <link rel="stylesheet" href="/assets/tailwind/app.css">
+    <script defer src="https://unpkg.com/@alpinejs/collapse@3.14.3/dist/cdn.min.js"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.14.3/dist/cdn.min.js"></script>
+    <script defer src="{base_url}/assets/js/ikb-components.js"></script>
+    <style>
+        [x-cloak] { display: none !important; }
+
+        :root {
+            --cms-shell-bg: linear-gradient(180deg, #0f1f38 0%, #0c1830 52%, #081222 100%);
+            --cms-shell-border: rgba(148, 163, 184, 0.14);
+            --cms-shell-text: #e5eefc;
+            --cms-shell-muted: rgba(203, 213, 225, 0.72);
+            --cms-shell-active: rgba(59, 130, 246, 0.18);
+            --cms-panel-bg: rgba(255, 255, 255, 0.88);
+            --cms-panel-border: rgba(148, 163, 184, 0.2);
+        }
+
+        /* Second pass: improve overall legibility and contrast across admin surfaces. */
+        .cms-admin {
+            color: #1f2937;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+            background:
+                radial-gradient(circle at top center, rgba(59, 130, 246, 0.08), transparent 28%),
+                linear-gradient(180deg, #f9fbff 0%, #eef4fb 44%, #f6f8fc 100%);
+        }
+
+        .cms-admin main {
+            color: #1f2937;
+            line-height: 1.58;
+        }
+
+        .cms-admin main h1,
+        .cms-admin main h2,
+        .cms-admin main h3,
+        .cms-admin main h4 {
+            color: #111827;
+            letter-spacing: -0.01em;
+        }
+
+        .cms-admin main p,
+        .cms-admin main li,
+        .cms-admin main td {
+            color: #243041;
+        }
+
+        .cms-admin main .text-xs {
+            font-size: 0.79rem;
+        }
+
+        .cms-admin main .text-\[10px\] { font-size: 0.73rem !important; }
+        .cms-admin main .text-\[11px\] { font-size: 0.78rem !important; }
+
+        .cms-admin main .text-gray-400 { color: #5b6470 !important; }
+        .cms-admin main .text-gray-500 { color: #3f4752 !important; }
+        .cms-admin main .text-gray-600 { color: #2f3a46 !important; }
+        .cms-admin main .text-gray-700 { color: #1f2937 !important; }
+        .cms-admin main th.text-gray-500 { color: #334155 !important; }
+
+        .cms-admin header .text-gray-400 { color: #596273 !important; }
+        .cms-admin header .text-gray-500 { color: #3f4752 !important; }
+        .cms-admin header h1 {
+            color: #111827;
+            font-weight: 700;
+        }
+
+        .cms-admin aside .text-slate-300 { color: #d7deea !important; }
+        .cms-admin aside .text-slate-400 { color: #bfc9d8 !important; }
+        .cms-admin aside .text-slate-500 { color: #a4afc0 !important; }
+        .cms-admin aside a {
+            font-weight: 500;
+            line-height: 1.35;
+        }
+        .cms-admin aside nav > div > span {
+            font-size: 0.7rem;
+            letter-spacing: 0.08em;
+            color: #b7c2d3 !important;
+        }
+
+        .cms-admin main input,
+        .cms-admin main select,
+        .cms-admin main textarea {
+            color: #111827;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .cms-admin main input:focus,
+        .cms-admin main select:focus,
+        .cms-admin main textarea:focus {
+            border-color: #2563eb !important;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16) !important;
+            outline: none;
+        }
+
+        .cms-admin main label {
+            color: #374151;
+            font-weight: 600;
+        }
+
+        .cms-admin main .bg-gray-50 {
+            background-color: #f7f8fa;
+        }
+
+        .cms-admin main .border-gray-100 { border-color: #e3e8ef !important; }
+        .cms-admin main .border-gray-200 { border-color: #d4dbe5 !important; }
+        .cms-admin main .rounded-lg,
+        .cms-admin main .rounded-xl {
+            border-radius: 0.6rem;
+        }
+
+        .cms-admin .cms-shell {
+            background: transparent;
+        }
+
+        .cms-admin .cms-sidebar {
+            background: var(--cms-shell-bg);
+            border-right: 1px solid var(--cms-shell-border);
+            box-shadow: 18px 0 36px rgba(2, 6, 23, 0.24);
+        }
+
+        .cms-admin .cms-sidebar nav a {
+            border: 1px solid transparent;
+            border-radius: 14px;
+            color: var(--cms-shell-muted) !important;
+            transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .15s ease;
+        }
+
+        .cms-admin .cms-sidebar nav a:hover {
+            background: rgba(255,255,255,.05) !important;
+            color: var(--cms-shell-text) !important;
+            transform: translateX(1px);
+        }
+
+        .cms-admin .cms-sidebar nav a.bg-slate-800,
+        .cms-admin .cms-sidebar nav a.text-white {
+            background: linear-gradient(180deg, rgba(37, 99, 235, 0.28), rgba(37, 99, 235, 0.18)) !important;
+            border-color: rgba(96, 165, 250, 0.22) !important;
+            color: #ffffff !important;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 10px 18px rgba(2, 6, 23, 0.2);
+        }
+
+        .cms-admin .cms-sidebar nav > div > span {
+            color: rgba(191, 203, 222, 0.72) !important;
+        }
+
+        .cms-admin .cms-topbar {
+            background: rgba(255,255,255,.78);
+            backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+        }
+
+        .cms-admin .cms-topbar-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 0.9rem;
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            background: rgba(255,255,255,.82);
+            color: #64748b;
+            transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+        }
+
+        .cms-admin .cms-topbar-button:hover {
+            background: rgba(37,99,235,.08);
+            border-color: rgba(37,99,235,.18);
+            color: #1d4ed8;
+        }
+
+        .cms-admin .cms-search-trigger {
+            display: inline-flex;
+            align-items: center;
+            gap: .75rem;
+            min-width: min(30rem, 52vw);
+            padding: .8rem 1rem;
+            border-radius: 1rem;
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            background: rgba(255,255,255,.88);
+            color: #64748b;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.7);
+            transition: border-color .15s ease, box-shadow .15s ease, color .15s ease;
+        }
+
+        .cms-admin .cms-search-trigger:hover {
+            border-color: rgba(37,99,235,.24);
+            color: #334155;
+            box-shadow: 0 8px 20px rgba(37,99,235,.08);
+        }
+
+        .cms-admin .cms-main {
+            padding: 1.75rem 1.75rem 2rem;
+        }
+
+        .cms-admin--customizer .cms-main {
+            padding: 1.25rem 1.25rem 1.75rem;
+        }
+
+        .cms-admin--customizer .cms-sidebar {
+            box-shadow: 10px 0 28px rgba(2, 6, 23, 0.18);
+        }
+
+        .cms-admin .cms-avatar {
+            width: 2.25rem;
+            height: 2.25rem;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #1e40af, #2563eb);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .85rem;
+            font-weight: 700;
+            box-shadow: 0 8px 20px rgba(37,99,235,.22);
+        }
+
+        .cms-admin main input::placeholder,
+        .cms-admin main textarea::placeholder {
+            color: #6b7280;
+            opacity: 1;
+        }
+
+        /* ── Skip-to-content (Issue 5) ── */
+        .cms-skip {
+            position: absolute;
+            top: -100px;
+            left: 1rem;
+            background: #1d4ed8;
+            color: #fff;
+            padding: 0.625rem 1.25rem;
+            border-radius: 0 0 0.5rem 0.5rem;
+            z-index: 9999;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: top 150ms ease;
+        }
+        .cms-skip:focus {
+            top: 0;
+            outline: 3px solid #93c5fd;
+            outline-offset: 2px;
+        }
+
+        /* ── Sidebar collapse transition (Issue 6) ── */
+        .cms-sidebar {
+            overflow: hidden;
+            transition: width 200ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .cms-sidebar .cms-sidebar-inner {
+            min-width: 16rem;
+        }
+    </style>
+    {block head}{/block}
+</head>
+<body class="cms-admin min-h-screen {if current_page == 'customize'}cms-admin--customizer{/if}" x-data="{ sidebarOpen: {if current_page == 'customize'}false{else}true{/if}, mobileMenu: false }">
+    <a href="#cms-main-content" class="cms-skip">Skip to main content</a>
+    <div class="cms-shell flex min-h-screen items-stretch">
+
+        <!-- Sidebar -->
+        <aside class="cms-sidebar hidden lg:flex lg:flex-col text-white transition-all duration-200"
+               :class="sidebarOpen ? 'w-64' : 'w-20'">
+            <div class="flex items-center h-[72px] px-5 border-b border-white/10 shrink-0">
+                <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/10 shadow-lg shadow-black/10 shrink-0">
+                    <svg class="w-6 h-6 text-sky-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+                </div>
+                <div class="ml-3 min-w-0" x-show="sidebarOpen" x-cloak>
+                    <div class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-300/70">Kernel OS</div>
+                    <div class="font-bold text-base tracking-tight text-white">CMS</div>
+                </div>
+            </div>
+            <nav class="flex-1 py-3 px-2 space-y-0.5">
+                <a href="{base_url}/cms/admin" class="flex items-center px-3 py-2 rounded-md text-sm hover:bg-slate-800 {if current_page == 'dashboard'}bg-slate-800 text-white{else}text-slate-300{/if}">
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                    <span class="ml-3" x-show="sidebarOpen" x-cloak>Dashboard</span>
+                </a>
+                <div class="pt-3 pb-1 px-3" x-show="sidebarOpen" x-cloak>
+                    <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Content</span>
+                </div>
+                <a href="{base_url}/cms/admin/content?type=all" class="flex items-center px-3 py-2 rounded-md text-sm hover:bg-slate-800 {if current_page == 'content' || current_page == 'posts' || current_page == 'pages'}bg-slate-800 text-white{else}text-slate-300{/if}">
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    <span class="ml-3" x-show="sidebarOpen" x-cloak>All Content</span>
+                </a>
+                <a href="{base_url}/cms/admin/content-types" class="flex items-center px-3 py-2 rounded-md text-sm hover:bg-slate-800 {if current_page == 'content_types'}bg-slate-800 text-white{else}text-slate-300{/if}">
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 7h10M7 12h6m-6 5h10M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z"/></svg>
+                    <span class="ml-3" x-show="sidebarOpen" x-cloak>Entities</span>
+                </a>
+                <a href="{base_url}/cms/admin/categories" class="flex items-center px-3 py-2 rounded-md text-sm hover:bg-slate-800 {if current_page == 'categories'}bg-slate-800 text-white{else}text-slate-300{/if}">
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z"/></svg>
+                    <span class="ml-3" x-show="sidebarOpen" x-cloak>Collections</span>
+                </a>
+                <div class="pt-3 pb-1 px-3" x-show="sidebarOpen" x-cloak>
+                    <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Experience</span>
+                </div>
+                <a href="{base_url}/cms/admin/react-builder/create" class="flex items-center px-3 py-2 rounded-md text-sm hover:bg-slate-800 {if current_page == 'react_builder'}bg-slate-800 text-white{else}text-slate-300{/if}">
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5z"/></svg>
+                    <span class="ml-3" x-show="sidebarOpen" x-cloak>Page Builder</span>
+                </a>
+                <a href="{base_url}/cms/admin/customize" class="flex items-center px-3 py-2 rounded-md text-sm hover:bg-slate-800 {if current_page == 'customize'}bg-slate-800 text-white{else}text-slate-300{/if}">
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 21a4 4 0 01-4-4 4 4 0 014-4h1a1 1 0 001-1V4.5a1.5 1.5 0 013 0V7a1 1 0 001 1h1a4 4 0 014 4v1a4 4 0 01-4 4h-1a1 1 0 00-1 1v1a4 4 0 01-4 4z"/></svg>
+                    <span class="ml-3" x-show="sidebarOpen" x-cloak>Theme</span>
+                </a>
+                <a href="{base_url}/cms/admin/themes" class="flex items-center px-3 py-2 rounded-md text-sm hover:bg-slate-800 {if current_page == 'themes'}bg-slate-800 text-white{else}text-slate-300{/if}">
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                    <span class="ml-3" x-show="sidebarOpen" x-cloak>Theme Library</span>
+                </a>
+                <a href="{base_url}/cms/admin/menus" class="flex items-center px-3 py-2 rounded-md text-sm hover:bg-slate-800 {if current_page == 'menus'}bg-slate-800 text-white{else}text-slate-300{/if}">
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    <span class="ml-3" x-show="sidebarOpen" x-cloak>Navigation</span>
+                </a>
+                <a href="{base_url}/cms/admin/ai-automation" class="flex items-center px-3 py-2 rounded-md text-sm hover:bg-slate-800 {if current_page == 'ai_automation'}bg-slate-800 text-white{else}text-slate-300{/if}">
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 3v3m0 12v3m9-9h-3M6 12H3m14.5-5.5l-2 2m-7 7l-2 2m11 0l-2-2m-7-7l-2-2"/></svg>
+                    <span class="ml-3" x-show="sidebarOpen" x-cloak>AI Automation</span>
+                </a>
+                <div class="pt-3 pb-1 px-3" x-show="sidebarOpen" x-cloak>
+                    <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">System</span>
+                </div>
+                <a href="{base_url}/cms/admin/media" class="flex items-center px-3 py-2 rounded-md text-sm hover:bg-slate-800 {if current_page == 'media'}bg-slate-800 text-white{else}text-slate-300{/if}">
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    <span class="ml-3" x-show="sidebarOpen" x-cloak>Media Library</span>
+                </a>
+                <a href="{base_url}/cms/admin/modules" class="flex items-center px-3 py-2 rounded-md text-sm hover:bg-slate-800 {if current_page == 'modules'}bg-slate-800 text-white{else}text-slate-300{/if}">
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                    <span class="ml-3" x-show="sidebarOpen" x-cloak>Modules</span>
+                </a>
+                <a href="{base_url}/cms/admin/redirects" class="flex items-center px-3 py-2 rounded-md text-sm hover:bg-slate-800 {if current_page == 'redirects'}bg-slate-800 text-white{else}text-slate-300{/if}">
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg>
+                    <span class="ml-3" x-show="sidebarOpen" x-cloak>Routing</span>
+                </a>
+                <div class="pt-3 pb-1 px-3" x-show="sidebarOpen" x-cloak>
+                    <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Admin</span>
+                </div>
+                <a href="{base_url}/cms/admin/users" class="flex items-center px-3 py-2 rounded-md text-sm hover:bg-slate-800 {if current_page == 'users'}bg-slate-800 text-white{else}text-slate-300{/if}">
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                    <span class="ml-3" x-show="sidebarOpen" x-cloak>Users</span>
+                </a>
+                <a href="{base_url}/cms/admin/permissions" class="flex items-center px-3 py-2 rounded-md text-sm hover:bg-slate-800 {if current_page == 'permissions'}bg-slate-800 text-white{else}text-slate-300{/if}">
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                    <span class="ml-3" x-show="sidebarOpen" x-cloak>Permissions</span>
+                </a>
+                <a href="{base_url}/cms/admin/settings" class="flex items-center px-3 py-2 rounded-md text-sm hover:bg-slate-800 {if current_page == 'settings'}bg-slate-800 text-white{else}text-slate-300{/if}">
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    <span class="ml-3" x-show="sidebarOpen" x-cloak>Settings</span>
+                </a>
+                <a href="{base_url}/cms/admin/import-export" class="flex items-center px-3 py-2 rounded-md text-sm hover:bg-slate-800 {if current_page == 'import_export'}bg-slate-800 text-white{else}text-slate-300{/if}">
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+                    <span class="ml-3" x-show="sidebarOpen" x-cloak>Import / Export</span>
+                </a>
+                {if ext_nav_items && ext_nav_items | count > 0}
+                {foreach ext_nav_items as enav}
+                {if enav.section}
+                <div x-data="{ open: false }" class="pt-2">
+                    <button @click="open = !open" class="flex items-center justify-between w-full px-3 py-2 rounded-md text-sm hover:bg-slate-800 text-slate-300 transition-colors" x-show="sidebarOpen" x-cloak>
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{enav.label}</span>
+                        <svg class="w-3.5 h-3.5 text-slate-500 transition-transform duration-200" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    {if enav.children}
+                    <div x-show="open" x-collapse x-cloak class="space-y-px">
+                    {foreach enav.children as child}
+                    <a href="{child.url}" class="flex items-center px-3 py-1.5 pl-5 rounded-md text-sm hover:bg-slate-800 {if current_page == child.active_key}bg-slate-800 text-white{else}text-slate-300{/if}">
+                        {if child.icon}<span class="w-5 h-5 shrink-0 flex items-center justify-center text-xs">{child.icon}</span>{else}<svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>{/if}
+                        <span class="ml-3" x-show="sidebarOpen" x-cloak>{child.label}</span>
+                    </a>
+                    {/foreach}
+                    </div>
+                    {/if}
+                </div>
+                {else}
+                {if loop.first}
+                <div class="pt-3 pb-1 px-3" x-show="sidebarOpen" x-cloak>
+                    <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Extensions</span>
+                </div>
+                {/if}
+                <a href="{enav.url}" class="flex items-center px-3 py-2 rounded-md text-sm hover:bg-slate-800 {if current_page == enav.active_key}bg-slate-800 text-white{else}text-slate-300{/if}">
+                    {if enav.icon}<span class="w-5 h-5 shrink-0 flex items-center justify-center text-xs">{enav.icon}</span>{else}<svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>{/if}
+                    <span class="ml-3" x-show="sidebarOpen" x-cloak>{enav.label}</span>
+                </a>
+                {/if}
+                {/foreach}
+                {/if}
+            </nav>
+            <div class="border-t border-white/10 px-3 py-4 shrink-0">
+                <a href="{base_url}/cms" target="_blank" class="flex items-center px-3 py-2 rounded-md text-sm text-slate-400 hover:text-white hover:bg-slate-800">
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                    <span class="ml-3" x-show="sidebarOpen" x-cloak>View Site</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Mobile sidebar overlay -->
+        <div x-show="mobileMenu" x-cloak class="fixed inset-0 z-40 lg:hidden" @click="mobileMenu=false">
+            <div class="fixed inset-0 bg-black/50"></div>
+            <aside class="fixed inset-y-0 left-0 w-60 bg-slate-900 text-white z-50 overflow-y-auto">
+                <div class="flex items-center justify-between h-14 px-4 border-b border-slate-700/50">
+                    <div class="flex items-center">
+                        <svg class="w-6 h-6 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+                        <span class="ml-2 font-bold text-sm">CMS</span>
+                    </div>
+                    <button @click="mobileMenu=false" class="text-slate-400 hover:text-white">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <nav class="py-3 px-2 space-y-0.5">
+                    <a href="{base_url}/cms/admin" class="flex items-center px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-slate-800">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                        <span class="ml-3">Dashboard</span>
+                    </a>
+                    <div class="px-3 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Content</div>
+                    <a href="{base_url}/cms/admin/content?type=all" class="flex items-center px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-slate-800">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                        <span class="ml-3">All Content</span>
+                    </a>
+                    <a href="{base_url}/cms/admin/content-types" class="flex items-center px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-slate-800">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 7h10M7 12h6m-6 5h10M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z"/></svg>
+                        <span class="ml-3">Entities</span>
+                    </a>
+                    <a href="{base_url}/cms/admin/categories" class="flex items-center px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-slate-800">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z"/></svg>
+                        <span class="ml-3">Collections</span>
+                    </a>
+                    <div class="px-3 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Experience</div>
+                    <a href="{base_url}/cms/admin/react-builder/create" class="flex items-center px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-slate-800">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5z"/></svg>
+                        <span class="ml-3">Page Builder</span>
+                    </a>
+                    <a href="{base_url}/cms/admin/customize" class="flex items-center px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-slate-800">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 21a4 4 0 01-4-4 4 4 0 014-4h1a1 1 0 001-1V4.5a1.5 1.5 0 013 0V7a1 1 0 001 1h1a4 4 0 014 4v1a4 4 0 01-4 4h-1a1 1 0 00-1 1v1a4 4 0 01-4 4z"/></svg>
+                        <span class="ml-3">Theme</span>
+                    </a>
+                    <a href="{base_url}/cms/admin/themes" class="flex items-center px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-slate-800">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                        <span class="ml-3">Theme Library</span>
+                    </a>
+                    <a href="{base_url}/cms/admin/menus" class="flex items-center px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-slate-800">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                        <span class="ml-3">Navigation</span>
+                    </a>
+                    <a href="{base_url}/cms/admin/ai-automation" class="flex items-center px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-slate-800">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 3v3m0 12v3m9-9h-3M6 12H3m14.5-5.5l-2 2m-7 7l-2 2m11 0l-2-2m-7-7l-2-2"/></svg>
+                        <span class="ml-3">AI Automation</span>
+                    </a>
+                    <div class="px-3 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">System</div>
+                    <a href="{base_url}/cms/admin/media" class="flex items-center px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-slate-800">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        <span class="ml-3">Media Library</span>
+                    </a>
+                    <a href="{base_url}/cms/admin/modules" class="flex items-center px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-slate-800">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                        <span class="ml-3">Modules</span>
+                    </a>
+                    <a href="{base_url}/cms/admin/redirects" class="flex items-center px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-slate-800">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg>
+                        <span class="ml-3">Routing</span>
+                    </a>
+                    <div class="px-3 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Admin</div>
+                    <a href="{base_url}/cms/admin/users" class="flex items-center px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-slate-800">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                        <span class="ml-3">Users</span>
+                    </a>
+                    <a href="{base_url}/cms/admin/permissions" class="flex items-center px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-slate-800">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                        <span class="ml-3">Permissions</span>
+                    </a>
+                    <a href="{base_url}/cms/admin/settings" class="flex items-center px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-slate-800">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        <span class="ml-3">Settings</span>
+                    </a>
+                    {if ext_nav_items && ext_nav_items | count > 0}
+                    {foreach ext_nav_items as menav}
+                    {if menav.section}
+                    <div x-data="{ open: false }" class="pt-2">
+                        <button @click="open = !open" class="flex items-center justify-between w-full px-3 py-2 rounded-md text-sm hover:bg-slate-800 text-slate-300 transition-colors">
+                            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{menav.label}</span>
+                            <svg class="w-3.5 h-3.5 text-slate-500 transition-transform duration-200" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                        {if menav.children}
+                        <div x-show="open" x-collapse x-cloak class="space-y-px">
+                        {foreach menav.children as mchild}
+                        <a href="{mchild.url}" class="flex items-center px-3 py-1.5 pl-5 rounded-md text-sm text-slate-300 hover:bg-slate-800">
+                            {if mchild.icon}<span class="w-5 h-5 shrink-0 flex items-center justify-center text-xs">{mchild.icon}</span>{else}<svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>{/if}
+                            <span class="ml-3">{mchild.label}</span>
+                        </a>
+                        {/foreach}
+                        </div>
+                        {/if}
+                    </div>
+                    {else}
+                    <a href="{menav.url}" class="flex items-center px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-slate-800">
+                        {if menav.icon}<span class="w-5 h-5 shrink-0 flex items-center justify-center text-xs">{menav.icon}</span>{else}<svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>{/if}
+                        <span class="ml-3">{menav.label}</span>
+                    </a>
+                    {/if}
+                    {/foreach}
+                    {/if}
+                </nav>
+            </aside>
+        </div>
+
+        <!-- Main content area -->
+        <div class="flex-1 flex min-w-0 flex-col">
+            <!-- Top header -->
+            <header class="cms-topbar h-[72px] flex items-center justify-between px-4 lg:px-6 shrink-0">
+                <div class="flex items-center gap-3">
+                    <button class="cms-topbar-button" @click="if (window.innerWidth >= 1024) { sidebarOpen = !sidebarOpen; } else { mobileMenu = true; }" aria-label="Toggle navigation">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    </button>
+                    {if current_page == 'customize'}
+                    <div class="hidden md:flex items-center gap-3 rounded-2xl border border-slate-200 bg-white/88 px-4 py-2 shadow-sm shadow-slate-200/30">
+                        <span class="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-sky-50 text-sky-700">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
+                        </span>
+                        <div class="leading-tight">
+                            <div class="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">Customizer Focus Mode</div>
+                            <div class="text-sm font-medium text-slate-700">Use the local studio toolbar to switch sections and preview context.</div>
+                        </div>
+                    </div>
+                    {else}
+                    <button @click="$dispatch('cms-search-open')" class="cms-search-trigger hidden md:inline-flex text-left" title="Ctrl+K">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        <span class="text-sm">Search content, media, users, modules...</span>
+                        <span class="ml-auto inline-flex items-center rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-400">⌘ K</span>
+                    </button>
+                    {/if}
+                </div>
+                <div class="flex items-center gap-3">
+                    {if current_page != 'customize'}
+                    <a href="{base_url}/cms/admin/content/create?type=post" class="hidden md:inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white/85 px-4 py-2 text-sm font-medium text-slate-700 shadow-sm shadow-slate-200/40 transition-colors hover:border-sky-200 hover:bg-sky-50 hover:text-sky-700">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m7-7H5"/></svg>
+                        Quick Create
+                    </a>
+                    <button class="cms-topbar-button hidden sm:inline-flex" type="button" aria-label="Notifications">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                    </button>
+                    {/if}
+                    <div class="hidden sm:flex items-center gap-3 rounded-2xl border border-slate-200 bg-white/82 px-3 py-2 shadow-sm shadow-slate-200/40">
+                        <span class="cms-avatar">A</span>
+                        <div class="leading-tight">
+                            <div class="text-sm font-semibold text-slate-800">{cms_user_display}</div>
+                            <div class="text-xs text-slate-400">{cms_user_role}</div>
+                        </div>
+                    </div>
+                    <a href="{base_url}/auth/logout" class="text-sm text-gray-400 hover:text-gray-600">Logout</a>
+                </div>
+            </header>
+
+            <!-- Breadcrumbs -->
+            {if breadcrumbs && breadcrumbs | count > 1}
+            <nav class="px-4 lg:px-6 pt-3 pb-0">
+                <ol class="flex items-center gap-1.5 text-xs text-gray-400">
+                    {foreach breadcrumbs as crumb}
+                    {if !crumb.__first}<li><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></li>{/if}
+                    <li>{if crumb.url}<a href="{crumb.url}" class="hover:text-gray-700 transition-colors">{crumb.label}</a>{else}<span class="text-gray-600 font-medium">{crumb.label}</span>{/if}</li>
+                    {/foreach}
+                </ol>
+            </nav>
+            {/if}
+
+            <!-- Page content -->
+            <main id="cms-main-content" tabindex="-1" class="cms-main flex-1 min-w-0">
+                {block content}{/block}
+            </main>
+        </div>
+    </div>
+
+    <!-- Toast notifications -->
+    <div id="cms-toast" class="fixed bottom-4 right-4 z-50" x-data="cmsToast()" @cms-toast.window="show($event.detail)">
+        <template x-if="visible">
+            <div class="px-4 py-3 rounded-lg shadow-lg text-sm font-medium text-white transition-all"
+                 :class="type === 'error' ? 'bg-red-600' : 'bg-emerald-600'"
+                 x-text="message" x-transition></div>
+        </template>
+    </div>
+
+    <!-- Command Palette / Quick Search -->
+    <div x-data="cmsCommandPalette()" @cms-search-open.window="open()" @keydown.window="handleGlobalKey($event)" x-show="isOpen" x-cloak class="fixed inset-0 z-[60]" @click.self="close()">
+        <div class="fixed inset-0 bg-black/40 backdrop-blur-sm" x-show="isOpen" x-transition.opacity></div>
+        <div class="fixed top-[15%] left-1/2 -translate-x-1/2 w-full max-w-lg" x-show="isOpen" x-transition>
+            <div class="bg-white rounded-xl shadow-2xl border border-gray-200 overflow-hidden">
+                <div class="flex items-center gap-3 px-4 py-3 border-b border-gray-100">
+                    <svg class="w-5 h-5 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    <input x-ref="searchInput" type="text" x-model="query" @input.debounce.300ms="search()" @keydown.escape="close()" @keydown.arrow-down.prevent="selectNext()" @keydown.arrow-up.prevent="selectPrev()" @keydown.enter.prevent="go()" placeholder="Search content, pages, actions…" class="flex-1 text-sm border-0 focus:ring-0 p-0 placeholder:text-gray-400">
+                    <kbd class="px-1.5 py-0.5 text-[10px] font-mono text-gray-400 bg-gray-100 border border-gray-200 rounded">ESC</kbd>
+                </div>
+                <div class="max-h-[320px] overflow-y-auto" x-show="results.length > 0 || loading">
+                    <div x-show="loading" class="px-4 py-6 text-center text-xs text-gray-400">Searching…</div>
+                    <template x-for="(r, i) in results" :key="i">
+                        <a :href="r.url" class="flex items-center gap-3 px-4 py-2.5 text-sm transition-colors no-underline" :class="selectedIdx === i ? 'bg-sky-50 text-sky-700' : 'text-gray-700 hover:bg-gray-50'" @mouseenter="selectedIdx = i">
+                            <span class="inline-flex items-center justify-center w-6 h-6 rounded bg-gray-100 text-[10px] font-semibold uppercase shrink-0" :class="selectedIdx === i ? 'bg-sky-100 text-sky-600' : 'text-gray-400'" x-text="r.type ? r.type.charAt(0) : '?'"></span>
+                            <span class="flex-1 truncate" x-text="r.title"></span>
+                            <span class="text-[11px] text-gray-400 shrink-0" x-text="r.type"></span>
+                        </a>
+                    </template>
+                </div>
+                <div x-show="query.length > 0 && !loading && results.length === 0" class="px-4 py-6 text-center text-xs text-gray-400">No results found.</div>
+                <div x-show="query.length === 0 && !loading" class="px-4 py-3 border-t border-gray-100">
+                    <p class="text-[11px] text-gray-400 mb-2">Quick actions</p>
+                    <div class="flex flex-wrap gap-1.5">
+                        <a href="{base_url}/cms/admin/content/create?type=post" class="px-2.5 py-1 text-xs bg-gray-50 border border-gray-200 rounded-md hover:bg-sky-50 hover:border-sky-200 hover:text-sky-700 transition-colors no-underline text-gray-600">+ New Post</a>
+                        <a href="{base_url}/cms/admin/content/create?type=page" class="px-2.5 py-1 text-xs bg-gray-50 border border-gray-200 rounded-md hover:bg-sky-50 hover:border-sky-200 hover:text-sky-700 transition-colors no-underline text-gray-600">+ New Page</a>
+                        <a href="{base_url}/cms/admin/react-builder/create" class="px-2.5 py-1 text-xs bg-gray-50 border border-gray-200 rounded-md hover:bg-sky-50 hover:border-sky-200 hover:text-sky-700 transition-colors no-underline text-gray-600">Page Builder</a>
+                        <a href="{base_url}/cms/admin/media" class="px-2.5 py-1 text-xs bg-gray-50 border border-gray-200 rounded-md hover:bg-sky-50 hover:border-sky-200 hover:text-sky-700 transition-colors no-underline text-gray-600">Media Library</a>
+                        <a href="{base_url}/cms/admin/settings" class="px-2.5 py-1 text-xs bg-gray-50 border border-gray-200 rounded-md hover:bg-sky-50 hover:border-sky-200 hover:text-sky-700 transition-colors no-underline text-gray-600">Settings</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var CMS_BASE = '{base_url}';
+        var CMS_CSRF = '{csrf_token}';
+
+        function cmsToast() {
+            return {
+                visible: false, message: '', type: 'success',
+                show(detail) {
+                    this.message = detail.message || 'Done';
+                    this.type = detail.type || 'success';
+                    this.visible = true;
+                    setTimeout(() => { this.visible = false; }, 3000);
+                }
+            };
+        }
+        function toast(message, type) {
+            window.dispatchEvent(new CustomEvent('cms-toast', { detail: { message, type: type || 'success' } }));
+        }
+
+        function cmsCommandPalette() {
+            return {
+                isOpen: false,
+                query: '',
+                results: [],
+                loading: false,
+                selectedIdx: 0,
+                open() {
+                    this.isOpen = true;
+                    this.query = '';
+                    this.results = [];
+                    this.selectedIdx = 0;
+                    this.$nextTick(() => this.$refs.searchInput && this.$refs.searchInput.focus());
+                },
+                close() { this.isOpen = false; this.query = ''; this.results = []; },
+                handleGlobalKey(e) {
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                        e.preventDefault();
+                        this.isOpen ? this.close() : this.open();
+                    }
+                },
+                selectNext() { this.selectedIdx = Math.min(this.selectedIdx + 1, this.results.length - 1); },
+                selectPrev() { this.selectedIdx = Math.max(this.selectedIdx - 1, 0); },
+                go() {
+                    if (this.results[this.selectedIdx]) {
+                        window.location.href = this.results[this.selectedIdx].url;
+                    }
+                },
+                async search() {
+                    const q = this.query.trim();
+                    if (q.length < 2) { this.results = []; return; }
+                    this.loading = true;
+                    try {
+                        const res = await fetch(CMS_BASE + '/api/v1/cms/content?q=' + encodeURIComponent(q) + '&limit=10', {
+                            headers: { 'X-CSRF-TOKEN': CMS_CSRF }
+                        });
+                        const data = await res.json();
+                        if (data.ok && Array.isArray(data.data)) {
+                            this.results = data.data.map(r => ({
+                                title: r.title || '(untitled)',
+                                type: r.type || 'post',
+                                url: CMS_BASE + '/cms/admin/content/edit/' + r.id,
+                            }));
+                        } else { this.results = []; }
+                    } catch (e) { this.results = []; }
+                    this.loading = false;
+                    this.selectedIdx = 0;
+                },
+            };
+        }
+    </script>
+    {block scripts}{/block}
+</body>
+</html>

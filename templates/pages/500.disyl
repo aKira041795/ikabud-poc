@@ -1,0 +1,19 @@
+{extends "layouts/app.disyl"}
+{block content}
+{include "partials/kernel-error.disyl" with {
+ error_status: 500,
+ error_surface_class: 'kernel-500',
+ error_label: 'Server Error',
+ error_title: 'Something went wrong on our side.',
+ error_copy: 'This screen could not finish its work. The error was recorded, and no internal error details are shown here.',
+ error_action_label: 'Try again',
+ error_action_url: base_url|default:'/',
+ error_reload_action: true,
+ error_secondary_label: 'Open home',
+ error_secondary_url: base_url|default:'/',
+ guidance_title: 'Retry once, then ask for help',
+ guidance_copy: 'Check whether your change was saved before submitting it again. If this repeats, share the time and screen with an administrator.',
+ base_url: base_url|default:'',
+ asset_base_url: asset_base_url|default:''
+}}
+{/block}

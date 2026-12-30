@@ -1,0 +1,114 @@
+{extends "layouts/workspaces.disyl"}
+{block header_identity}
+        <div class="ws-identity" title="Signed in with {workspace_actor.source_label}">
+            <span class="ws-avatar" aria-hidden="true">{workspace_actor.initials}</span>
+            <span class="ws-who">
+                <span class="ws-name">{workspace_actor.name}</span>
+                <span class="ws-role">{workspace_actor.role_label} · {workspace_actor.source_label}</span>
+            </span>
+        </div>
+{/block}
+{block header_links}
+        <a class="ws-toplink" href="{workspace_base}/workspaces/work">Work <span class="ws-nav-count" data-ws-open-count>{workspace_nav_open_count}</span></a>
+        <a class="ws-toplink" href="{workspace_base}/workspaces/access">Access</a>
+        <a class="ws-signout" href="{workspace_base}/workspaces/logout">Sign out of Workspaces</a>
+        <span class="ws-session-hint">Connected applications keep their own sessions until you sign out there.</span>
+{/block}
+{block content}
+<main class="ws-main" id="ws-main">
+    {if workspace_error}
+    <div class="ws-notice ws-notice-error" role="alert"><svg class="ws-notice-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 6v5M10 14h.01"/><circle cx="10" cy="10" r="8"/></svg><span>{workspace_error}</span></div>
+    {/if}
+    {include "partials/workspaces-tabs.disyl"}
+    {if workspace_tiles | count > 0}
+    <div class="ws-section-head ws-section-head-lg">
+        <h1 class="ws-heading-lg">Your workspace</h1>
+        <span class="ws-count-chip">{workspace_tile_count}</span>
+        <a class="ws-refresh" href="{workspace_base}/workspaces">Refresh</a>
+    </div>
+    <p class="ws-hint">Each card is what that application reports for your account. View all opens its own view with the full detail.</p>
+    {foreach workspace_tile_groups as group}
+    {if group.section}<div class="ws-group"><h2 class="ws-group-heading">{group.section}</h2><div class="ws-cards">{else}<div class="ws-cards">{/if}
+        {foreach group.tiles as tile}
+        <article class="ws-card" data-workspace-module="{tile.module}" data-accent="{tile.accent}" data-status="{tile.status}">
+            <header class="ws-card-head">
+                <span class="ws-card-icon" aria-hidden="true">
+                    {if tile.icon == 'ledger'}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M4 5.5V18.5"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
+                    {/if}
+                    {if tile.icon == 'warehouse'}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l9-5 9 5v12"/><path d="M7 21v-7h10v7"/><path d="M7 17h10"/></svg>
+                    {/if}
+                    {if tile.icon == 'attendance'}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    {/if}
+                    {if tile.icon == 'generic'}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                    {/if}
+                </span>
+                <span class="ws-card-app">{tile.label}</span>
+                {if tile.open_count > 0}<span class="ws-tile-count" data-ws-tile-count>{tile.open_count}</span>{/if}
+            </header>
+            {if tile.as_of_label}<p class="ws-as-of">As of {tile.as_of_label}</p>{/if}
+            {if tile.status == 'ok'}
+                {if tile.items | count > 0}
+                <p class="ws-card-count">{tile.items | count} {if tile.items | count == 1}concern{else}concerns{/if}</p>
+                <ul class="ws-card-concerns">
+                    {foreach tile.items as item}
+                    <li class="ws-card-concern" data-severity="{item.severity}">
+                        <span class="ws-card-concern-mark" aria-hidden="true"></span>
+                        <span class="ws-card-headline">{if item.headline}{item.headline}{else}{item.label}{/if}</span>
+                    </li>
+                    {/foreach}
+                </ul>
+                {else}
+                <p class="ws-card-quiet">{tile.description}</p>
+                {/if}
+                <a class="ws-card-action" href="{workspace_base}/workspaces/module/{tile.module}">View all</a>
+            {/if}
+            {if tile.status == 'not_connected'}
+                <p class="ws-card-quiet">Not connected — connect this application's account to see its open work here.</p>
+                <a class="ws-card-action" href="{workspace_base}/workspaces/connect/{tile.module}">Connect {tile.label}</a>
+            {/if}
+            {if tile.status == 'unavailable'}
+                <p class="ws-card-quiet">Could not load right now. The application still opens normally.</p>
+            {/if}
+            <footer class="ws-card-foot">
+                <a class="ws-card-open" href="{tile.url}" target="_blank" rel="noopener noreferrer">Open {tile.label} <span class="ws-tile-arrow" aria-hidden="true">↗</span></a>
+            </footer>
+        </article>
+        {/foreach}
+    </div>{if group.section}</div>{/if}
+    {/foreach}
+    {if workspace_hidden_count > 0}
+    <div class="ws-hidden-info">{workspace_hidden_count} application(s) are hidden from your workspace. <a href="{workspace_base}/workspaces/access">Manage access</a></div>
+    {/if}
+    <p class="ws-launch-hint">"Open application" leaves Workspaces and uses that application's own sign-in.</p>
+    {else}
+    {if workspace_empty_reason == 'all_hidden'}
+    <div class="ws-empty">
+        <svg class="ws-empty-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="7" y="7" width="13" height="13" rx="2"/><rect x="28" y="7" width="13" height="13" rx="2"/><rect x="7" y="28" width="13" height="13" rx="2"/><rect x="28" y="28" width="13" height="13" rx="2"/></svg>
+        <h1>All applications are hidden</h1>
+        <p>Applications connected to this organization are hidden from your workspace. Choose which applications appear in your workspace.</p>
+        <div class="ws-empty-actions"><a class="ws-btn ws-btn-primary" href="{workspace_base}/workspaces/access">Manage access</a></div>
+    </div>
+    {/if}
+    {if workspace_empty_reason == 'none_connected'}
+    <div class="ws-empty">
+        <svg class="ws-empty-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="7" y="7" width="13" height="13" rx="2"/><rect x="28" y="7" width="13" height="13" rx="2"/><rect x="7" y="28" width="13" height="13" rx="2"/><rect x="28" y="28" width="13" height="13" rx="2"/></svg>
+        <h1>No applications are connected</h1>
+        <p>No applications are connected to this organization yet. An application appears here once it is activated for the organization.</p>
+        <div class="ws-empty-actions"><a class="ws-btn ws-btn-primary" href="{workspace_base}/workspaces">Refresh applications</a></div>
+    </div>
+    {/if}
+    {if workspace_empty_reason == 'no_tenant'}
+    <div class="ws-empty">
+        <svg class="ws-empty-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="7" y="7" width="13" height="13" rx="2"/><rect x="28" y="7" width="13" height="13" rx="2"/><rect x="7" y="28" width="13" height="13" rx="2"/><rect x="28" y="28" width="13" height="13" rx="2"/></svg>
+        <h1>No organization is bound to this address</h1>
+        <p>Open Workspaces from your organization's own address to see its connected applications.</p>
+        <div class="ws-empty-actions"><a class="ws-btn ws-btn-primary" href="{workspace_base}/workspaces/logout">Sign out</a></div>
+    </div>
+    {/if}
+    {/if}
+</main>
+{/block}

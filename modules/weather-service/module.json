@@ -1,0 +1,397 @@
+{
+  "license": "MIT",
+  "id": "weather-service",
+  "type": "service-module",
+  "name": "Weather Service",
+  "version": "1.0.0",
+  "description": "Polyglot weather information service (Python). Proves the Kernel OS capability bus can dispatch to non-PHP runtimes via ServiceProxy.",
+  "author": "Ikabud",
+  "service": {
+    "runtime": "python",
+    "endpoint": "http://127.0.0.1:9002",
+    "health_check": "/health",
+    "protocol": "http+json",
+    "timeout_ms": 10000,
+    "retry": {
+      "max_attempts": 2,
+      "backoff_ms": 500,
+      "backoff_multiplier": 1.5
+    },
+    "circuit_breaker": {
+      "failure_threshold": 3,
+      "cooldown_seconds": 30,
+      "half_open_max_requests": 1
+    }
+  },
+  "capabilities": {
+    "exposes": [
+      {
+        "id": "weather.current@1",
+        "priority": 100,
+        "modes": [
+          "first"
+        ],
+        "description": "Get current weather for a city",
+        "schema": {
+          "input": {
+            "type": "object",
+            "required": [
+              "city"
+            ],
+            "properties": {
+              "city": {
+                "type": "string",
+                "description": "City name or lat,lon coordinates"
+              }
+            }
+          },
+          "output": {
+            "type": "object",
+            "properties": {
+              "city": {
+                "type": "string"
+              },
+              "temperature_c": {
+                "type": "number"
+              },
+              "condition": {
+                "type": "string"
+              },
+              "humidity": {
+                "type": "number"
+              },
+              "wind_kph": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "weather.forecast@1",
+        "priority": 100,
+        "modes": [
+          "first"
+        ],
+        "description": "Get 3-day forecast for a city",
+        "schema": {
+          "input": {
+            "type": "object",
+            "required": [
+              "city"
+            ],
+            "properties": {
+              "city": {
+                "type": "string"
+              },
+              "days": {
+                "type": "integer",
+                "default": 3
+              }
+            }
+          },
+          "output": {
+            "type": "object",
+            "properties": {
+              "city": {
+                "type": "string"
+              },
+              "forecast": {
+                "type": "array"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "entity_sources": {
+    "weather": {
+      "qualifiers": {
+        "forecast": {
+          "capability": "weather.forecast@1",
+          "result_path": "forecast"
+        },
+        "current": {
+          "capability": "weather.current@1"
+        }
+      },
+      "get_capability": "weather.current@1",
+      "default_view": "card_grid",
+      "views": {
+        "card": {
+          "fields": [
+            "city",
+            "temperature_c",
+            "condition",
+            "humidity",
+            "wind_kph",
+            "feels_like_c",
+            "source"
+          ],
+          "limit": 1,
+          "empty_state": "Enter a city to see current weather.",
+          "error_state": "Weather service is temporarily unavailable.",
+          "field_contracts": {
+            "city": { "label": "City" },
+            "temperature_c": { "label": "Temperature (°C)" },
+            "condition": { "label": "Condition" },
+            "humidity": { "label": "Humidity (%)" },
+            "wind_kph": { "label": "Wind (km/h)" },
+            "feels_like_c": { "label": "Feels like (°C)" },
+            "source": { "label": "Source" }
+          },
+          "conditional_classes": [
+            { "when": "temperature_c >= 38", "class": "weather-tone--hot" },
+            { "when": "temperature_c >= 30 && temperature_c < 38", "class": "weather-tone--warm" },
+            { "when": "temperature_c >= 18 && temperature_c < 30", "class": "weather-tone--mild" },
+            { "when": "temperature_c >= 5 && temperature_c < 18", "class": "weather-tone--cool" },
+            { "when": "temperature_c < 5", "class": "weather-tone--cold" }
+          ],
+          "style_model": {
+            "enabled": true,
+            "field": "temperature_c",
+            "fields": ["temperature_c"],
+            "unit": "°C",
+            "intent": "Map each temperature to exactly one thermal-comfort tone. Mild means comfortable weather; extreme heat must be clearly distinct. Outer bounds must cover every possible temperature, including negatives, with no gaps or overlaps.",
+            "palette": [
+              { "class": "weather-tone--cold", "meaning": "cold / near freezing" },
+              { "class": "weather-tone--cool", "meaning": "cool" },
+              { "class": "weather-tone--mild", "meaning": "mild / comfortable" },
+              { "class": "weather-tone--warm", "meaning": "warm" },
+              { "class": "weather-tone--hot", "meaning": "hot / extreme heat" }
+            ],
+            "sample_values": [2, 12, 24, 33, 39],
+            "max_rules": 5,
+            "coverage": "partition",
+            "cache_ttl_seconds": 86400
+          }
+        },
+        "detailed": {
+          "fields": [
+            "city",
+            "temperature_c",
+            "condition",
+            "humidity",
+            "wind_kph",
+            "feels_like_c",
+            "source"
+          ],
+          "limit": 1,
+          "empty_state": "No weather data.",
+          "error_state": "Weather service is temporarily unavailable.",
+          "field_contracts": {
+            "city": { "label": "City" },
+            "temperature_c": { "label": "Temperature (°C)" },
+            "condition": { "label": "Condition" },
+            "humidity": { "label": "Humidity (%)" },
+            "wind_kph": { "label": "Wind (km/h)" },
+            "feels_like_c": { "label": "Feels like (°C)" },
+            "source": { "label": "Source" }
+          },
+          "conditional_classes": [
+            { "when": "temperature_c >= 38", "class": "weather-tone--hot" },
+            { "when": "temperature_c >= 30 && temperature_c < 38", "class": "weather-tone--warm" },
+            { "when": "temperature_c >= 18 && temperature_c < 30", "class": "weather-tone--mild" },
+            { "when": "temperature_c >= 5 && temperature_c < 18", "class": "weather-tone--cool" },
+            { "when": "temperature_c < 5", "class": "weather-tone--cold" }
+          ],
+          "style_model": {
+            "enabled": true,
+            "field": "temperature_c",
+            "fields": ["temperature_c"],
+            "unit": "°C",
+            "intent": "Map each temperature to exactly one thermal-comfort tone. Mild means comfortable weather; extreme heat must be clearly distinct. Outer bounds must cover every possible temperature, including negatives, with no gaps or overlaps.",
+            "palette": [
+              { "class": "weather-tone--cold", "meaning": "cold / near freezing" },
+              { "class": "weather-tone--cool", "meaning": "cool" },
+              { "class": "weather-tone--mild", "meaning": "mild / comfortable" },
+              { "class": "weather-tone--warm", "meaning": "warm" },
+              { "class": "weather-tone--hot", "meaning": "hot / extreme heat" }
+            ],
+            "sample_values": [2, 12, 24, 33, 39],
+            "max_rules": 5,
+            "coverage": "partition",
+            "cache_ttl_seconds": 86400
+          }
+        },
+        "table": {
+          "fields": [
+            "city",
+            "temperature_c",
+            "condition",
+            "humidity",
+            "wind_kph",
+            "feels_like_c",
+            "source"
+          ],
+          "limit": 1,
+          "empty_state": "Enter a city to see current weather.",
+          "error_state": "Weather service is temporarily unavailable.",
+          "field_contracts": {
+            "city": { "label": "City" },
+            "temperature_c": { "label": "Temperature (°C)" },
+            "condition": { "label": "Condition" },
+            "humidity": { "label": "Humidity (%)" },
+            "wind_kph": { "label": "Wind (km/h)" },
+            "feels_like_c": { "label": "Feels like (°C)" },
+            "source": { "label": "Source" }
+          },
+          "conditional_classes": [
+            { "when": "temperature_c >= 38", "class": "weather-tone--hot" },
+            { "when": "temperature_c >= 30 && temperature_c < 38", "class": "weather-tone--warm" },
+            { "when": "temperature_c >= 18 && temperature_c < 30", "class": "weather-tone--mild" },
+            { "when": "temperature_c >= 5 && temperature_c < 18", "class": "weather-tone--cool" },
+            { "when": "temperature_c < 5", "class": "weather-tone--cold" }
+          ],
+          "style_model": {
+            "enabled": true,
+            "field": "temperature_c",
+            "fields": ["temperature_c"],
+            "unit": "°C",
+            "intent": "Map each temperature to exactly one thermal-comfort tone. Mild means comfortable weather; extreme heat must be clearly distinct. Outer bounds must cover every possible temperature, including negatives, with no gaps or overlaps.",
+            "palette": [
+              { "class": "weather-tone--cold", "meaning": "cold / near freezing" },
+              { "class": "weather-tone--cool", "meaning": "cool" },
+              { "class": "weather-tone--mild", "meaning": "mild / comfortable" },
+              { "class": "weather-tone--warm", "meaning": "warm" },
+              { "class": "weather-tone--hot", "meaning": "hot / extreme heat" }
+            ],
+            "sample_values": [2, 12, 24, 33, 39],
+            "max_rules": 5,
+            "coverage": "partition",
+            "cache_ttl_seconds": 86400
+          }
+        },
+        "card_grid": {
+          "fields": [
+            "date",
+            "high_c",
+            "low_c",
+            "condition"
+          ],
+          "limit": 5,
+          "empty_state": "No forecast data.",
+          "error_state": "Weather service is temporarily unavailable.",
+          "field_contracts": {
+            "date": { "label": "Date" },
+            "high_c": { "label": "High (°C)" },
+            "low_c": { "label": "Low (°C)" },
+            "condition": { "label": "Condition" }
+          },
+          "conditional_classes": [
+            { "when": "high_c >= 38", "class": "weather-tone--hot" },
+            { "when": "high_c >= 30 && high_c < 38", "class": "weather-tone--warm" },
+            { "when": "high_c >= 18 && high_c < 30", "class": "weather-tone--mild" },
+            { "when": "high_c >= 5 && high_c < 18", "class": "weather-tone--cool" },
+            { "when": "high_c < 5", "class": "weather-tone--cold" }
+          ],
+          "style_model": {
+            "enabled": true,
+            "field": "high_c",
+            "fields": ["high_c"],
+            "unit": "°C",
+            "intent": "Map each forecast high temperature to exactly one thermal-comfort tone. Mild means comfortable weather; extreme heat must be clearly distinct. Outer bounds must cover every possible temperature, including negatives, with no gaps or overlaps.",
+            "palette": [
+              { "class": "weather-tone--cold", "meaning": "cold / near freezing" },
+              { "class": "weather-tone--cool", "meaning": "cool" },
+              { "class": "weather-tone--mild", "meaning": "mild / comfortable" },
+              { "class": "weather-tone--warm", "meaning": "warm" },
+              { "class": "weather-tone--hot", "meaning": "hot / extreme heat" }
+            ],
+            "sample_values": [2, 12, 24, 33, 39],
+            "max_rules": 5,
+            "coverage": "partition",
+            "cache_ttl_seconds": 86400
+          }
+        },
+        "compact": {
+          "fields": [
+            "date",
+            "high_c",
+            "low_c",
+            "condition"
+          ],
+          "limit": 3,
+          "empty_state": "No forecast.",
+          "error_state": "Weather service is temporarily unavailable.",
+          "field_contracts": {
+            "date": { "label": "Date" },
+            "high_c": { "label": "High (°C)" },
+            "low_c": { "label": "Low (°C)" },
+            "condition": { "label": "Condition" }
+          },
+          "conditional_classes": [
+            { "when": "high_c >= 38", "class": "weather-tone--hot" },
+            { "when": "high_c >= 30 && high_c < 38", "class": "weather-tone--warm" },
+            { "when": "high_c >= 18 && high_c < 30", "class": "weather-tone--mild" },
+            { "when": "high_c >= 5 && high_c < 18", "class": "weather-tone--cool" },
+            { "when": "high_c < 5", "class": "weather-tone--cold" }
+          ],
+          "style_model": {
+            "enabled": true,
+            "field": "high_c",
+            "fields": ["high_c"],
+            "unit": "°C",
+            "intent": "Map each forecast high temperature to exactly one thermal-comfort tone. Mild means comfortable weather; extreme heat must be clearly distinct. Outer bounds must cover every possible temperature, including negatives, with no gaps or overlaps.",
+            "palette": [
+              { "class": "weather-tone--cold", "meaning": "cold / near freezing" },
+              { "class": "weather-tone--cool", "meaning": "cool" },
+              { "class": "weather-tone--mild", "meaning": "mild / comfortable" },
+              { "class": "weather-tone--warm", "meaning": "warm" },
+              { "class": "weather-tone--hot", "meaning": "hot / extreme heat" }
+            ],
+            "sample_values": [2, 12, 24, 33, 39],
+            "max_rules": 5,
+            "coverage": "partition",
+            "cache_ttl_seconds": 86400
+          }
+        },
+        "list": {
+          "fields": [
+            "date",
+            "high_c",
+            "low_c",
+            "condition"
+          ],
+          "limit": 7,
+          "empty_state": "No forecast data available.",
+          "error_state": "Weather service is temporarily unavailable.",
+          "field_contracts": {
+            "date": { "label": "Date" },
+            "high_c": { "label": "High (°C)" },
+            "low_c": { "label": "Low (°C)" },
+            "condition": { "label": "Condition" }
+          },
+          "conditional_classes": [
+            { "when": "high_c >= 38", "class": "weather-tone--hot" },
+            { "when": "high_c >= 30 && high_c < 38", "class": "weather-tone--warm" },
+            { "when": "high_c >= 18 && high_c < 30", "class": "weather-tone--mild" },
+            { "when": "high_c >= 5 && high_c < 18", "class": "weather-tone--cool" },
+            { "when": "high_c < 5", "class": "weather-tone--cold" }
+          ],
+          "style_model": {
+            "enabled": true,
+            "field": "high_c",
+            "fields": ["high_c"],
+            "unit": "°C",
+            "intent": "Map each forecast high temperature to exactly one thermal-comfort tone. Mild means comfortable weather; extreme heat must be clearly distinct. Outer bounds must cover every possible temperature, including negatives, with no gaps or overlaps.",
+            "palette": [
+              { "class": "weather-tone--cold", "meaning": "cold / near freezing" },
+              { "class": "weather-tone--cool", "meaning": "cool" },
+              { "class": "weather-tone--mild", "meaning": "mild / comfortable" },
+              { "class": "weather-tone--warm", "meaning": "warm" },
+              { "class": "weather-tone--hot", "meaning": "hot / extreme heat" }
+            ],
+            "sample_values": [2, 12, 24, 33, 39],
+            "max_rules": 5,
+            "coverage": "partition",
+            "cache_ttl_seconds": 86400
+          }
+        }
+      }
+    }
+  },
+  "routes": [],
+  "events": []
+}

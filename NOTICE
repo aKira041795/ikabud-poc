@@ -1,0 +1,22 @@
+Ikabud Kernel OS POC
+Copyright (c) 2026 Noah C. Omamalin
+
+This repository is licensed under the Apache License, Version 2.0 (see LICENSE). A plain-language
+summary of what that permits and what it protects is in LICENSING.md.
+
+Trademark notice: the name "Ikabud", the Ikabud logo and the "Kernel OS" and "DiSyL" product names
+are trademarks of the copyright holder. The Apache License does not grant permission to use these
+names or marks except as required for reasonable and customary use in describing the origin of the
+work (for example, in a NOTICE file or a README), and it grants no right to use them as a brand,
+product name or endorsement.
+
+Third-party components retain their own licences:
+  - PHP libraries declared in composer.json (phpoffice/phpword, phpmailer/phpmailer, dompdf/dompdf,
+    symfony/yaml) are used under their respective licences via Composer.
+  - modules/users, modules/media, modules/search, modules/tinymce and modules/weather-service
+    are MIT licensed (see each module.json).
+  - The TinyMCE assets under public/assets/cms/tinymce keep their own licence file
+    (public/assets/cms/tinymce/license.md) and notices (notices.txt).
+  - The prebuilt CMS page-builder bundle under public/assets/cms/builder bundles open-source
+    libraries (React, React DOM, lucide-react, react-hot-toast, TinyMCE) under their respective
+    licences; the source is in modules/cms/builder-ui/.

@@ -1,0 +1,18 @@
+{extends "layouts/app.disyl"}
+{block content}
+{include "partials/kernel-error.disyl" with {
+ error_status: 404,
+ error_label: 'Not Found',
+ error_title: not_found_title|default:page_title|default:'We could not find that page.',
+ error_copy: not_found_body|default:message|default:'The address may be outdated, the page may have moved, or the resource is no longer available.',
+ error_action_label: 'Open home',
+ error_action_url: base_url|default:'/',
+ error_secondary_label: 'Go back',
+ error_secondary_url: base_url|default:'/',
+ error_secondary_back: true,
+ guidance_title: 'Recover from a missing route',
+ guidance_copy: 'Check the address, then navigate again from a current menu rather than an old bookmark.',
+ base_url: base_url|default:'',
+ asset_base_url: asset_base_url|default:''
+}}
+{/block}
