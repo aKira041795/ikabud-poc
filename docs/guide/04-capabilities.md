@@ -135,8 +135,11 @@ app()->cap()->call('search.query@1', ['q' => 'ledger'], [
 
 Unknown/missing provider → `CapabilityNotFoundException`; provider failure →
 `CapabilityCallException` (both in `kernel/Capabilities/`). Transport tuning (`timeout_ms`,
-`retries`, breaker thresholds) comes from `config/app.php` (`CAP_*` env vars) unless overridden per
-call.
+`retries`, `retry_delay_ms` / backoff multiplier, breaker `failure_threshold` / `cooldown_seconds`)
+defaults from `config/app.php` (`CAP_*` env vars), is overridden by a service module's `service {
+retry, circuit_breaker, timeout_ms }` (registered as provider metadata), and can be overridden per
+call. Retries apply only to capability exposes marked `"retry_safe": true` (default: one attempt
+per call).
 
 ## Caller context and authorization
 

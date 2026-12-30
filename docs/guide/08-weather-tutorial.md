@@ -63,8 +63,10 @@ php ikabud module:enable weather-service
 What enabling does:
 
 - the manifest's `service` block (runtime `python`, endpoint `http://127.0.0.1:9002`, health
-  `GET /health`, timeout 10 s, 2 retries with backoff, circuit breaker 3 failures / 30 s cooldown)
-  is registered as a ServiceProxy provider;
+  `GET /health`, timeout 10 s, circuit breaker 3 failures / 30 s cooldown) is registered as a
+  ServiceProxy provider. The manifest also declares a retry policy (2 attempts, 500 ms backoff);
+  the bus applies retries only to capability exposes marked `retry_safe: true`, which the weather
+  exposes do not set — so a failed weather call is attempted once per request.
 - `capabilities.exposes` registers `weather.current@1` and `weather.forecast@1` on the bus;
 - `entity_sources.weather` registers the weather **view contracts** — fields, `field_contracts`
   labels, `conditional_classes` tone rules, `style_model`, limits, empty and error states. The
@@ -194,24 +196,36 @@ The response is the exact envelope the ServiceProxy consumes.
 
 ## Step 6 — Watch it fail honestly
 
-1. **Stop Python** (`Ctrl+C` on `service.py`), then reload `/cms/weather?city=Manila`.
-   - The first request fails through the retry policy (2 attempts, ~0.5 s backoff), then the
-     circuit breaker opens after 3 failures for 30 s.
+1. **Transport failure — stop Python** (`Ctrl+C` on `service.py`), then reload
+   `/cms/weather?city=Manila`.
+   - The request fails at the ServiceProxy transport (`CapabilityCallException: ServiceProxy HTTP
+     request failed`). Weather capabilities do not set `retry_safe`, so there is no retry — one
+     attempt per request.
    - The entity contract's `error_state` is rendered: *"Weather service is temporarily
      unavailable."* — a page, not a 500.
+   - After 3 failures on the same capability/provider within the breaker window (default 30 s) the
+     circuit breaker opens for 30 s (`Capability circuit open`); one half-open probe is allowed
+     after the cooldown.
 2. **Start it again**, wait for the cooldown, reload → live data returns.
-3. **Make `service.py` unreachable to wttr.in** (offline) → rows return with `source: "mock"` (the
-detail card and forecast cards both show it).
-4. Read both logs for the call trace:
+3. **Provider absence — disable the module** (`php ikabud module:disable weather-service`) while
+   the Python process keeps running. This is not a transport failure: `capability:describe
+   weather.current@1 --with-modules` shows no providers and `capability:call` fails with a
+   capability/provider-not-found error. Re-enable the module afterwards.
+4. **Upstream API unavailable — make wttr.in unreachable to the Python process** (offline / blocked
+   host). Both module and process stay up: the service logs `wttr.in failed … using mock data`
+   and returns mock rows with `source: "mock"` (the detail card and forecast cards both show it).
+5. Read both logs for the call trace:
 
    ```bash
    tail -n 50 storage/logs/app.log
    tail -n 50 storage/logs/error.log
    ```
 
-This is the honest-degradation pattern every provider should follow: contract-declared
-`error_state`, circuit breaker in the manifest, fallback data with a visible `source` field, and
-errors in the logs.
+The three experiments fail at different layers — transport (`ServiceProxy`), provider
+registration (capability bus), and upstream data (the Python service's own fallback). This is
+the honest-degradation pattern every provider should follow: contract-declared `error_state`,
+circuit breaker settings in the manifest, fallback data with a visible `source` field, and errors
+in the logs.
 
 ## Step 7 — Apply the pattern to a new module
 

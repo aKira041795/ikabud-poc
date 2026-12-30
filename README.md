@@ -170,8 +170,11 @@ no CLI is required.
 
 The service calls wttr.in (no API key). If wttr.in is unreachable it returns mock data and the
 `source` field shows `mock` instead of `wttr.in`. Stopping the service makes the page show the
-contract's error state ("Weather service is temporarily unavailable.") through the circuit breaker
-— see `modules/weather-service/README.md` and [docs/guide/08-weather-tutorial.md](docs/guide/08-weather-tutorial.md).
+contract's error state ("Weather service is temporarily unavailable."); after 3 failures on the
+same capability/provider within the breaker window the circuit breaker opens for 30 s. Disabling
+the `weather-service` module removes the provider instead (not a transport failure). See
+`modules/weather-service/README.md` and
+[docs/guide/08-weather-tutorial.md](docs/guide/08-weather-tutorial.md).
 
 ## Sign in (single-tenant install)
 

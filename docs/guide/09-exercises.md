@@ -163,9 +163,19 @@ module for current conditions through the capability bus. Notes never imports we
 - `php ikabud capability:describe weather.current@1 --with-modules` lists `notes` under Consumers.
 - `php ikabud capability:call notes.weather_brief@1 '{"city":"Manila"}' --with-modules` returns
   `city=Manila` and a `summary` built from weather data.
-- Stop `weather-service` (or disable it) and call again: the call fails with a clear
-  missing-capability/provider error rather than a fatal in Notes; with `required: true`,
-  `php ikabud capability:validate` reports the missing required provider.
+- With the dependency flipped to `required: true`, `php ikabud capability:validate` reports the
+  missing required provider while `weather-service` is disabled.
+
+### Failure experiments — three different conditions
+
+Run these one at a time. They can look similar on the page, but they fail at different layers and
+produce different diagnostics.
+
+| Experiment | How to run it | What to observe |
+|---|---|---|
+| **Transport failure** — Python process stopped, module still enabled | Stop `service.py` (`Ctrl+C`) and call `notes.weather_brief@1` again (or reload `/cms/weather`) | `ServiceProxy` cannot connect: the call fails with `CapabilityCallException` (`ServiceProxy HTTP request failed: …`). Weather capabilities do not declare `retry_safe: true`, so the bus makes one attempt per call. The weather page renders the contract `error_state` — *"Weather service is temporarily unavailable."* After 3 failures on the same capability/provider within the breaker window (default 30 s) the breaker opens for 30 s (`cooldown_seconds`): calls fail fast with `Capability circuit open`, and a single half-open probe is allowed once the cooldown expires. |
+| **Provider absence** — weather module disabled, Python process may still run | `php ikabud module:disable weather-service` (or toggle it in **Modules**) and call again | No provider is registered at all: `php ikabud capability:describe weather.current@1 --with-modules` shows **no providers**, and `capability:call notes.weather_brief@1 …` fails with a capability/provider-not-found error (not a transport error). Notes stays installed because the dependency is `required: false`. Re-enable the module to continue. |
+| **Upstream API unavailable** — wttr.in unreachable, module and process running | Keep both running; make `wttr.in` unreachable (disconnect the network / block the host) and call again | The capability call **succeeds**: `service.py` logs `[weather-service] wttr.in failed: …, using mock data` to stderr and returns mock rows with `source: "mock"`. The page renders the detail card and forecast cards normally, both showing `mock` as the source. |
 
 **Why this matters:** composition happens through versioned contracts on the bus. You could swap
 the provider (a different weather module exposing `weather.current@1`) without changing Notes.
@@ -174,8 +184,9 @@ the provider (a different weather module exposing `weather.current@1`) without c
 
 ## Exercise 3 — Present the same entity in two themes
 
-**Goal:** render the weather entity with ARK, then with the second bundled theme, and see that
-business data is unchanged while presentation changes.
+**Goal:** render the weather entity with ARK, then with the second bundled theme, and see the same
+entity fields presented through a different theme — presentation changes without touching the
+provider, the entity contract or the business data.
 
 1. **ARK:**
 
@@ -194,9 +205,18 @@ business data is unchanged while presentation changes.
    php ikabud theme:current
    ```
 
-   Reload the same URL. The values (city, temperature, forecast rows, source) are identical —
+   Reload the same URL. Compare the **same entity structure, not the exact weather numbers** —
+   live data from wttr.in can change between requests. Both themes render the same entity sources
+   (`weather.current` detail + `weather.forecast` list), the same fields and labels (`City`,
+   `Temperature (°C)`, `Condition`, `Humidity (%)`, `Wind (km/h)`, `Feels like (°C)`, `Source`;
+   `Date`, `High (°C)`, `Low (°C)`, `Condition`, `Source`) and the same `weather-tone--*` classes;
    only the layout, classes and tokens come from the active theme. The template extends
    `_cms_active_theme/layouts/public.disyl`, which resolves against whichever theme is active.
+
+   For an exact-value comparison, use the deterministic fixture: make `wttr.in` unreachable (see
+   the failure experiments in [Exercise 2](#failure-experiments--three-different-conditions)) so
+   `service.py` serves its fixed mock rows (`source: "mock"`), then switch themes on that same
+   data.
 
 3. **Make a theme of your own** by copying a theme and changing its presentation:
 
@@ -212,7 +232,10 @@ business data is unchanged while presentation changes.
 
 **Acceptance**
 
-- In both themes `/cms/weather?city=Manila` shows the same city, temperature and forecast values.
+- In both themes `/cms/weather?city=Manila` renders the same entity structure: the
+  current-conditions detail fields and the forecast list fields listed above (compare
+  fields/labels/source — not raw numeric values, which can change between live requests; use the
+  mock fixture for exact parity).
 - `php ikabud theme:validate ark`, `php ikabud theme:validate native-default` and
   `php ikabud theme:validate my-theme` all exit 0.
 - `php ikabud theme:current` names the active theme.
