@@ -291,12 +291,14 @@ php ikabud tenant:verify <tenant_id>
 Or apply the control-plane schema and register the tenant by hand:
 
 ```bash
-# Apply control-plane schema
-mysql -u control_user -p control_db < control-migrations/001_control_plane_tenants.sql
-mysql -u control_user -p control_db < control-migrations/002_control_plane_encrypt_db_pass.sql
-mysql -u control_user -p control_db < control-migrations/003_add_canonical_domain_to_tenants.sql
-mysql -u control_user -p control_db < control-migrations/004_control_plane_module_catalog.sql
-mysql -u control_user -p control_db < control-migrations/005_control_plane_module_access_requests.sql
+# With the app on disk (also records the migrations in the control DB):
+php ikabud migrate:control
+
+# ...or import every control migration directly, in numeric order. Do not hand-pick files:
+# control-migrations/ grows (006 admin_email, 007 status states, 008 profile registry,
+# 009 display_name) and a partial list leaves the kernel admin /admin/tenants page answering
+# "Failed to load tenants" (measured 2026-12-31: its query SELECTs display_name and admin_email).
+for f in control-migrations/*.sql; do mysql -u control_user -p control_db < "$f"; done
 ```
 
 See [tenancy-roadmap.md](tenancy-roadmap.md) for the full multi-tenancy design.

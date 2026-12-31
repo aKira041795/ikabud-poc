@@ -2250,10 +2250,10 @@ function cmsAiAutomationGenerateOutline(array $plan, array $groundingSources): a
             'messages'   => $messages,
             'temperature' => 0.4,
             'json'       => true,
-            'timeout_ms' => 20000,
+            'timeout_ms' => 55000,
             'max_tokens' => 1200,
             'preferred_tier' => cmsAiAutomationPreferredTier($plan, 'outline', $groundingSources),
-        ], ['caller_module' => 'cms', 'timeout_ms' => 20000]);
+        ], ['caller_module' => 'cms', 'timeout_ms' => 55000]);
     } catch (\Throwable $e) {
         write_log('cms ai outline pass: exception — ' . $e->getMessage(), 'warning', ['topic' => (string)($plan['topic'] ?? '')]);
         return ['ok' => false, 'error' => $e->getMessage()];
@@ -3124,10 +3124,10 @@ function cmsAiAutomationRefineContent(int $contentId, string $feedback, ?array $
             'messages' => $messages,
             'temperature' => 0.3,
             'json' => true,
-            'timeout_ms' => 55000,
+            'timeout_ms' => 120000,
             'max_tokens' => 5000,
             'preferred_tier' => 'paid',
-        ], ['caller_module' => 'cms', 'timeout_ms' => 55000]);
+        ], ['caller_module' => 'cms', 'timeout_ms' => 120000]);
     } catch (\Throwable $e) {
         cmsAiAutomationUpdateRun($runId, [
             'status' => 'failed',
@@ -3306,10 +3306,10 @@ function cmsAiAutomationCompressGenerated(array $plan, array $generated, array $
             'messages' => $messages,
             'temperature' => 0.2,
             'json' => true,
-            'timeout_ms' => 30000,
+            'timeout_ms' => 55000,
             'max_tokens' => 3500,
             'preferred_tier' => cmsAiAutomationPreferredTier($plan, 'compress', $groundingSources),
-        ], ['caller_module' => 'cms', 'timeout_ms' => 30000]);
+        ], ['caller_module' => 'cms', 'timeout_ms' => 55000]);
     } catch (\Throwable $e) {
         write_log('cms ai compression pass: exception — ' . $e->getMessage(), 'warning', ['topic' => (string)($plan['topic'] ?? '')]);
         return ['ok' => false, 'error' => $e->getMessage(), 'generated' => $generated];
@@ -3412,10 +3412,10 @@ function cmsAiAutomationGenerateStructuredContent(array $plan, int $attempt = 1)
         'messages'   => $messages,
         'temperature' => 0.7,
         'json'       => true,
-        'timeout_ms' => 55000,
+        'timeout_ms' => 120000,
         'max_tokens' => 6000,
         'preferred_tier' => cmsAiAutomationPreferredTier($plan, 'draft', $groundingSources),
-    ], ['caller_module' => 'cms', 'timeout_ms' => 55000]);
+    ], ['caller_module' => 'cms', 'timeout_ms' => 120000]);
 
     if (empty($response['ok'])) {
         return ['ok' => false, 'error' => (string)($response['error'] ?? 'AI provider error'), 'prompt' => $messages];
@@ -3697,6 +3697,12 @@ function cmsAiAutomationAutoPublishDecision(array $plan, array $qualityAssessmen
         $decision['reason'] = 'Auto-publish policy is disabled for this plan.';
         return $decision;
     }
+
+    // Slice 0 security containment (Claude F10): AI-initiated auto-publish is
+    // disabled until the CMS publication gate ships (persisted approval bound
+    // to the exact revision hash). Every non-off policy is refused.
+    $decision['reason'] = 'Auto-publish is disabled until the CMS publication gate is reviewed.';
+    return $decision;
 
     if ($policy !== 'high_confidence_low_sensitivity') {
         $decision['reason'] = 'Auto-publish policy is not supported by this runtime.';

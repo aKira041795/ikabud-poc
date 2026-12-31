@@ -257,6 +257,19 @@ final class App
             $newData = $payload['new_data'] ?? null;
             $reason = isset($payload['reason']) ? (string)$payload['reason'] : null;
 
+            // Credentials must never land in the audit trail, even if a caller
+            // forwards raw settings arrays.
+            if (!function_exists('moduleSettingsRedactAuditData')) {
+                $secretsHelper = dirname(__DIR__) . '/src/helpers/module-settings-secrets.php';
+                if (is_file($secretsHelper)) {
+                    require_once $secretsHelper;
+                }
+            }
+            if (function_exists('moduleSettingsRedactAuditData')) {
+                $oldData = moduleSettingsRedactAuditData($oldData);
+                $newData = moduleSettingsRedactAuditData($newData);
+            }
+
             $user = $this->user();
             $source = (string)($user['source'] ?? '');
             // audit_logs.actor_user_id currently references kernel users only.

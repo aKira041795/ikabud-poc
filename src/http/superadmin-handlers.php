@@ -521,6 +521,9 @@ if (!function_exists('kernelHandlePageSuperadminSettings')) {
 
         $manifest = $m;
         $fields = is_array($manifest['settings_fields'] ?? null) ? array_values($manifest['settings_fields']) : [];
+        // Deprecated fields remain in the manifest for stored-value compatibility and secret
+        // recognition, but are not offered for editing in the configuration UI.
+        $fields = array_values(array_filter($fields, static fn($field): bool => !is_array($field) || empty($field['deprecated'])));
         $hasFields = !empty($fields);
 
         // Render field data whenever the tenant can manage the module settings.
@@ -688,13 +691,15 @@ if (!function_exists('kernelHandleApiSuperadminModules')) {
         $moduleId = (string)($m['id'] ?? '');
         if ($moduleId === '' || empty($m['_enabled'])) continue;
         $fields = is_array($m['settings_fields'] ?? null) ? array_values($m['settings_fields']) : [];
+        // Deprecated fields remain stored for compatibility but are not offered for editing.
+        $fields = array_values(array_filter($fields, static fn($field): bool => !is_array($field) || empty($field['deprecated'])));
         if (empty($fields)) continue;
         $settings = getModuleSettings($moduleId);
         $out[] = [
             'id' => $moduleId,
             'name' => $m['name'] ?? $moduleId,
             'settings_fields' => $fields,
-            'settings' => is_array($settings) ? $settings : [],
+            'settings' => is_array($settings) ? moduleSettingsMaskSettings($moduleId, $settings) : [],
         ];
     }
     echo json_encode(['ok' => true, 'modules' => $out]);
@@ -783,6 +788,7 @@ if (!function_exists('kernelHandleApiSuperadminUpdateModuleSettings')) {
     $allowedKeys = [];
     foreach ($fields as $field) {
         if (!is_array($field)) continue;
+        if (!empty($field['deprecated'])) continue;
         $key = trim((string)($field['key'] ?? ''));
         if ($key !== '') $allowedKeys[$key] = $field;
     }
@@ -799,7 +805,24 @@ if (!function_exists('kernelHandleApiSuperadminUpdateModuleSettings')) {
         if (!array_key_exists($key, $settingsIn)) continue;
         $type = strtolower(trim((string)($field['type'] ?? 'text')));
         $raw = $settingsIn[$key];
-        if (in_array($type, ['password', 'secret'], true) && trim((string)$raw) === '') {
+        $isSecret = in_array($type, ['password', 'secret'], true)
+            || !empty($field['sensitive'])
+            || moduleSettingsIsSecretKey($modId, $key);
+        if ($isSecret) {
+            if ($raw === null) {
+                // Explicit clear.
+                $newSettings[$key] = '';
+                continue;
+            }
+            if (moduleSettingsIsMaskedPlaceholder($raw)) {
+                // Masked hint echoed back by a client — keep the stored value.
+                continue;
+            }
+            if (trim((string)$raw) === '') {
+                // Blank means "keep existing" (forms never render secret values).
+                continue;
+            }
+            $newSettings[$key] = trim((string)$raw);
             continue;
         }
         $coerced = \Ikabud\Kernel\Settings\SettingWriteCanonicalizer::canonicalize($field, $raw);
@@ -846,13 +869,13 @@ if (!function_exists('kernelHandleApiSuperadminUpdateModuleSettings')) {
             'action' => 'superadmin.module.settings.update',
             'entity_type' => 'module',
             'entity_id' => $modId,
-            'old_data' => ['settings' => $oldSettings, 'tenant_id' => $saTenantId],
-            'new_data' => ['settings' => $newSettings, 'tenant_id' => $saTenantId],
+            'old_data' => moduleSettingsRedactAuditData(['settings' => $oldSettings, 'tenant_id' => $saTenantId]),
+            'new_data' => moduleSettingsRedactAuditData(['settings' => $newSettings, 'tenant_id' => $saTenantId]),
         ], ['mode' => 'first']);
     } catch (Throwable $e) {}
 
     adminViewCacheInvalidate(['admin:view:modules', 'admin:view:platform', 'admin:view:capabilities']);
-    echo json_encode(['ok' => true, 'module_id' => $modId, 'settings' => $newSettings, 'runtime_sync' => $runtimeSync]);
+    echo json_encode(['ok' => true, 'module_id' => $modId, 'settings' => moduleSettingsMaskSettings($modId, $newSettings), 'runtime_sync' => $runtimeSync]);
     exit;
     }
 }
@@ -1728,17 +1751,22 @@ if (!function_exists('kernelHandlePageSuperadminWorkbench')) {
         $allModules = discoverModules();
         if (isset($allModules['ai']) && !empty($allModules['ai']['_enabled'])) {
             $aiModuleEnabled = true;
-            // Read from global registry first, then overlay tenant-specific settings.
-            // In multi-tenant mode, getModuleSettings() only returns lifecycle keys from
-            // global + tenant-specific storage. AI provider config is global infrastructure,
-            // so we always merge in the global settings. This makes the Workbench page show
-            // the correct values regardless of tenant context.
+            // Display-only read for the platform Workbench page: global AI settings are
+            // merged for non-secret catalogue/policy keys only. Provider credentials are
+            // tenant-owned and are never inherited globally (Rev 2 §6.2).
             $aiSettings = getModuleSettings('ai');
             if (function_exists('readModuleRegistry')) {
                 $globalReg = readModuleRegistry();
                 $globalAiSettings = $globalReg['ai']['settings'] ?? [];
                 if (is_array($globalAiSettings)) {
-                    $aiSettings = array_merge($globalAiSettings, $aiSettings);
+                    foreach ($globalAiSettings as $globalKey => $globalValue) {
+                        if (!is_string($globalKey) || moduleSettingsIsSecretKey('ai', $globalKey)) {
+                            continue;
+                        }
+                        if (!array_key_exists($globalKey, $aiSettings)) {
+                            $aiSettings[$globalKey] = $globalValue;
+                        }
+                    }
                 }
             }
             $providers = [
@@ -2361,99 +2389,34 @@ if (!function_exists('kernelHandleApiSuperadminWorkbenchAiSettings')) {
                 echo json_encode(['ok' => false, 'error' => 'Invalid Workbench AI policy']);
                 exit;
             }
+            // Only the non-secret Workbench policy keys are written; the response
+            // echoes those keys only — never the stored settings array.
+            $policy = [
+                'workbench_ai_enabled' => filter_var($input['enabled'] ?? false, FILTER_VALIDATE_BOOL),
+                'workbench_ai_provider' => $provider,
+                'workbench_ai_tier' => $tier,
+                'workbench_ai_model' => trim((string)($input['model'] ?? '')),
+                'workbench_ai_timeout_ms' => max(1000, min(60000, (int)($input['timeout_ms'] ?? 15000))),
+                'workbench_ai_max_tokens' => max(256, min(8000, (int)($input['max_tokens'] ?? 2000))),
+                'workbench_ai_max_evidence_bytes' => max(4096, min(131072, (int)($input['max_evidence_bytes'] ?? 32768))),
+            ];
             $registry = readModuleRegistry();
             $settings = is_array($registry['ai']['settings'] ?? null) ? $registry['ai']['settings'] : [];
-            $settings['workbench_ai_enabled'] = filter_var($input['enabled'] ?? false, FILTER_VALIDATE_BOOL);
-            $settings['workbench_ai_provider'] = $provider;
-            $settings['workbench_ai_tier'] = $tier;
-            $settings['workbench_ai_model'] = trim((string)($input['model'] ?? ''));
-            $settings['workbench_ai_timeout_ms'] = max(1000, min(60000, (int)($input['timeout_ms'] ?? 15000)));
-            $settings['workbench_ai_max_tokens'] = max(256, min(8000, (int)($input['max_tokens'] ?? 2000)));
-            $settings['workbench_ai_max_evidence_bytes'] = max(4096, min(131072, (int)($input['max_evidence_bytes'] ?? 32768)));
+            $settings = array_merge($settings, $policy);
             $registry['ai']['settings'] = $settings;
             writeModuleRegistry($registry);
-            echo json_encode(['ok' => true, 'message' => 'Workbench AI policy saved', 'policy' => $settings]);
+            echo json_encode(['ok' => true, 'message' => 'Workbench AI policy saved', 'policy' => $policy]);
             exit;
         }
-        $providerId = trim((string)($input['provider'] ?? ''));
-        $apiKey = trim((string)($input['api_key'] ?? ''));
-        $modelFree = trim((string)($input['model_free'] ?? ''));
-        $modelPaid = trim((string)($input['model_paid'] ?? ''));
-        $modelCustom = trim((string)($input['model_custom'] ?? ''));
-
-        if ($providerId === '') {
-            http_response_code(400);
-            echo json_encode(['ok' => false, 'error' => 'Provider ID required']);
-            exit;
-        }
-
-        // Validate provider
-        $validProviders = ['openai', 'groq', 'gemini', 'mistral', 'cerebras', 'openrouter', 'ollama'];
-        if (!in_array($providerId, $validProviders, true)) {
-            http_response_code(400);
-            echo json_encode(['ok' => false, 'error' => 'Invalid provider']);
-            exit;
-        }
-
-        $allModules = discoverModules();
-        if (!isset($allModules['ai']) || empty($allModules['ai']['_enabled'])) {
-            http_response_code(400);
-            echo json_encode(['ok' => false, 'error' => 'AI module is not enabled']);
-            exit;
-        }
-
-        // Read current settings, merge with new values
-        $current = getModuleSettings('ai');
-        $sensitiveKeys = function_exists('aiSensitiveKeyNames') ? aiSensitiveKeyNames() : [];
-
-        // Determine the setting keys for this provider
-        $keySetting = $providerId === 'ollama' ? 'ollama_base_url' : $providerId . '_api_key';
-        $freeSetting = $providerId . '_model_free';
-        $paidSetting = $providerId . '_model_paid';
-        $customSetting = $providerId . '_model';
-
-        // Update fields — only overwrite if provided (API key can be left blank to keep)
-        if ($apiKey !== '') {
-            $current[$keySetting] = $apiKey;
-        }
-        if ($modelFree !== '') {
-            $current[$freeSetting] = $modelFree;
-        }
-        if ($modelPaid !== '') {
-            $current[$paidSetting] = $modelPaid;
-        }
-        if ($modelCustom !== '') {
-            $current[$customSetting] = $modelCustom;
-        }
-
-        // Encrypt sensitive keys before saving
-        if (function_exists('aiEncryptSensitiveSettings')) {
-            $current = aiEncryptSensitiveSettings($current);
-        }
-
-        // Save directly to global registry.
-        // We CANNOT use saveModuleSettings() here because in multi-tenant mode
-        // with no tenant context (superadmin at /superadmin/workbench), it refuses
-        // to save globally — it only writes to tenant-scoped storage.
-        // AI provider settings (API keys, models) are global infrastructure, not
-        // per-tenant, so they belong in the global module registry.
-        $registry = null;
-        if (function_exists('readModuleRegistry') && function_exists('writeModuleRegistry')) {
-            $registry = readModuleRegistry();
-            $existing = [];
-            if (isset($registry['ai']['settings']) && is_array($registry['ai']['settings'])) {
-                $existing = $registry['ai']['settings'];
-            }
-            $registry['ai'] = array_merge($registry['ai'] ?? [], [
-                'settings' => array_merge($existing, $current),
-            ]);
-            writeModuleRegistry($registry);
-        } else {
-            // Fallback: use saveModuleSettings (may not persist in tenant mode)
-            saveModuleSettings('ai', $current);
-        }
-
-        echo json_encode(['ok' => true, 'message' => ucfirst($providerId) . ' settings saved']);
+        // Provider credentials are tenant-scoped. The global registry is not an
+        // allowed ownership mode for AI provider keys in multi-tenant installs
+        // (and this endpoint has no tenant context), so the writer is disabled.
+        http_response_code(409);
+        echo json_encode([
+            'ok' => false,
+            'error' => 'ai_credentials_are_tenant_scoped',
+            'message' => 'AI provider credentials are configured per tenant in the tenant AI settings, not in the global registry.',
+        ]);
         exit;
     }
 }

@@ -10,16 +10,124 @@
 
     function toggleTierFields() {
         var tier = document.getElementById('tier').value;
-        document.getElementById('openaiCustom').style.display = (tier === 'custom') ? 'block' : 'none';
-        document.getElementById('ollamaCustom').style.display = (tier === 'custom') ? 'block' : 'none';
         document.getElementById('groqCustom').style.display = (tier === 'custom') ? 'block' : 'none';
+        document.getElementById('openaiCustom').style.display = (tier === 'custom') ? 'block' : 'none';
+        document.getElementById('chatgptCustom').style.display = (tier === 'custom') ? 'block' : 'none';
+        document.getElementById('geminiCustom').style.display = (tier === 'custom') ? 'block' : 'none';
     }
 
     function toggleProviderFields() {
         var p = document.getElementById('provider').value;
-        document.getElementById('openaiFields').style.display = (p === 'openai') ? 'block' : 'none';
         document.getElementById('groqFields').style.display = (p === 'groq') ? 'block' : 'none';
-        document.getElementById('ollamaFields').style.display = (p === 'ollama') ? 'block' : 'none';
+        document.getElementById('openaiFields').style.display = (p === 'openai') ? 'block' : 'none';
+        document.getElementById('chatgptFields').style.display = (p === 'chatgpt') ? 'block' : 'none';
+        document.getElementById('geminiFields').style.display = (p === 'gemini') ? 'block' : 'none';
+    }
+
+    function gwText(v) {
+        return String(v == null ? '' : v).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    var gatewayData = null;
+    var gatewayTab = 'overview';
+
+    function loadGateway() {
+        fetch('/api/v1/admin/ai/gateway/summary?days=7&limit=50')
+            .then(function(r) { return r.json(); })
+            .then(function(res) {
+                if (!res || !res.ok) { return; }
+                gatewayData = res;
+                renderGateway();
+                var lim = res.limits || {};
+                document.getElementById('gw_enabled').checked = ((lim.enabled || 0) === 1);
+                document.getElementById('gw_ceiling').value = lim.request_ceiling_per_day != null ? lim.request_ceiling_per_day : 200;
+                document.getElementById('gw_attempts').value = lim.max_attempts != null ? lim.max_attempts : 1;
+                document.getElementById('gw_timeout').value = lim.timeout_ms != null ? lim.timeout_ms : 60000;
+                document.getElementById('gw_max_out').value = lim.max_output_tokens != null ? lim.max_output_tokens : 4096;
+                document.getElementById('gw_cost_ceiling').value = lim.cost_ceiling_usd != null ? lim.cost_ceiling_usd : 0;
+            })
+            .catch(function() { });
+    }
+
+    function switchGatewayTab(tab) {
+        gatewayTab = tab;
+        renderGateway();
+    }
+
+    function renderGateway() {
+        var el = document.getElementById('gw_panel_body');
+        if (!el) { return; }
+        if (!gatewayData) { el.innerHTML = '<div class="text-xs text-gray-400">Loading AI gateway...</div>'; return; }
+        var tabs = ['overview', 'providers', 'activity'];
+        var tabsHtml = '';
+        for (var i = 0; i < tabs.length; i++) {
+            var t = tabs[i];
+            var active = t === gatewayTab ? ' btn-primary' : ' btn-outline';
+            tabsHtml += '<button class="btn btn-sm' + active + '" onclick="switchGatewayTab(\'' + t + '\')">' + t.charAt(0).toUpperCase() + t.slice(1) + '</button> ';
+        }
+        var body = '';
+        if (gatewayTab === 'overview') {
+            var o = gatewayData.overview || {};
+            var lim = gatewayData.limits || {};
+            body += '<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-3">';
+            body += '<div class="p-3 rounded border border-gray-200"><div class="text-xs text-gray-400">Today requests</div><div class="text-lg font-semibold">' + (o.today_requests || 0) + '</div></div>';
+            body += '<div class="p-3 rounded border border-gray-200"><div class="text-xs text-gray-400">Allowed</div><div class="text-lg font-semibold">' + (o.today_allowed || 0) + '</div></div>';
+            body += '<div class="p-3 rounded border border-gray-200"><div class="text-xs text-gray-400">Refused</div><div class="text-lg font-semibold">' + (o.today_refused || 0) + '</div></div>';
+            body += '<div class="p-3 rounded border border-gray-200"><div class="text-xs text-gray-400">Provider errors / uncertain</div><div class="text-lg font-semibold">' + (o.today_errors || 0) + ' / ' + (o.today_uncertain || 0) + '</div></div>';
+            body += '</div>';
+            body += '<div class="text-xs text-gray-500 mt-3">Global kill switch: ' + (gatewayData.gateway_enabled ? 'enabled' : 'DISABLED (AI_GATEWAY_ENABLED=false)') + ' | Tenant: ' + (lim.enabled === 1 ? 'enabled' : 'disabled') + ' | Today cost: $' + (o.today_cost_usd || 0) + ' | Unknown-cost rows: ' + (o.today_unknown_cost_rows || 0) + ' | Tokens today: ' + (o.today_input_tokens || 0) + ' in / ' + (o.today_output_tokens || 0) + ' out</div>';
+            if (o.store_unavailable) { body += '<div class="text-xs text-red-600 mt-2">Usage store unavailable.</div>'; }
+        } else if (gatewayTab === 'providers') {
+            var ps = gatewayData.providers || [];
+            body += '<div class="mt-3 space-y-2">';
+            for (var p = 0; p < ps.length; p++) {
+                var pr = ps[p];
+                body += '<div class="p-3 rounded border border-gray-200 flex items-center justify-between gap-3 flex-wrap">';
+                body += '<div><strong class="text-sm">' + gwText(pr.label) + '</strong><div class="text-xs text-gray-500">Key: ' + (pr.configured ? gwText(pr.key_masked || 'configured') : 'not configured') + ' | Models: ' + ((pr.models || []).length) + '</div></div>';
+                body += '<div class="text-xs text-gray-500">' + (pr.last_used_at ? 'Last used ' + gwText(pr.last_used_at) + ' (' + gwText(pr.last_outcome) + (pr.last_error_code ? ' / ' + gwText(pr.last_error_code) : '') + ')' : 'Not used yet') + '</div>';
+                body += '</div>';
+            }
+            body += '</div>';
+        } else {
+            var rows = gatewayData.activity || [];
+            body += '<div class="mt-3 overflow-x-auto"><table class="w-full text-xs"><thead><tr class="text-left text-gray-400"><th class="py-1 pr-2">Time</th><th class="pr-2">Caller</th><th class="pr-2">Capability</th><th class="pr-2">Provider / model</th><th class="pr-2">Outcome</th><th class="pr-2">Error</th><th class="pr-2">Tokens</th><th class="pr-2">Cost</th><th>Policy</th></tr></thead><tbody>';
+            for (var r = 0; r < rows.length; r++) {
+                var a = rows[r];
+                body += '<tr class="border-t border-gray-100"><td class="py-1 pr-2">' + gwText(a.created_at) + '</td><td class="pr-2">' + gwText(a.caller_module) + '</td><td class="pr-2">' + gwText(a.capability_id) + '</td><td class="pr-2">' + gwText(a.provider || '-') + (a.model ? ' / ' + gwText(a.model) : '') + '</td><td class="pr-2">' + gwText(a.outcome) + (Number(a.uncertain) === 1 ? ' (uncertain)' : '') + '</td><td class="pr-2">' + gwText(a.error_code || '') + '</td><td class="pr-2">' + (a.input_tokens == null ? 'unknown' : gwText(a.input_tokens)) + ' / ' + (a.output_tokens == null ? 'unknown' : gwText(a.output_tokens)) + '</td><td class="pr-2">' + (a.cost_usd == null ? 'unknown' : '$' + gwText(a.cost_usd)) + '</td><td>' + gwText(a.policy_decision) + '</td></tr>';
+            }
+            if (rows.length === 0) { body += '<tr><td colspan="9" class="py-2 text-gray-400">No AI gateway activity recorded yet.</td></tr>'; }
+            body += '</tbody></table></div>';
+        }
+        el.innerHTML = '<div class="flex gap-2">' + tabsHtml + '</div>' + body;
+    }
+
+    function saveGatewayPolicy() {
+        var payload = {
+            _token: '{csrf_token}',
+            enabled: document.getElementById('gw_enabled').checked,
+            request_ceiling_per_day: parseInt(document.getElementById('gw_ceiling').value, 10) || 0,
+            max_attempts: parseInt(document.getElementById('gw_attempts').value, 10) || 1,
+            max_output_tokens: parseInt(document.getElementById('gw_max_out').value, 10) || 4096,
+            timeout_ms: parseInt(document.getElementById('gw_timeout').value, 10) || 60000,
+            cost_ceiling_usd: parseFloat(document.getElementById('gw_cost_ceiling').value) || 0
+        };
+        fetch('/api/v1/admin/ai/gateway/policy', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(res) {
+            if (res && res.ok) {
+                window.dispatchEvent(new CustomEvent('cms-toast', { detail: { message: 'AI gateway policy saved', type: 'success' } }));
+                loadGateway();
+            } else {
+                window.dispatchEvent(new CustomEvent('cms-toast', { detail: { message: (res && res.error) ? res.error : 'Save failed', type: 'error' } }));
+            }
+        })
+        .catch(function() {
+            window.dispatchEvent(new CustomEvent('cms-toast', { detail: { message: 'Network error', type: 'error' } }));
+        });
     }
 
     function loadSettings() {
@@ -34,27 +142,43 @@
                 }
                 var s = res.settings || {};
 
-                document.getElementById('provider').value = s.provider || 'openai';
+                var storedProvider = s.provider || 'groq';
+                var providerSupported = (storedProvider === 'groq' || storedProvider === 'openai' || storedProvider === 'chatgpt' || storedProvider === 'gemini');
+                document.getElementById('provider').value = providerSupported ? storedProvider : 'groq';
+                var legacyNote = document.getElementById('provider_legacy_note');
+                if (legacyNote) {
+                    legacyNote.style.display = providerSupported ? 'none' : 'block';
+                    legacyNote.textContent = providerSupported ? '' : 'Stored provider "' + storedProvider + '" is legacy and refused by the AI Gateway (model_unsupported). Choose Groq, OpenAI (ChatGPT API), ChatGPT subscription (bridge), or Google Gemini.';
+                }
                 document.getElementById('tier').value = s.tier || 'free';
-
-                document.getElementById('openai_model_free').value = s.openai_model_free || 'gpt-4o-mini';
-                document.getElementById('openai_model_paid').value = s.openai_model_paid || 'gpt-4o';
-                document.getElementById('openai_model').value = s.openai_model || '';
 
                 document.getElementById('groq_model_free').value = s.groq_model_free || 'llama-3.1-8b-instant';
                 document.getElementById('groq_model_paid').value = s.groq_model_paid || 'llama-3.3-70b-versatile';
                 document.getElementById('groq_model').value = s.groq_model || '';
 
-                document.getElementById('ollama_base_url').value = s.ollama_base_url || 'http://localhost:11434';
-                document.getElementById('ollama_model_free').value = s.ollama_model_free || 'llama3.2:3b';
-                document.getElementById('ollama_model_paid').value = s.ollama_model_paid || 'llama3.1:8b';
-                document.getElementById('ollama_model').value = s.ollama_model || '';
+                document.getElementById('openai_model_free').value = s.openai_model_free || 'gpt-4o-mini';
+                document.getElementById('openai_model_paid').value = s.openai_model_paid || 'gpt-4o';
+                document.getElementById('openai_model').value = s.openai_model || '';
+
+                document.getElementById('chatgpt_bridge_url').value = s.chatgpt_bridge_url || '';
+                document.getElementById('chatgpt_model_free').value = s.chatgpt_model_free || 'auto';
+                document.getElementById('chatgpt_model_paid').value = s.chatgpt_model_paid || 'auto';
+                document.getElementById('chatgpt_model').value = s.chatgpt_model || '';
+                document.getElementById('chatgpt_bridge_token').value = '';
+                document.getElementById('chatgpt_bridge_token_masked').textContent = s.chatgpt_bridge_token_set ? (s.chatgpt_bridge_token_masked || '***') : '(not set)';
+
+                document.getElementById('gemini_model_free').value = s.gemini_model_free || 'gemini-2.5-flash';
+                document.getElementById('gemini_model_paid').value = s.gemini_model_paid || 'gemini-2.5-pro';
+                document.getElementById('gemini_model').value = s.gemini_model || '';
+
+                document.getElementById('groq_api_key').value = '';
+                document.getElementById('groq_key_masked').textContent = s.groq_api_key_set ? (s.groq_api_key_masked || '***') : '(not set)';
 
                 document.getElementById('openai_api_key').value = '';
                 document.getElementById('openai_key_masked').textContent = s.openai_api_key_set ? (s.openai_api_key_masked || '***') : '(not set)';
 
-                document.getElementById('groq_api_key').value = '';
-                document.getElementById('groq_key_masked').textContent = s.groq_api_key_set ? (s.groq_api_key_masked || '***') : '(not set)';
+                document.getElementById('gemini_api_key').value = '';
+                document.getElementById('gemini_key_masked').textContent = s.gemini_api_key_set ? (s.gemini_api_key_masked || '***') : '(not set)';
 
                 document.getElementById('search_grounding_provider').value = s.search_grounding_provider || '';
                 document.getElementById('search_grounding_api_key').value = '';
@@ -77,28 +201,42 @@
             provider: document.getElementById('provider').value,
             tier: document.getElementById('tier').value,
 
-            openai_model_free: document.getElementById('openai_model_free').value,
-            openai_model_paid: document.getElementById('openai_model_paid').value,
-            openai_model: document.getElementById('openai_model').value,
-
             groq_model_free: document.getElementById('groq_model_free').value,
             groq_model_paid: document.getElementById('groq_model_paid').value,
             groq_model: document.getElementById('groq_model').value,
 
-            ollama_base_url: document.getElementById('ollama_base_url').value,
-            ollama_model_free: document.getElementById('ollama_model_free').value,
-            ollama_model_paid: document.getElementById('ollama_model_paid').value,
-            ollama_model: document.getElementById('ollama_model').value,
-        };
+            openai_model_free: document.getElementById('openai_model_free').value,
+            openai_model_paid: document.getElementById('openai_model_paid').value,
+            openai_model: document.getElementById('openai_model').value,
 
-        var key = document.getElementById('openai_api_key').value;
-        if (key && key.trim() !== '') {
-            settings.openai_api_key = key.trim();
-        }
+            chatgpt_bridge_url: document.getElementById('chatgpt_bridge_url').value,
+            chatgpt_model_free: document.getElementById('chatgpt_model_free').value,
+            chatgpt_model_paid: document.getElementById('chatgpt_model_paid').value,
+            chatgpt_model: document.getElementById('chatgpt_model').value,
+
+            gemini_model_free: document.getElementById('gemini_model_free').value,
+            gemini_model_paid: document.getElementById('gemini_model_paid').value,
+            gemini_model: document.getElementById('gemini_model').value,
+        };
 
         var gkey = document.getElementById('groq_api_key').value;
         if (gkey && gkey.trim() !== '') {
             settings.groq_api_key = gkey.trim();
+        }
+
+        var okey = document.getElementById('openai_api_key').value;
+        if (okey && okey.trim() !== '') {
+            settings.openai_api_key = okey.trim();
+        }
+
+        var cgtoken = document.getElementById('chatgpt_bridge_token').value;
+        if (cgtoken && cgtoken.trim() !== '') {
+            settings.chatgpt_bridge_token = cgtoken.trim();
+        }
+
+        var gemkey = document.getElementById('gemini_api_key').value;
+        if (gemkey && gemkey.trim() !== '') {
+            settings.gemini_api_key = gemkey.trim();
         }
 
         settings.search_grounding_provider = document.getElementById('search_grounding_provider').value;
@@ -157,6 +295,7 @@
     }
 
     loadSettings();
+    loadGateway();
 </script>
 {/block}
 
@@ -176,8 +315,52 @@
 <div class="panel">
     <div class="flex items-center justify-between gap-3 flex-wrap mb-2.5">
         <div>
+            <strong class="text-sm">AI Gateway</strong>
+            <div class="text-xs text-gray-400 mt-1.5 leading-relaxed">Governed text generation for this tenant (Groq, OpenAI API, ChatGPT subscription bridge, Gemini). Every request is checked against tenant policy, reserves an allowance slot, and is recorded in the usage ledger.</div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="loadGateway()">Refresh</button>
+    </div>
+    <div id="gw_panel_body"><div class="text-xs text-gray-400">Loading AI gateway...</div></div>
+    <div class="mt-4 border-t border-gray-100 pt-3">
+        <div class="text-xs font-bold text-gray-400 mb-2">Gateway policy (this tenant)</div>
+        <div class="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-3">
+            <label class="text-xs text-gray-600 flex items-center gap-2"><input type="checkbox" id="gw_enabled"> Allow AI requests</label>
+            <div><label class="block text-xs text-gray-400 mb-1">Daily request ceiling (0 = unlimited)</label><input class="w-full text-xs px-2 py-1.5 rounded border border-gray-200" id="gw_ceiling" type="number" min="0"></div>
+            <div><label class="block text-xs text-gray-400 mb-1">Max attempts per request</label><input class="w-full text-xs px-2 py-1.5 rounded border border-gray-200" id="gw_attempts" type="number" min="1" max="3"></div>
+            <div><label class="block text-xs text-gray-400 mb-1">Max output tokens</label><input class="w-full text-xs px-2 py-1.5 rounded border border-gray-200" id="gw_max_out" type="number" min="64" max="32768"></div>
+            <div><label class="block text-xs text-gray-400 mb-1">Timeout (ms)</label><input class="w-full text-xs py-1.5 rounded border border-gray-200" id="gw_timeout" type="number" min="1000" max="180000"></div>
+            <div><label class="block text-xs text-gray-400 mb-1">Daily cost ceiling USD (0 = none)</label><input class="w-full text-xs px-2 py-1.5 rounded border border-gray-200" id="gw_cost_ceiling" type="number" min="0" step="0.01"></div>
+        </div>
+        <div class="mt-2"><button class="btn btn-primary btn-sm" onclick="saveGatewayPolicy()">Save gateway policy</button></div>
+    </div>
+</div>
+
+<div class="panel">
+    <div>
+        <strong class="text-sm">Connections</strong>
+        <div class="text-xs text-gray-400 mt-1.5 leading-relaxed">How this installation can reach AI services. Only the inference API connections are used for tenant AI generation.</div>
+    </div>
+    <div class="mt-3 space-y-2 text-xs">
+        <div class="p-3 rounded border border-gray-200">
+            <strong>Inference API — active.</strong> Groq, OpenAI (ChatGPT API), ChatGPT subscription (bridge), and Google Gemini are supported by the AI Gateway. Legacy provider settings for other providers are retained for compatibility but are hidden and refused until their adapters pass the gateway gate.
+        </div>
+        <div class="p-3 rounded border border-gray-200">
+            <strong>ChatGPT subscription — connected through the bridge.</strong> Select <em>ChatGPT subscription (bridge)</em> to use the owner's logged-in ChatGPT subscription for AI Automation and CMS content. The bridge runs <code>tools/harpp-bridge/chatgpt_bridge.py</code> on the machine holding the ChatGPT login profile; this page stores only the bridge URL and bearer token. {if harpp_enabled}<a class="text-sky-600 no-underline" href="/harpp">Open HARPP advisor &rarr;</a>{/if}
+        </div>
+        <div class="p-3 rounded border border-gray-200">
+            <strong>OpenAI API — optional.</strong> Select <em>OpenAI (ChatGPT API)</em> with an API key when direct API billing is preferred.
+        </div>
+        <div class="p-3 rounded border border-gray-200">
+            <strong>MCP connection — planned.</strong> External assistants (including ChatGPT custom connectors) will connect through the MCP gateway; that work is Slice 3 after the CMS publication gate (Slice 2) and is not available yet.
+        </div>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="flex items-center justify-between gap-3 flex-wrap mb-2.5">
+        <div>
             <strong class="text-sm">Provider & Model</strong>
-            <div class="text-xs text-gray-400 mt-1.5 leading-relaxed">Select which AI backend to use and the model quality tier.</div>
+            <div class="text-xs text-gray-400 mt-1.5 leading-relaxed">Select which supported AI backend to use and the model quality tier.</div>
         </div>
     </div>
 
@@ -186,11 +369,13 @@
             <div class="mb-3">
                 <label class="block text-xs font-bold text-gray-400 mb-1.5">Provider</label>
                 <select class="w-full text-xs px-2.5 py-2 rounded border border-gray-200 bg-gray-50 text-gray-900" id="provider" onchange="toggleProviderFields()">
-                    <option value="openai">OpenAI</option>
                     <option value="groq">Groq (OpenAI-compatible)</option>
-                    <option value="ollama">Ollama (local)</option>
+                    <option value="openai">OpenAI (ChatGPT API)</option>
+                    <option value="chatgpt">ChatGPT subscription (bridge)</option>
+                    <option value="gemini">Google Gemini</option>
                 </select>
-                <div class="text-xs text-gray-400 mt-1.5 leading-relaxed">OpenAI requires an API key. Ollama requires a local Ollama server.</div>
+                <div class="text-xs text-gray-400 mt-1.5 leading-relaxed">Only Groq, OpenAI (ChatGPT API), ChatGPT subscription (bridge), and Google Gemini are supported by the AI Gateway.</div>
+                <div class="text-xs text-amber-700 mt-1.5 leading-relaxed" id="provider_legacy_note" style="display:none;"></div>
             </div>
 
             <div class="mb-3">
@@ -204,37 +389,7 @@
             </div>
         </div>
 
-        <div id="openaiFields">
-            <div class="mb-3">
-                <label class="block text-xs font-bold text-gray-400 mb-1.5">OpenAI API Key</label>
-                <input class="w-full text-xs px-2.5 py-2 rounded border border-gray-200 bg-gray-50 text-gray-900 font-mono" id="openai_api_key" placeholder="sk-... (leave blank to keep existing)">
-                <div class="text-xs text-gray-400 mt-1.5 leading-relaxed">Current: <span class="font-mono" id="openai_key_masked">(unknown)</span></div>
-            </div>
-
-            <div class="mb-3">
-                <label class="block text-xs font-bold text-gray-400 mb-1.5">OpenAI Free Model (preset)</label>
-                <select class="w-full text-xs px-2.5 py-2 rounded border border-gray-200 bg-gray-50 text-gray-900" id="openai_model_free">
-                    <option value="gpt-4o-mini">gpt-4o-mini</option>
-                    <option value="gpt-4.1-mini">gpt-4.1-mini</option>
-                </select>
-            </div>
-
-            <div class="mb-3">
-                <label class="block text-xs font-bold text-gray-400 mb-1.5">OpenAI Paid Model (preset)</label>
-                <select class="w-full text-xs px-2.5 py-2 rounded border border-gray-200 bg-gray-50 text-gray-900" id="openai_model_paid">
-                    <option value="gpt-4o">gpt-4o</option>
-                    <option value="gpt-4.1">gpt-4.1</option>
-                </select>
-            </div>
-
-            <div class="mb-3" id="openaiCustom">
-                <label class="block text-xs font-bold text-gray-400 mb-1.5">OpenAI Custom Model</label>
-                <input class="w-full text-xs px-2.5 py-2 rounded border border-gray-200 bg-gray-50 text-gray-900 font-mono" id="openai_model" placeholder="e.g. gpt-4o, gpt-4o-mini">
-                <div class="text-xs text-gray-400 mt-1.5 leading-relaxed">Used only when Tier = Custom.</div>
-            </div>
-        </div>
-
-        <div id="groqFields" style="display:none;">
+        <div id="groqFields">
             <div class="mb-3">
                 <label class="block text-xs font-bold text-gray-400 mb-1.5">Groq API Key</label>
                 <input class="w-full text-xs px-2.5 py-2 rounded border border-gray-200 bg-gray-50 text-gray-900 font-mono" id="groq_api_key" placeholder="gsk_... (leave blank to keep existing)">
@@ -258,28 +413,84 @@
             </div>
         </div>
 
-        <div id="ollamaFields" style="display:none;">
+        <div id="openaiFields" style="display:none;">
             <div class="mb-3">
-                <label class="block text-xs font-bold text-gray-400 mb-1.5">Ollama Base URL</label>
-                <input class="w-full text-xs px-2.5 py-2 rounded border border-gray-200 bg-gray-50 text-gray-900 font-mono" id="ollama_base_url" placeholder="http://localhost:11434">
+                <label class="block text-xs font-bold text-gray-400 mb-1.5">OpenAI (ChatGPT API) Key</label>
+                <input class="w-full text-xs px-2.5 py-2 rounded border border-gray-200 bg-gray-50 text-gray-900 font-mono" id="openai_api_key" placeholder="sk-... (leave blank to keep existing)">
+                <div class="text-xs text-gray-400 mt-1.5 leading-relaxed">Current: <span class="font-mono" id="openai_key_masked">(unknown)</span></div>
             </div>
 
             <div class="mb-3">
-                <label class="block text-xs font-bold text-gray-400 mb-1.5">Ollama Free Model (preset)</label>
-                <input class="w-full text-xs px-2.5 py-2 rounded border border-gray-200 bg-gray-50 text-gray-900 font-mono" id="ollama_model_free" placeholder="llama3.2:3b">
+                <label class="block text-xs font-bold text-gray-400 mb-1.5">OpenAI Free Model (preset)</label>
+                <input class="w-full text-xs px-2.5 py-2 rounded border border-gray-200 bg-gray-50 text-gray-900 font-mono" id="openai_model_free" placeholder="gpt-4o-mini">
             </div>
 
             <div class="mb-3">
-                <label class="block text-xs font-bold text-gray-400 mb-1.5">Ollama Paid Model (preset)</label>
-                <input class="w-full text-xs px-2.5 py-2 rounded border border-gray-200 bg-gray-50 text-gray-900 font-mono" id="ollama_model_paid" placeholder="llama3.1:8b">
+                <label class="block text-xs font-bold text-gray-400 mb-1.5">OpenAI Paid Model (preset)</label>
+                <input class="w-full text-xs px-2.5 py-2 rounded border border-gray-200 bg-gray-50 text-gray-900 font-mono" id="openai_model_paid" placeholder="gpt-4o">
             </div>
 
-            <div class="mb-3" id="ollamaCustom">
-                <label class="block text-xs font-bold text-gray-400 mb-1.5">Ollama Custom Model</label>
-                <input class="w-full text-xs px-2.5 py-2 rounded border border-gray-200 bg-gray-50 text-gray-900 font-mono" id="ollama_model" placeholder="e.g. llama3.1:8b">
+            <div class="mb-3" id="openaiCustom">
+                <label class="block text-xs font-bold text-gray-400 mb-1.5">OpenAI Custom Model</label>
+                <input class="w-full text-xs px-2.5 py-2 rounded border border-gray-200 bg-gray-50 text-gray-900 font-mono" id="openai_model" placeholder="e.g. gpt-4o-mini">
                 <div class="text-xs text-gray-400 mt-1.5 leading-relaxed">Used only when Tier = Custom.</div>
             </div>
         </div>
+
+        <div id="chatgptFields" style="display:none;">
+            <div class="mb-3">
+                <label class="block text-xs font-bold text-gray-400 mb-1.5">ChatGPT Bridge URL</label>
+                <input class="w-full text-xs px-2.5 py-2 rounded border border-gray-200 bg-gray-50 text-gray-900 font-mono" id="chatgpt_bridge_url" placeholder="http://127.0.0.1:8787/v1/generate">
+                <div class="text-xs text-gray-400 mt-1.5 leading-relaxed">HTTPS endpoint (loopback HTTP allowed) of the running ChatGPT bridge.</div>
+            </div>
+
+            <div class="mb-3">
+                <label class="block text-xs font-bold text-gray-400 mb-1.5">ChatGPT Bridge Token</label>
+                <input class="w-full text-xs px-2.5 py-2 rounded border border-gray-200 bg-gray-50 text-gray-900 font-mono" id="chatgpt_bridge_token" placeholder="Bearer token (leave blank to keep existing)">
+                <div class="text-xs text-gray-400 mt-1.5 leading-relaxed">Current: <span class="font-mono" id="chatgpt_bridge_token_masked">(unknown)</span></div>
+            </div>
+
+            <div class="mb-3">
+                <label class="block text-xs font-bold text-gray-400 mb-1.5">ChatGPT Free Model (preset)</label>
+                <input class="w-full text-xs px-2.5 py-2 rounded border border-gray-200 bg-gray-50 text-gray-900 font-mono" id="chatgpt_model_free" placeholder="auto">
+            </div>
+
+            <div class="mb-3">
+                <label class="block text-xs font-bold text-gray-400 mb-1.5">ChatGPT Paid Model (preset)</label>
+                <input class="w-full text-xs px-2.5 py-2 rounded border border-gray-200 bg-gray-50 text-gray-900 font-mono" id="chatgpt_model_paid" placeholder="auto">
+            </div>
+
+            <div class="mb-3" id="chatgptCustom" style="display:none;">
+                <label class="block text-xs font-bold text-gray-400 mb-1.5">ChatGPT Custom Model</label>
+                <input class="w-full text-xs px-2.5 py-2 rounded border border-gray-200 bg-gray-50 text-gray-900 font-mono" id="chatgpt_model" placeholder="auto">
+                <div class="text-xs text-gray-400 mt-1.5 leading-relaxed">Used only when Tier = Custom. Leave auto for the account default.</div>
+            </div>
+        </div>
+
+        <div id="geminiFields" style="display:none;">
+            <div class="mb-3">
+                <label class="block text-xs font-bold text-gray-400 mb-1.5">Gemini API Key</label>
+                <input class="w-full text-xs px-2.5 py-2 rounded border border-gray-200 bg-gray-50 text-gray-900 font-mono" id="gemini_api_key" placeholder="AIza... (leave blank to keep existing)">
+                <div class="text-xs text-gray-400 mt-1.5 leading-relaxed">Current: <span class="font-mono" id="gemini_key_masked">(unknown)</span></div>
+            </div>
+
+            <div class="mb-3">
+                <label class="block text-xs font-bold text-gray-400 mb-1.5">Gemini Free Model (preset)</label>
+                <input class="w-full text-xs px-2.5 py-2 rounded border border-gray-200 bg-gray-50 text-gray-900 font-mono" id="gemini_model_free" placeholder="gemini-2.5-flash">
+            </div>
+
+            <div class="mb-3">
+                <label class="block text-xs font-bold text-gray-400 mb-1.5">Gemini Paid Model (preset)</label>
+                <input class="w-full text-xs px-2.5 py-2 rounded border border-gray-200 bg-gray-50 text-gray-900 font-mono" id="gemini_model_paid" placeholder="gemini-2.5-pro">
+            </div>
+
+            <div class="mb-3" id="geminiCustom">
+                <label class="block text-xs font-bold text-gray-400 mb-1.5">Gemini Custom Model</label>
+                <input class="w-full text-xs px-2.5 py-2 rounded border border-gray-200 bg-gray-50 text-gray-900 font-mono" id="gemini_model" placeholder="gemini-2.5-flash">
+                <div class="text-xs text-gray-400 mt-1.5 leading-relaxed">Used only when Tier = Custom.</div>
+            </div>
+        </div>
+
     </div>
 </div>
 

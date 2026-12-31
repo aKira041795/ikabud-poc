@@ -1575,44 +1575,54 @@ if (!function_exists('kernelHandleApiAiSettingsGet')) {
             return;
         }
 
+        // getModuleSettings() returns decrypted values (settings secret boundary).
+        // Only masked hints leave this endpoint — never a credential value.
         $settings = getModuleSettings('ai');
         if (!is_array($settings)) {
             $settings = [];
         }
 
-        $apiKey = trim((string)($settings['openai_api_key'] ?? ''));
-        $maskedApiKey = $apiKey !== '' ? ('***' . substr($apiKey, -4)) : '';
+        $manifestDefaults = [];
+        $aiManifest = discoverModules()['ai'] ?? [];
+        foreach (($aiManifest['settings_fields'] ?? []) as $field) {
+            if (is_array($field) && isset($field['key'], $field['default'])) {
+                $manifestDefaults[(string)$field['key']] = $field['default'];
+            }
+        }
+        $effective = array_merge($manifestDefaults, $settings);
 
-        $groqKey = trim((string)($settings['groq_api_key'] ?? ''));
-        $maskedGroqKey = $groqKey !== '' ? ('***' . substr($groqKey, -4)) : '';
+        $providerIds = ['openai', 'groq', 'chatgpt', 'gemini', 'cerebras', 'openrouter', 'mistral', 'ollama'];
+        $payload = [
+            'provider' => (string)($effective['provider'] ?? 'groq'),
+            'tier' => (string)($effective['tier'] ?? 'free'),
+            'ollama_base_url' => (string)($effective['ollama_base_url'] ?? 'http://localhost:11434'),
+            'chatgpt_bridge_url' => (string)($effective['chatgpt_bridge_url'] ?? ''),
+        ];
+
+        foreach ($providerIds as $pid) {
+            foreach (['_model_free', '_model_paid', '_model'] as $suffix) {
+                $key = $pid . $suffix;
+                $payload[$key] = (string)($effective[$key] ?? '');
+            }
+            $keySetting = $pid . '_api_key';
+            $keyValue = trim((string)($settings[$keySetting] ?? ''));
+            $payload[$keySetting . '_masked'] = moduleSettingsMaskValue($keyValue);
+            $payload[$keySetting . '_set'] = $keyValue !== '';
+        }
+
+        $bridgeToken = trim((string)($settings['chatgpt_bridge_token'] ?? ''));
+        $payload['chatgpt_bridge_token_masked'] = moduleSettingsMaskValue($bridgeToken);
+        $payload['chatgpt_bridge_token_set'] = $bridgeToken !== '';
 
         $searchKey = trim((string)($settings['search_grounding_api_key'] ?? ''));
-        $maskedSearchKey = $searchKey !== '' ? ('***' . substr($searchKey, -4)) : '';
+        $payload['search_grounding_provider'] = (string)($effective['search_grounding_provider'] ?? '');
+        $payload['search_grounding_key_masked'] = moduleSettingsMaskValue($searchKey);
+        $payload['search_grounding_key_set'] = $searchKey !== '';
+        $payload['search_grounding_max_results'] = max(1, min(10, (int)($effective['search_grounding_max_results'] ?? 5)));
 
         echo json_encode([
             'ok' => true,
-            'settings' => [
-                'provider' => (string)($settings['provider'] ?? 'openai'),
-                'tier' => (string)($settings['tier'] ?? 'free'),
-                'openai_model_free' => (string)($settings['openai_model_free'] ?? 'gpt-4o-mini'),
-                'openai_model_paid' => (string)($settings['openai_model_paid'] ?? 'gpt-4o'),
-                'openai_model' => (string)($settings['openai_model'] ?? ''),
-                'ollama_base_url' => (string)($settings['ollama_base_url'] ?? 'http://localhost:11434'),
-                'ollama_model_free' => (string)($settings['ollama_model_free'] ?? 'llama3.2:3b'),
-                'ollama_model_paid' => (string)($settings['ollama_model_paid'] ?? 'llama3.1:8b'),
-                'ollama_model' => (string)($settings['ollama_model'] ?? ''),
-                'groq_model_free' => (string)($settings['groq_model_free'] ?? 'llama-3.1-8b-instant'),
-                'groq_model_paid' => (string)($settings['groq_model_paid'] ?? 'llama-3.3-70b-versatile'),
-                'groq_model' => (string)($settings['groq_model'] ?? ''),
-                'openai_api_key_masked' => $maskedApiKey,
-                'openai_api_key_set' => $apiKey !== '',
-                'groq_api_key_masked' => $maskedGroqKey,
-                'groq_api_key_set' => $groqKey !== '',
-                'search_grounding_provider' => (string)($settings['search_grounding_provider'] ?? ''),
-                'search_grounding_key_masked' => $maskedSearchKey,
-                'search_grounding_key_set' => $searchKey !== '',
-                'search_grounding_max_results' => max(1, min(10, (int)($settings['search_grounding_max_results'] ?? 5))),
-            ],
+            'settings' => $payload,
         ]);
     }
 }
@@ -1638,64 +1648,159 @@ if (!function_exists('kernelHandleApiAiSettingsSave')) {
         }
         $newSettings = $oldSettings;
 
-        if (array_key_exists('provider', $settingsIn)) {
-            $provider = trim((string)$settingsIn['provider']);
-            if (in_array($provider, ['openai', 'ollama', 'groq'], true)) {
-                $newSettings['provider'] = $provider;
+        // Manifest-driven: every declared AI field is writable through this endpoint.
+        $aiManifest = discoverModules()['ai'] ?? [];
+        $fields = is_array($aiManifest['settings_fields'] ?? null) ? $aiManifest['settings_fields'] : [];
+
+        foreach ($fields as $field) {
+            if (!is_array($field)) {
+                continue;
             }
-        }
-        if (array_key_exists('tier', $settingsIn)) {
-            $tier = trim((string)$settingsIn['tier']);
-            if (in_array($tier, ['free', 'paid', 'custom'], true)) {
-                $newSettings['tier'] = $tier;
+            $key = trim((string)($field['key'] ?? ''));
+            if ($key === '' || !array_key_exists($key, $settingsIn)) {
+                continue;
             }
+            $type = strtolower(trim((string)($field['type'] ?? 'text')));
+            $raw = $settingsIn[$key];
+
+            // Secret fields: null clears, blank or masked placeholder keeps existing,
+            // anything else replaces the credential (encrypted at the storage boundary).
+            if (in_array($type, ['password', 'secret'], true) || moduleSettingsIsSecretKey('ai', $key)) {
+                if ($raw === null) {
+                    $newSettings[$key] = '';
+                    continue;
+                }
+                if (moduleSettingsIsMaskedPlaceholder($raw)) {
+                    continue;
+                }
+                $secret = trim((string)$raw);
+                if ($secret !== '') {
+                    $newSettings[$key] = $secret;
+                }
+                continue;
+            }
+
+            $coerced = \Ikabud\Kernel\Settings\SettingWriteCanonicalizer::canonicalize($field, $raw);
+            if ($coerced['action'] !== 'store') {
+                continue;
+            }
+            if ($type === 'number' || $type === 'int' || $type === 'integer') {
+                $numeric = (int)$coerced['value'];
+                if ($key === 'search_grounding_max_results') {
+                    $numeric = max(1, min(10, $numeric));
+                }
+                $newSettings[$key] = $numeric;
+                continue;
+            }
+            $newSettings[$key] = $coerced['value'];
         }
 
-        foreach (['openai_model_free', 'openai_model_paid', 'openai_model', 'ollama_base_url', 'ollama_model_free', 'ollama_model_paid', 'ollama_model', 'groq_model_free', 'groq_model_paid', 'groq_model'] as $key) {
-            if (array_key_exists($key, $settingsIn)) {
-                $newSettings[$key] = trim((string)$settingsIn[$key]);
-            }
-        }
-
-        if (array_key_exists('openai_api_key', $settingsIn)) {
-            $openAiApiKey = trim((string)$settingsIn['openai_api_key']);
-            if ($openAiApiKey !== '') {
-                $newSettings['openai_api_key'] = $openAiApiKey;
-            }
-        }
-
-        if (array_key_exists('groq_api_key', $settingsIn)) {
-            $groqApiKey = trim((string)$settingsIn['groq_api_key']);
-            if ($groqApiKey !== '') {
-                $newSettings['groq_api_key'] = $groqApiKey;
-            }
-        }
-
-        if (array_key_exists('search_grounding_provider', $settingsIn)) {
-            $searchProvider = trim((string)$settingsIn['search_grounding_provider']);
-            if (in_array($searchProvider, ['', 'brave', 'tavily', 'serper'], true)) {
-                $newSettings['search_grounding_provider'] = $searchProvider;
-            }
-        }
-        if (array_key_exists('search_grounding_api_key', $settingsIn)) {
-            $searchKey = trim((string)$settingsIn['search_grounding_api_key']);
-            if ($searchKey !== '') {
-                $newSettings['search_grounding_api_key'] = $searchKey;
-            }
-        }
-        if (array_key_exists('search_grounding_max_results', $settingsIn)) {
-            $newSettings['search_grounding_max_results'] = max(1, min(10, (int)$settingsIn['search_grounding_max_results']));
-        }
-
-        // Encrypt sensitive keys at rest before persistence.
-        if (function_exists('aiEncryptSensitiveSettings')) {
-            $newSettings = aiEncryptSensitiveSettings($newSettings);
-        }
-
+        // Storage boundary (saveModuleSettings) encrypts secret fields and preserves
+        // untouched envelopes byte-identically.
         saveModuleSettings('ai', $newSettings);
         adminViewCacheInvalidate(['admin:view:modules', 'admin:view:platform']);
 
         echo json_encode(['ok' => true]);
+    }
+}
+
+if (!function_exists('kernelEnsureAiGatewayHelpers')) {
+    function kernelEnsureAiGatewayHelpers(): void
+    {
+        if (!function_exists('aiGatewaySummary')) {
+            $aiHelpers = BASE_PATH . '/modules/ai/helpers.php';
+            if (is_file($aiHelpers)) {
+                require_once $aiHelpers;
+            }
+        }
+    }
+}
+
+if (!function_exists('kernelHandleApiAiGatewaySummary')) {
+    function kernelHandleApiAiGatewaySummary(): void
+    {
+        if (!kernelPrepareTenantAdminJsonRequest(false)) {
+            return;
+        }
+        kernelEnsureAiGatewayHelpers();
+        if (!function_exists('aiGatewaySummary')) {
+            http_response_code(500);
+            echo json_encode(['ok' => false, 'error' => 'AI gateway is unavailable']);
+            return;
+        }
+
+        $tenantId = 0;
+        try {
+            $resolved = app()->tenant()->current();
+            if ($resolved === null && function_exists('moduleTenantSettingsModeEnabled') && moduleTenantSettingsModeEnabled()) {
+                $resolved = app()->tenant()->resolve();
+            }
+            if (is_int($resolved) && $resolved > 0) {
+                $tenantId = $resolved;
+            }
+        } catch (Throwable $e) {
+            $tenantId = 0;
+        }
+
+        $days = (int)($_GET['days'] ?? 7);
+        $limit = (int)($_GET['limit'] ?? 50);
+        $payload = aiGatewaySummary($tenantId, $days, $limit);
+        echo json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    }
+}
+
+if (!function_exists('kernelHandleApiAiGatewayPolicySave')) {
+    function kernelHandleApiAiGatewayPolicySave(): void
+    {
+        if (!kernelPrepareTenantAdminJsonRequest(true)) {
+            return;
+        }
+        kernelEnsureAiGatewayHelpers();
+        if (!function_exists('aiGatewaySaveLimits')) {
+            http_response_code(500);
+            echo json_encode(['ok' => false, 'error' => 'AI gateway is unavailable']);
+            return;
+        }
+
+        $input = app()->input();
+        $tenantId = 0;
+        try {
+            $resolved = app()->tenant()->current();
+            if ($resolved === null && function_exists('moduleTenantSettingsModeEnabled') && moduleTenantSettingsModeEnabled()) {
+                $resolved = app()->tenant()->resolve();
+            }
+            if (is_int($resolved) && $resolved > 0) {
+                $tenantId = $resolved;
+            }
+        } catch (Throwable $e) {
+            $tenantId = 0;
+        }
+        if ($tenantId <= 0 && function_exists('moduleTenantSettingsModeEnabled') && moduleTenantSettingsModeEnabled()) {
+            http_response_code(422);
+            echo json_encode(['ok' => false, 'error' => 'Tenant context is required to save AI gateway policy']);
+            return;
+        }
+
+        $allowed = ['enabled', 'request_ceiling_per_day', 'max_attempts', 'max_input_tokens', 'max_output_tokens', 'timeout_ms', 'cost_ceiling_usd'];
+        $fields = [];
+        foreach ($allowed as $key) {
+            if (is_array($input) && array_key_exists($key, $input)) {
+                $fields[$key] = $input[$key];
+            }
+        }
+        if ($fields === []) {
+            http_response_code(422);
+            echo json_encode(['ok' => false, 'error' => 'No gateway policy fields supplied']);
+            return;
+        }
+
+        $result = aiGatewaySaveLimits($tenantId, $fields);
+        if (empty($result['ok'])) {
+            http_response_code(500);
+            echo json_encode(['ok' => false, 'error' => (string)($result['error'] ?? 'AI gateway policy was not saved')]);
+            return;
+        }
+        echo json_encode(['ok' => true, 'limits' => $result['limits'] ?? []], JSON_UNESCAPED_SLASHES);
     }
 }
 if (!function_exists('kernelHandleApiListModules')) {
@@ -1737,8 +1842,11 @@ function kernelHandleApiListModules(): void
             'author' => $m['author'] ?? '',
             'enabled' => !empty($m['_enabled']),
             'depends' => $dependsList,
-            'settings_fields' => is_array($m['settings_fields'] ?? null) ? array_values($m['settings_fields']) : [],
-            'settings' => is_array($modSettings) ? $modSettings : [],
+            'settings_fields' => array_values(array_filter(
+                is_array($m['settings_fields'] ?? null) ? array_values($m['settings_fields']) : [],
+                static fn($field): bool => !is_array($field) || empty($field['deprecated'])
+            )),
+            'settings' => is_array($modSettings) ? moduleSettingsMaskSettings((string)($m['id'] ?? ''), $modSettings) : [],
         ];
     }
 
@@ -1834,7 +1942,7 @@ function kernelHandleApiModulesHealth(): void
             'allow_kernel_admin' => $allowKernelAdmin,
             'settings_fields' => $editableSettingsFields,
             'settings_context_notice' => $settingsContextNotice,
-            'settings' => is_array($settings) ? $settings : [],
+            'settings' => is_array($settings) ? moduleSettingsMaskSettings($moduleId, $settings) : [],
         ];
     }
 
@@ -1951,8 +2059,16 @@ function kernelHandleApiTenantsList(): void
         adminViewCacheSet($cacheKey, $payload, ['admin:view:tenants', 'admin:view:platform'], $user);
         echo json_encode($payload);
     } catch (Throwable $e) {
+        // MEASURED 2026-12-31: this catch used to return the generic message with NO log entry, so a
+        // live "Failed to load tenants" left nothing in app.log to diagnose — the failure was a
+        // control DB without kernel_tenants.display_name/admin_email (control migrations 006/009 not
+        // in the Bluehost control bundle). Log the cause so the next one is visible in one place.
+        write_log('apiTenantsList failed: ' . $e->getMessage(), 'error', [
+            'exception' => get_class($e),
+            'request_id' => request_id(),
+        ]);
         http_response_code(500);
-        echo json_encode(['ok' => false, 'error' => 'Failed to load tenants']);
+        echo json_encode(['ok' => false, 'error' => 'Failed to load tenants', 'request_id' => request_id()]);
     }
     exit;
 }
@@ -3081,6 +3197,30 @@ function kernelHandleApiUpdateModuleSettings(): void
             continue;
         }
 
+        $fieldType = strtolower(trim((string)($field['type'] ?? 'text')));
+        $isSecret = in_array($fieldType, ['password', 'secret'], true)
+            || !empty($field['sensitive'])
+            || moduleSettingsIsSecretKey($modId, $key);
+        if ($isSecret) {
+            $rawSecret = $settingsIn[$key];
+            if ($rawSecret === null) {
+                // Explicit clear.
+                $newSettings[$key] = '';
+                continue;
+            }
+            if (moduleSettingsIsMaskedPlaceholder($rawSecret)) {
+                // Masked hint echoed back by a client — keep the stored value.
+                continue;
+            }
+            $secretValue = trim((string)$rawSecret);
+            if ($secretValue === '') {
+                // Blank means "keep existing" (forms never render secret values).
+                continue;
+            }
+            $newSettings[$key] = $secretValue;
+            continue;
+        }
+
         $coerced = \Ikabud\Kernel\Settings\SettingWriteCanonicalizer::canonicalize($field, $settingsIn[$key]);
         if ($coerced['action'] !== 'store') {
             continue;
@@ -3127,15 +3267,15 @@ function kernelHandleApiUpdateModuleSettings(): void
             'action' => 'module.settings.update',
             'entity_type' => 'module',
             'entity_id' => $modId,
-            'old_data' => ['settings' => $oldSettings],
-            'new_data' => ['settings' => $newSettings],
+            'old_data' => moduleSettingsRedactAuditData(['settings' => $oldSettings]),
+            'new_data' => moduleSettingsRedactAuditData(['settings' => $newSettings]),
         ], ['mode' => 'first']);
     } catch (Throwable $e) {
         // ignore
     }
 
     adminViewCacheInvalidate(['admin:view:modules', 'admin:view:platform']);
-    echo json_encode(['ok' => true, 'module_id' => $modId, 'settings' => $newSettings]);
+    echo json_encode(['ok' => true, 'module_id' => $modId, 'settings' => moduleSettingsMaskSettings($modId, $newSettings)]);
     exit;
 }
 }

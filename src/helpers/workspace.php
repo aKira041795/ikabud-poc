@@ -397,6 +397,103 @@ if (!function_exists('kernelWorkspaceConnected')) {
     }
 }
 
+if (!function_exists('kernelModuleAdminSettingsPath')) {
+    /**
+     * The first declared GET route that ends in /settings and is not an API route, or null
+     * when the module declares none. Read from the module's routes.php, never stored.
+     */
+    function kernelModuleAdminSettingsPath(string $moduleId): ?string
+    {
+        $moduleId = trim($moduleId);
+        if ($moduleId === '' || preg_match('/^[a-z0-9][a-z0-9_-]*$/i', $moduleId) !== 1) {
+            return null;
+        }
+
+        $routesFile = '';
+        if (function_exists('modulePathForId')) {
+            $modulePath = modulePathForId($moduleId);
+            if (is_string($modulePath) && $modulePath !== '') {
+                $candidate = rtrim($modulePath, '/') . '/routes.php';
+                if (is_file($candidate)) {
+                    $routesFile = $candidate;
+                }
+            }
+        }
+        if ($routesFile === '') {
+            $fallback = dirname(__DIR__, 2) . '/modules/' . $moduleId . '/routes.php';
+            if (is_file($fallback)) {
+                $routesFile = $fallback;
+            }
+        }
+        if ($routesFile === '') {
+            return null;
+        }
+
+        try {
+            $routes = require $routesFile;
+        } catch (\Throwable $e) {
+            return null;
+        }
+        if (!is_array($routes) || !is_array($routes['GET'] ?? null)) {
+            return null;
+        }
+
+        foreach (array_keys($routes['GET']) as $path) {
+            $path = trim((string)$path);
+            if ($path === '' || str_contains($path, '/api/')) {
+                continue;
+            }
+            if (preg_match('#/settings/?$#', $path) === 1) {
+                $normalized = rtrim($path, '/');
+                return $normalized === '' ? '/' : $normalized;
+            }
+        }
+        return null;
+    }
+}
+
+if (!function_exists('kernelTenantApplications')) {
+    /**
+     * Applications ACTIVE for the tenant, derived from the kernel workspace declarations.
+     * Presentation overrides feed label/description/icon/accent and the effective order.
+     *
+     * @return list<array{module:string,label:string,description:string,icon:string,accent:string,order:int,is_primary:bool,open_url:string,settings_url:?string}>
+     */
+    function kernelTenantApplications(?int $tenantId = null): array
+    {
+        $tenantId = $tenantId ?? kernelWorkspaceTenantId();
+        $overrides = kernelWorkspacePresentationOverrides($tenantId);
+        $primary = ($tenantId !== null && function_exists('tenantEntryModuleIdForTenant'))
+            ? tenantEntryModuleIdForTenant($tenantId)
+            : null;
+
+        $rows = [];
+        foreach (kernelWorkspaceConnected($tenantId) as $key => $decl) {
+            $moduleId = trim((string)($decl['module'] ?? $key));
+            if ($moduleId === '') {
+                continue;
+            }
+            $override = $overrides[$moduleId] ?? [];
+            $rows[] = [
+                'module' => $moduleId,
+                'label' => (string)($override['label'] ?? $decl['label'] ?? $moduleId),
+                'description' => (string)($override['description'] ?? $decl['description'] ?? ''),
+                'icon' => (string)($override['icon'] ?? $decl['icon'] ?? 'generic'),
+                'accent' => (string)($override['accent'] ?? $decl['accent'] ?? 'primary'),
+                'order' => (int)($override['order'] ?? $decl['order'] ?? 100),
+                'is_primary' => $moduleId === $primary,
+                'open_url' => (string)($decl['entry'] ?? ''),
+                'settings_url' => kernelModuleAdminSettingsPath($moduleId),
+            ];
+        }
+
+        usort($rows, static function (array $a, array $b): int {
+            return [$a['order'], $a['module']] <=> [$b['order'], $b['module']];
+        });
+        return $rows;
+    }
+}
+
 if (!function_exists('kernelWorkspacePresentationOverrides')) {
     /**
      * Valid launcher-only presentation overrides for connected applications.

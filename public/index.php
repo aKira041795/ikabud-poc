@@ -626,6 +626,14 @@ switch ($handler) {
         kernelHandleApiAiSettingsSave();
         exit;
 
+    case 'apiAiGatewaySummary':
+        kernelHandleApiAiGatewaySummary();
+        exit;
+
+    case 'apiAiGatewayPolicySave':
+        kernelHandleApiAiGatewayPolicySave();
+        exit;
+
     case 'pageLogin':
         kernelHandlePageLogin();
         break;

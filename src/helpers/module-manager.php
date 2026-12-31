@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/manifest-validation.php';
 require_once __DIR__ . '/capability-actor.php';
+require_once __DIR__ . '/module-settings-secrets.php';
 
 // ─── Paths ────────────────────────────────────────────────────────────────
 
@@ -1671,6 +1672,13 @@ function saveTenantModuleSettings(string $moduleId, array $settings): bool
             return false;
         }
 
+        // Secret settings are encrypted at rest (fail-closed: never plaintext).
+        $existingRaw = moduleSettingsFetchExistingRawValues($db, $tenantId, $moduleId, $settings);
+        $settings = moduleSettingsPrepareSecretWrites($moduleId, $settings, $existingRaw);
+        if ($settings === []) {
+            return true;
+        }
+
         $sql = 'INSERT INTO ' . moduleTenantSettingsTable() . ' '
             . '(tenant_id, module_id, setting_key, setting_value, created_at, updated_at) '
             . 'VALUES (:tid, :mid, :skey, :sval, NOW(), NOW()) '
@@ -1794,6 +1802,13 @@ function saveTenantModuleSettingsForTenant(string $moduleId, int $tenantId, arra
             return false;
         }
 
+        // Secret settings are encrypted at rest (fail-closed: never plaintext).
+        $existingRaw = moduleSettingsFetchExistingRawValues($db, $tenantId, $moduleId, $settings);
+        $settings = moduleSettingsPrepareSecretWrites($moduleId, $settings, $existingRaw);
+        if ($settings === []) {
+            return true;
+        }
+
         $sql = 'INSERT INTO ' . moduleTenantSettingsTable() . ' '
             . '(tenant_id, module_id, setting_key, setting_value, created_at, updated_at) '
             . 'VALUES (:tid, :mid, :skey, :sval, NOW(), NOW()) '
@@ -1843,7 +1858,7 @@ function getModuleSettingsForTenant(string $moduleId, int $tenantId): array
             unset($tenant[$tenantKey]);
         }
     }
-    return array_merge($safeGlobal, $tenant);
+    return moduleSettingsDecryptSecrets($moduleId, array_merge($safeGlobal, $tenant));
 }
 
 

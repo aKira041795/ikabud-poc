@@ -69,6 +69,7 @@ if (!function_exists('kernelCoreRoutes')) {
                 '/api/v1/admin/kernel/triggers' => 'apiKernelTriggersList',
                 '/api/v1/admin/kernel/trigger-executions' => 'apiKernelTriggerExecutionsList',
                 '/api/v1/admin/ai/settings' => 'apiAiSettingsGet',
+                '/api/v1/admin/ai/gateway/summary' => 'apiAiGatewaySummary',
                 '/api/v1/admin/tenants' => 'apiTenantsList',
             ],
             'POST' => [
@@ -122,6 +123,7 @@ if (!function_exists('kernelCoreRoutes')) {
                 '/api/v1/superadmin/ai/audit' => 'apiSuperadminAiAudit',
                 '/api/v1/superadmin/ai/certify' => 'apiSuperadminAiCertify',
                 '/api/v1/admin/ai/settings' => 'apiAiSettingsSave',
+                '/api/v1/admin/ai/gateway/policy' => 'apiAiGatewayPolicySave',
                 '/api/v1/admin/cache/clear' => 'apiCacheClear',
                 '/api/v1/admin/updates/check' => 'apiAdminCheckUpdates',
                 '/api/v1/admin/profile/update' => 'apiAdminUpdateProfile',

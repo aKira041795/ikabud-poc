@@ -334,7 +334,7 @@
                 </div>
                 <div>
                     <label class="text-xs font-medium text-slate-500 mb-1 block">HTML embed</label>
-                    <input type="text" :value="'<img src=\\'' + urlModalUrl + '\\' alt=\\'' + (urlModalName || '') + '\\'>'" readonly
+                    <input type="text" :value="'<img src=&quot;' + urlModalUrl + '&quot; alt=&quot;' + (urlModalName || '') + '&quot;>'" readonly
                         class="w-full px-3 py-2 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg font-mono select-all"
                         @click="$el.select()">
                 </div>
@@ -356,5 +356,5 @@
 {/block}
 
 {block scripts}
-<script defer src="{base_url}/assets/js/media-library.js"></script>
+<script src="{base_url}/assets/js/media-library.js"></script>
 {/block}

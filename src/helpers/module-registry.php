@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/module-settings-secrets.php';
+
 // ─── Registry (enabled / disabled) ────────────────────────────────────────
 
 function readModuleRegistry(): array
@@ -840,10 +842,10 @@ function getModuleSettings(string $moduleId): array
                 unset($tenant[$tenantKey]);
             }
         }
-        return array_merge($safeGlobal, $tenant);
+        return moduleSettingsDecryptSecrets($moduleId, array_merge($safeGlobal, $tenant));
     }
 
-    return $global;
+    return moduleSettingsDecryptSecrets($moduleId, $global);
 }
 
 /**
@@ -878,6 +880,24 @@ function saveModuleSettings(string $moduleId, array $settings): void
     if (isset($registry[$moduleId]['settings']) && is_array($registry[$moduleId]['settings'])) {
         $existing = $registry[$moduleId]['settings'];
     }
+
+    // Secret settings are encrypted at rest (fail-closed: never plaintext).
+    try {
+        $settings = moduleSettingsPrepareSecretWrites($moduleId, $settings, $existing);
+    } catch (Throwable $e) {
+        if (function_exists('write_log')) {
+            write_log(
+                "saveModuleSettings: refused to persist secret setting in plaintext for module '{$moduleId}'",
+                'error',
+                ['module' => $moduleId, 'error' => $e->getMessage()]
+            );
+        }
+        return;
+    }
+    if ($settings === []) {
+        return;
+    }
+
     $registry[$moduleId] = array_merge($registry[$moduleId] ?? [], [
         'settings' => array_merge($existing, $settings),
     ]);
@@ -899,6 +919,16 @@ function moduleSettingsEditableInCurrentContext(): bool
 function moduleEditableSettingsFields(array $manifest): array
 {
     $fields = is_array($manifest['settings_fields'] ?? null) ? array_values($manifest['settings_fields']) : [];
+    if (empty($fields)) {
+        return [];
+    }
+
+    // Deprecated fields stay declared so stored values remain secret-recognized and readable,
+    // but they are not offered as editable settings in configuration surfaces.
+    $fields = array_values(array_filter(
+        $fields,
+        static fn($field): bool => !is_array($field) || empty($field['deprecated'])
+    ));
     if (empty($fields)) {
         return [];
     }

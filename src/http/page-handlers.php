@@ -962,7 +962,10 @@ function kernelHandlePageAdminAi(): void
     }
     echo app()->render('pages/admin-ai.disyl', array_merge(
         kernelAdminContext($user, 'ai'),
-        ['page_title' => 'AI']
+        [
+            'page_title' => 'AI',
+            'harpp_enabled' => function_exists('isModuleEnabled') && isModuleEnabled('harpp'),
+        ]
     ));
     exit;
 }
